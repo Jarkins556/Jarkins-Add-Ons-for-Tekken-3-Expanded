@@ -39,8 +39,13 @@ julia-pink-black-p2|10|PINK & BLACK|0x4000|-1|julia-pink-black-p2|1
 julia-artic-camo-p3|10|ARTIC CAMO|0x4000|-1|julia-artic-camo-p3|1
 julia-wildfire-camo-p3|10|WILDFIRE CAMO|0x8000|-1|julia-wildfire-camo-p3|1
 # Jin (9) and King (3)
+# King's card rides kick, not Start. Start gives his third costume, which has no
+# stock model for his TTT1 model to be grafted on (his TTT1 files run P1..P4), so
+# the fight would be built on a model with no parts and jump through pointers that
+# were never filled - the emulator freezes. On kick the game builds a costume it
+# has, and start_model still draws his P3 model, which is the one his tiles describe.
 jin-blue-black|9|BLUE & BLACK|0x4000|-1|jin-blue-black|1
-king-black-red|3|BLACK & RED|0x0008|-1|king-black-red|1
+king-black-red|3|BLACK & RED|0x4000|-1|king-black-red|1
 # Kazuya (guest 0 = 23)
 kazuya-checker-p2|23|CHECKERED SUIT|0x4000|-1|kazuya-checker-p2|1
 kazuya-devil-p3|23|DEVIL KAZUYA|0x0008|-1|kazuya-devil-p3|1
