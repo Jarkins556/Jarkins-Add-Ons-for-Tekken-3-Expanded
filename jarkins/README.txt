@@ -10,7 +10,7 @@ Expanded's own addons folder - and sits beside TMST (or any other add-on)
 without touching it.
 
 ALPHA: an early build for people who want to try it and say what breaks. No disc
-image, BIOS or ROM is included or needed.
+image, BIOS or ROM is included.
 
 INSTALL (three steps)
 ---------------------
@@ -40,10 +40,10 @@ INSTALL (three steps)
   file says so and asks you to run the Expanded's own "Setup Tekken 3.cmd"
   first. That file's  Update & play  builds whatever is in addons\ too, so it
   is an alternative to this one; "Setup Jarkins.cmd" copies nothing into the
-  game - it is the same build, in the add-on's own window. It does set up two
-  things in the Expanded the first time, because the mods need them (WHAT YOU
-  NEED, below): one line in game.toml, and the select screen's own key-tracking
-  change in the game's source.
+  game - it is the same build, in the add-on's own window. It also changes the
+  Expanded's own files the first time, because the mods need them (WHAT YOU
+  NEED, below): one line in game.toml, and the game's source, which it patches
+  and completes from the  core-src\  folder.
 
 WHAT IS IN IT (only what is finished)
 -------------------------------------
@@ -57,8 +57,8 @@ WHAT IS IN IT (only what is finished)
                                 drawn; menus, movies and the results screen are
                                 the game's own.
 
-  Skin Mods     Jarkins / Skin  One switch per costume pack; mine and the game's
-                Mods             stock fighters and the guest characters alike.
+  Skin Mods     Jarkins / Skin  One switch per costume pack, for the stock fighters
+                Mods             and the guest characters alike.
 
                                Stock fighters:
                                  Jin        BLUE & BLACK
@@ -118,7 +118,8 @@ WHAT IS IN IT (only what is finished)
   (tools\pack_patches.py and tools\data\pack-patches), and your setup writes them
   back from your own copy of the game before the build stages the packs - so the
   atlases and the guests' models are yours, never shipped. A pack whose files
-  cannot be written is skipped with a line in the setup log.
+  cannot be written stops that step, and the add-on is left out of that build:
+  the setup log says why.
 
 WHAT CHANGED SINCE 0.2.0
 ------------------------
@@ -135,7 +136,6 @@ WHAT CHANGED SINCE 0.2.0
     Toggles start off.
   - Two packs that share a costume: the add-on now writes down which one the
     launch shows, instead of taking the last one by folder name.
-  - One Angel pack is now called SAPPHIRE & SILVER.
   - The readouts' 0 and O: the white line inside the glyphs is twice as thick,
     grown outwards, so the digits read at a glance. Nothing else in the font or
     the layout moved.
@@ -197,9 +197,9 @@ IF SOMETHING GOES WRONG
     card has to be the one you picked in the gallery (hold L1 on the select
     screen) or its guest key the one you pressed there, and the game has to be
     restarted after either one. Two packs of the same
-    costume cannot be worn together - each takes one. A guest pack also needs
-    that guest's own costume in the build: on an Expanded without the TTT1 guest
-    imports there is nothing for its card to put on.
+    costume cannot be worn together - each takes one. A guest pack brings that
+    guest's model and textures with it, written from your own disc, so it needs
+    nothing else in the build.
   - The add-on is left out of a build when the Expanded's setup cannot set it up
     or build it: the game still runs, and .setup\setup.log in the Expanded folder
     says why. Attach that log to a report.
@@ -224,7 +224,10 @@ WHAT IS IN THE FOLDER
   core-src\             the game's own src\ the hooks are written into, with
                         shape.txt: the two src\ generations setup may write it
                         over (the base, and this release's).
-  data\                 guest-cards.txt: which guest pack a card installs.
+  data\                 the bindings the add-on reads: guest-cards.txt (which
+                        guest pack a card installs), guest-keys.txt (which key
+                        picks which costume) and guest-defaults.txt (which pack
+                        the launch shows).
   tools\                pack_patches.py and the packs' patches: the packs' files
                         are written back from your own disc before the build
                         stages them.
