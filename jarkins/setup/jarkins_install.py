@@ -743,6 +743,84 @@ void tekken3_ttt1_roster_tick(void) {""",
 )
 
 
+# The outfit gallery's own accept: the button a card hands the game. The add-on's packs
+# are picked there, and a pack card of a stock fighter must never reach the fight as
+# Start - Start is that fighter's third costume, and a fighter whose third costume has no
+# model (King) has his fight built on a model with no parts, so the emulator jumps
+# through pointers that were never filled and the game freezes. The card data no longer
+# binds one to Start, and this keeps a later card from doing it. The whole file is
+# written over 1.5.x (ensure_runtime); 1.6.0 already carries the gallery, so the one
+# change is written into it, once, the way the roster's hook is.
+GALLERY_SOURCE = 'psxrecomp/runtime/src/tekken3_outfits.c'
+GALLERY_MARK = 'static uint16_t card_button(const Tekken3OutfitEntry *e) {'
+# The edits are held as they were written; a file reads them with LF line endings
+# (_gallery_edits), so a copy of this source with CRLF is the same patch.
+GALLERY_EDITS = (
+    (
+        r"""static int take_card(int p,uint16_t key) {""",
+        r"""/* The button the game is given for an accepted card. A pack card of a stock fighter
+ * never confirms with Start (or R3, which the game is handed as Start): Start is that
+ * fighter's third costume, and on a fighter whose third costume has no model (King's
+ * TTT1 files stop at P4) the fight is built on a model with no parts - the actor then
+ * jumps through pointers that were never filled and the emulator freezes at address 0.
+ * A pack card asks for its model by the pack (skin.txt's `model`, or start_model's own
+ * rule), never by the button, so the card is confirmed with kick instead: a costume
+ * every stock fighter has. A guest's card (23 and up) keeps its button - a guest
+ * brings its own model, third costume included. */
+static uint16_t card_button(const Tekken3OutfitEntry *e) {
+ if(!e)return 0;
+ if(e->extra && e->skin<0 && (e->confirm==0x0008 || e->confirm==0x0004) &&
+    e->character>=0 && e->character<23)return 0x4000;
+ return e->confirm;
+}
+static int take_card(int p,uint16_t key) {""",
+    ),
+    (
+        r"""choice[p][c]=i;card_chosen[p]=1;committed[p]=-1;confirmation[p]=key;""",
+        r"""choice[p][c]=i;card_chosen[p]=1;committed[p]=-1;confirmation[p]=card_button(e);""",
+    ),
+    (
+        r"""card_chosen[player]=1;committed[player]=-1;confirmation[player]=key;""",
+        r"""card_chosen[player]=1;committed[player]=-1;confirmation[player]=card_button(e);""",
+    ),
+    (
+        r"""if(e){committed[p]=e->skin;confirmation[p]=e->confirm;pending[p]=24;locked[p]=1;card_chosen[p]=1;}}""",
+        r"""if(e){committed[p]=e->skin;confirmation[p]=card_button(e);pending[p]=24;locked[p]=1;card_chosen[p]=1;}}""",
+    ),
+)
+
+
+def _gallery_edits():
+    """GALLERY_EDITS with LF line endings, the way the source file is read."""
+    crlf = chr(13) + chr(10)
+    return [(old.replace(crlf, chr(10)), new.replace(crlf, chr(10))) for old, new in GALLERY_EDITS]
+
+
+def ensure_gallery_guard(root: Path) -> str:
+    """The gallery's accept hands a stock fighter's pack card Kick, never Start.
+
+    Returns the line for the window and the log; the file is written only when every
+    edit applies to it once, and its line endings are kept as they are.
+    """
+    path = root / GALLERY_SOURCE
+    crlf = chr(13) + chr(10)
+    try:
+        raw = path.read_bytes()
+    except OSError:
+        return "Gallery  the game's own gallery source is not in this folder: skipped."
+    eol = crlf if crlf.encode() in raw else chr(10)
+    text = raw.decode('utf-8', 'replace').replace(crlf, chr(10))
+    if GALLERY_MARK in text:
+        return 'Gallery  a pack card of a stock fighter is already kept off Start.'
+    try:
+        patched = _edits(text, _gallery_edits(), 'the gallery')
+    except ValueError as error:
+        return f'Gallery  not added ({error}): the gallery is left as it is.'
+    with open(path, 'w', encoding='utf-8', newline='') as f:
+        f.write(patched.replace(chr(10), eol))
+    return ('Gallery  a pack card of a stock fighter can no longer confirm with Start: '
+            'the build compiles it in.')
+
 def ensure_runtime(root: Path) -> str:
     """The gallery, skin-pack and costume-hook pieces this add-on builds on, in the
     Expanded they were taken forward from. Returns the line for the window and the log;

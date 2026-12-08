@@ -57,7 +57,8 @@ def prepare_game() -> None:
         print(f'Jarkins: the game is built without the sixth costume slot and the '
               f'damage readouts ({error})', file=sys.stderr)
         return
-    for step in (jarkins_install.ensure_runtime, jarkins_install.ensure_r1_bind,
+    for step in (jarkins_install.ensure_runtime, jarkins_install.ensure_gallery_guard,
+                 jarkins_install.ensure_r1_bind,
                  jarkins_install.ensure_guest_cards,
                  jarkins_install.ensure_guest_costumes):
         try:

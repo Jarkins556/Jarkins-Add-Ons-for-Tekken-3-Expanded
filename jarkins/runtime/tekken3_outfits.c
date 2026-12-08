@@ -184,6 +184,21 @@ int tekken3_outfits_cycle(int p,int direction) {
  * first card taken holds until a new selection, so a key the game or a mod turns
  * into another button afterwards (the sixth slot's R3 press reaches it as a
  * square) cannot take a second card for the same fighter. */
+/* The button the game is given for an accepted card. A pack card of a stock fighter
+ * never confirms with Start (or R3, which the game is handed as Start): Start is that
+ * fighter's third costume, and on a fighter whose third costume has no model (King's
+ * TTT1 files stop at P4) the fight is built on a model with no parts - the actor then
+ * jumps through pointers that were never filled and the emulator freezes at address 0.
+ * A pack card asks for its model by the pack (skin.txt's `model`, or start_model's own
+ * rule), never by the button, so the card is confirmed with kick instead: a costume
+ * every stock fighter has. A guest's card (23 and up) keeps its button - a guest
+ * brings its own model, third costume included. */
+static uint16_t card_button(const Tekken3OutfitEntry *e) {
+ if(!e)return 0;
+ if(e->extra && e->skin<0 && (e->confirm==0x0008 || e->confirm==0x0004) &&
+    e->character>=0 && e->character<23)return 0x4000;
+ return e->confirm;
+}
 static int take_card(int p,uint16_t key) {
  if(p<0 || p>1 || card_chosen[p] || !key)return 0;
  /* Only the two keys the stock selector does NOT use as its own confirm/costume
@@ -203,7 +218,7 @@ static int take_card(int p,uint16_t key) {
  for(int i=0;i<n;i++) {
   const Tekken3OutfitEntry *e=tekken3_outfits_entry(c,i);
   if(e && e->extra && e->skin<0 && e->confirm==key) {
-   choice[p][c]=i;card_chosen[p]=1;committed[p]=-1;confirmation[p]=key;
+   choice[p][c]=i;card_chosen[p]=1;committed[p]=-1;confirmation[p]=card_button(e);
    return 1;
   }
  }
@@ -231,7 +246,7 @@ int tekken3_outfits_pick_card(int player,int fighter,uint16_t key) {
   if(e && e->extra && e->skin<0 && e->confirm==key) {
    character[player]=fighter;              /* the fighter this press is about */
    choice[player][fighter]=i;
-   card_chosen[player]=1;committed[player]=-1;confirmation[player]=key;
+   card_chosen[player]=1;committed[player]=-1;confirmation[player]=card_button(e);
    return 1;
   }
  }
@@ -251,7 +266,7 @@ extern int tekken3_native_moves_injecting(int player) __attribute__((weak));
 static uint16_t game_button(uint16_t confirm) {return confirm==0x0004?0x0008:confirm;}
 void tekken3_outfits_close(int accept) {
  int p=menu;if(p<0)return;
- if(accept){const Tekken3OutfitEntry *e=tekken3_outfits_entry(character[p],choice[p][character[p]]);if(e){committed[p]=e->skin;confirmation[p]=e->confirm;pending[p]=24;locked[p]=1;card_chosen[p]=1;}}
+ if(accept){const Tekken3OutfitEntry *e=tekken3_outfits_entry(character[p],choice[p][character[p]]);if(e){committed[p]=e->skin;confirmation[p]=card_button(e);pending[p]=24;locked[p]=1;card_chosen[p]=1;}}
  else choice[p][character[p]]=before_menu;
  suppress[p]|=(uint16_t)~previous[p];menu=-1;
 }
