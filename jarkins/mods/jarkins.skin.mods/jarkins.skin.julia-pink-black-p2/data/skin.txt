@@ -1,0 +1,3 @@
+card PINK & BLACK
+character 10
+model 3

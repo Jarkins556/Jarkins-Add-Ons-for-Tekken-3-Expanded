@@ -3,7 +3,7 @@ id = "jarkins.lab"
 version = "0.1.0"
 name = "Jarkins Lab"
 author = "Jarkins"
-description = "Training tools that show you what you are actually pressing. Today that is the Input Display: the last few inputs, drawn along the bottom of the screen in Practice in the move list's own notation, so a dropped input or a late press is visible instead of guessed at. Nothing here changes how the game plays; switch a feature off and the fight is the game's own again. Restart after toggling."
+description = "Training tools that show you what you are actually pressing, and four switches that change the fight itself. The tools draw what the game does not say: the Input Display's strip in Practice, the combo counter and the exact health left in a real match. The four toggles are the fight's own rules, each off until you turn it on: 1-hit K.O., a damage multiplier, a health multiplier, turbo. Every one of them is off by default, writes nothing while it is off, and only acts while a fight is being drawn - menus, movies and the results screen are the game's own. Restart after toggling."
 resolver = "declarative"
 save_compatibility = "shared"
 
@@ -15,7 +15,7 @@ id = "input-display"
 name = "Input Display"
 description = "In Practice, draws the last few inputs along the bottom of the screen, in the notation the move list uses: a direction arrow, then the attack buttons held with it (square 1, triangle 2, cross 3, circle 4), in their own colours. One group per change, newest on the right, a single dot where nothing was held — so a dropped input shows as a missing icon and a late one arrives with the next. Nothing is drawn in any other mode. Restart after toggling."
 group = "Jarkins / Lab"
-default_enabled = false
+default_enabled = true
 
 [[option]]
 feature = "input-display"
@@ -64,9 +64,9 @@ id = "jarkins.input"
 [[feature]]
 id = "damage-readouts"
 name = "Damage Readouts"
-description = "In a real match: the combo counter the game pops up when a string lands, repeated in its own style - orange text, three lines: the hit count and the word (\"8 COMBO\"), the combo's damage under it (\"60 DAMAGE\"), then the newest hits so a juggle's scaling is visible as it happens. Each fighter's block sits on his own side of the screen, mirrored like the health bars, and counts only his own hits. It pops up on the hit that makes a combo, clears when that string ends, and goes away the moment the round is decided - a K.O. or the clock running out - and comes back with the next round. Under each health bar, the exact health left as a number, which the Health alignment setting can put at the outer end, the middle or the inner end of the bar. The Number style setting picks where the colour sits on each glyph: on the rim with a white inside, on the whole glyph, or inside with a white rim. Damage is measured from life falling, so it counts what landed rather than what was meant to, for every character and every mode with a fight. Practice is left alone - it has no health bars, and its own popup already covers it. Nothing is drawn in a menu or on the pause screen. Restart after toggling."
+description = "In a real match: the combo counter the game pops up when a string lands, repeated in its own style - orange text, three lines: the hit count and the word (\"8 COMBO\"), the combo's damage under it (\"60 DAMAGE\"), then the newest hits so a juggle's scaling is visible as it happens. Each fighter's block sits on his own side of the screen, mirrored like the health bars, and counts only his own hits. It pops up on the hit that makes a combo, clears when that string ends, and goes away the moment the round is decided - a K.O. or the clock running out - and comes back with the next round. Under each health bar, the exact health left as a number, which the Health alignment setting can put at the outer end, the middle or the inner end of the bar. The Number style setting picks where the colour sits on each glyph: on the rim with a white inside, on the whole glyph, or inside with a white rim. Damage is measured from life falling, so it counts what landed rather than what was meant to, for every character and every mode with a fight, and with a fun toggle scaling the fight it reads the damage the bar actually lost - 200% damage reads twice the hit, 200% health it reads the hit's own damage - so the combo's total matches the health number. Practice is left alone - it has no health bars, and its own popup already covers it. Nothing is drawn in a menu or on the pause screen. Restart after toggling."
 group = "Jarkins / Lab"
-default_enabled = false
+default_enabled = true
 
 [[option]]
 feature = "damage-readouts"
@@ -200,3 +200,115 @@ default = 2
 [[plugin]]
 feature = "damage-readouts"
 id = "jarkins.damage"
+
+[[feature]]
+id = "toggle-one-hit-ko"
+name = "1-Hit K.O."
+description = "Every hit that lands ends the round. A life that falls is set to zero on the frame it falls, so the game runs its own K.O. - a jab, a throw or the first frame of a launcher all finish it from a full bar, and a multi-hit move cannot end the round twice because there is nothing left to take. It counts what landed from the health bar, so it works for every character and every mode with a fight. Only while a fight is drawn: menus, movies and the results screen are untouched. Off by default. Restart after toggling."
+group = "Jarkins / Fun Toggles"
+default_enabled = false
+
+[[plugin]]
+feature = "toggle-one-hit-ko"
+id = "tekken3.toggle-ohko"
+
+[[feature]]
+id = "toggle-damage"
+name = "Damage Multiplier"
+description = "Scales the damage a hit actually takes: 200% takes the hit's own damage again out of what is left, 50% gives half of it back. Measured from the health bar - the fall a hit makes - so it counts what landed rather than what was meant to, for every character and every move, and it never touches a hit that was blocked because nothing falls. Application order: if the multiplier reaches zero, the round ends as the game's own K.O. The side setting leaves one player's hits unscaled, which is how the training side is kept honest. Only while a fight is drawn. Off by default. Restart after toggling."
+group = "Jarkins / Fun Toggles"
+default_enabled = false
+
+[[option]]
+feature = "toggle-damage"
+id = "percent"
+label = "Damage"
+description = "The share of a hit's damage that is taken, 1% to 300%. Below 100% the difference is given back to the bar (capped at full). At 100% the game is untouched. Any number from 1 to 300 can be typed."
+group = "Jarkins / Fun Toggles"
+type = "integer"
+min = 1
+max = 300
+step = 1
+default = 200
+presets = [25, 50, 75, 100, 150, 200, 300]
+
+[[option]]
+feature = "toggle-damage"
+id = "side"
+label = "Whose hits"
+description = "Which player's hits the multiplier applies to. Both is the default; one side keeps the game's own damage, which is what a training setup wants."
+group = "Jarkins / Fun Toggles"
+type = "choice"
+default = "both"
+choice = [
+    { value = "both", label = "Both players" },
+    { value = "p1", label = "Player one's hits only" },
+    { value = "p2", label = "Player two's hits only" },
+]
+
+[[plugin]]
+feature = "toggle-damage"
+id = "tekken3.toggle-damage"
+
+[[feature]]
+id = "toggle-turbo"
+name = "Turbo"
+description = "Runs the fight faster than the game's own 60 frames a second. The chosen rate is requested from the runtime while a fight is being drawn and the game's own pace comes back the moment one is not, so menus, movies, the VS screen and the results screen all run at 60 as they always did. Audio follows the machine, so at speed the voices and the music run fast with it; this is a speed change, not a presentation effect. Off by default. Restart after toggling."
+group = "Jarkins / Fun Toggles"
+default_enabled = false
+
+[[option]]
+feature = "toggle-turbo"
+id = "speed"
+label = "Speed"
+description = "How many native frames a second the fight runs at: 90 is one and a half times the game's pace, 120 is double, 180 is triple."
+group = "Jarkins / Fun Toggles"
+type = "choice"
+default = "120"
+choice = [
+    { value = "90", label = "1.5x - 90 a second" },
+    { value = "120", label = "2x - 120 a second" },
+    { value = "180", label = "3x - 180 a second" },
+]
+
+[[feature]]
+id = "toggle-health"
+name = "Health Multiplier"
+description = "Makes a fighter's health last longer than the game's own: at 200% a hit takes half of what it took, at 300% a third, and below 100% the hit is dealt again in proportion. It is measured from the health bar's own fall, so it covers every character and every move, a blocked hit is untouched because nothing falls, and the game's own K.O. is still what ends the round. The side setting names whose health is scaled, so a training setup can leave one side at the game's own life. A hit that empties the bar is the game's own K.O. and is never healed back, so every round can still end. The health numbers read the scaled total - 200 at 200% - and a hit still costs its own damage in the number. Works alongside the damage multiplier - both are applied to the same hit - and only while a fight is drawn. Off by default. Restart after toggling."
+group = "Jarkins / Fun Toggles"
+default_enabled = false
+
+[[option]]
+feature = "toggle-health"
+id = "percent"
+label = "Health"
+description = "How much a full bar is worth, 1% to 300%. 200% takes half the damage, 300% a third; below 100% a hit takes more than it dealt. At 100% the game is untouched. Any number from 1 to 300 can be typed."
+group = "Jarkins / Fun Toggles"
+type = "integer"
+min = 1
+max = 300
+step = 1
+default = 200
+presets = [25, 50, 75, 100, 150, 200, 300]
+
+[[option]]
+feature = "toggle-health"
+id = "side"
+label = "Whose health"
+description = "Which player's health the multiplier applies to. Both is the default; one side keeps the game's own health, which is what a training setup wants."
+group = "Jarkins / Fun Toggles"
+type = "choice"
+default = "both"
+choice = [
+    { value = "both", label = "Both players" },
+    { value = "p1", label = "Player one's health only" },
+    { value = "p2", label = "Player two's health only" },
+]
+
+[[plugin]]
+feature = "toggle-health"
+id = "tekken3.toggle-health"
+
+[[plugin]]
+feature = "toggle-turbo"
+id = "tekken3.toggle-turbo"

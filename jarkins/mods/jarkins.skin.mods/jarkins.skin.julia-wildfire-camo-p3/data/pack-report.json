@@ -1,0 +1,1071 @@
+{
+  "source": "157.arc",
+  "source_sha256": "195a222b3ccbc29281c87028839f70798b123ac697756238776ecc12e10ad531",
+  "atlas_size": [
+    1152,
+    1728
+  ],
+  "scale": 4,
+  "guarded_tiles": 23,
+  "entries": 46,
+  "tiles": [
+    {
+      "player": 1,
+      "tile": 0,
+      "rule": "identity",
+      "depth": 1,
+      "changed_texels": 1216,
+      "atlas_rect": [
+        0,
+        0,
+        256,
+        256
+      ],
+      "rect": [
+        384,
+        0,
+        16,
+        64
+      ],
+      "clut": [
+        0,
+        504
+      ]
+    },
+    {
+      "player": 2,
+      "tile": 0,
+      "rule": "identity",
+      "depth": 1,
+      "changed_texels": 1216,
+      "atlas_rect": [
+        0,
+        0,
+        256,
+        256
+      ],
+      "rect": [
+        384,
+        256,
+        16,
+        64
+      ],
+      "clut": [
+        0,
+        508
+      ]
+    },
+    {
+      "player": 1,
+      "tile": 1,
+      "rule": "hair_white",
+      "depth": 0,
+      "changed_texels": 128,
+      "atlas_rect": [
+        288,
+        0,
+        256,
+        256
+      ],
+      "rect": [
+        432,
+        16,
+        2,
+        16
+      ],
+      "clut": [
+        0,
+        505
+      ]
+    },
+    {
+      "player": 2,
+      "tile": 1,
+      "rule": "hair_white",
+      "depth": 0,
+      "changed_texels": 128,
+      "atlas_rect": [
+        288,
+        0,
+        256,
+        256
+      ],
+      "rect": [
+        432,
+        272,
+        2,
+        16
+      ],
+      "clut": [
+        0,
+        509
+      ]
+    },
+    {
+      "player": 1,
+      "tile": 2,
+      "rule": "tie_white",
+      "depth": 0,
+      "changed_texels": 128,
+      "atlas_rect": [
+        576,
+        0,
+        256,
+        256
+      ],
+      "rect": [
+        432,
+        32,
+        2,
+        16
+      ],
+      "clut": [
+        16,
+        505
+      ]
+    },
+    {
+      "player": 2,
+      "tile": 2,
+      "rule": "tie_white",
+      "depth": 0,
+      "changed_texels": 128,
+      "atlas_rect": [
+        576,
+        0,
+        256,
+        256
+      ],
+      "rect": [
+        432,
+        288,
+        2,
+        16
+      ],
+      "clut": [
+        16,
+        509
+      ]
+    },
+    {
+      "player": 1,
+      "tile": 3,
+      "rule": "glove_white",
+      "depth": 0,
+      "changed_texels": 855,
+      "atlas_rect": [
+        864,
+        0,
+        256,
+        256
+      ],
+      "rect": [
+        400,
+        192,
+        8,
+        32
+      ],
+      "clut": [
+        32,
+        505
+      ]
+    },
+    {
+      "player": 2,
+      "tile": 3,
+      "rule": "glove_white",
+      "depth": 0,
+      "changed_texels": 855,
+      "atlas_rect": [
+        864,
+        0,
+        256,
+        256
+      ],
+      "rect": [
+        400,
+        448,
+        8,
+        32
+      ],
+      "clut": [
+        32,
+        509
+      ]
+    },
+    {
+      "player": 1,
+      "tile": 4,
+      "rule": "denim_white",
+      "depth": 0,
+      "changed_texels": 2048,
+      "atlas_rect": [
+        0,
+        288,
+        256,
+        256
+      ],
+      "rect": [
+        416,
+        64,
+        8,
+        64
+      ],
+      "clut": [
+        48,
+        505
+      ]
+    },
+    {
+      "player": 2,
+      "tile": 4,
+      "rule": "denim_white",
+      "depth": 0,
+      "changed_texels": 2048,
+      "atlas_rect": [
+        0,
+        288,
+        256,
+        256
+      ],
+      "rect": [
+        416,
+        320,
+        8,
+        64
+      ],
+      "clut": [
+        48,
+        509
+      ]
+    },
+    {
+      "player": 1,
+      "tile": 5,
+      "rule": "denim_white",
+      "depth": 0,
+      "changed_texels": 2048,
+      "atlas_rect": [
+        288,
+        288,
+        256,
+        256
+      ],
+      "rect": [
+        416,
+        128,
+        8,
+        64
+      ],
+      "clut": [
+        48,
+        505
+      ]
+    },
+    {
+      "player": 2,
+      "tile": 5,
+      "rule": "denim_white",
+      "depth": 0,
+      "changed_texels": 2048,
+      "atlas_rect": [
+        288,
+        288,
+        256,
+        256
+      ],
+      "rect": [
+        416,
+        384,
+        8,
+        64
+      ],
+      "clut": [
+        48,
+        509
+      ]
+    },
+    {
+      "player": 1,
+      "tile": 6,
+      "rule": "denim_belt",
+      "depth": 1,
+      "changed_texels": 2048,
+      "atlas_rect": [
+        576,
+        288,
+        256,
+        256
+      ],
+      "rect": [
+        384,
+        64,
+        16,
+        64
+      ],
+      "clut": [
+        0,
+        504
+      ]
+    },
+    {
+      "player": 2,
+      "tile": 6,
+      "rule": "denim_belt",
+      "depth": 1,
+      "changed_texels": 2048,
+      "atlas_rect": [
+        576,
+        288,
+        256,
+        256
+      ],
+      "rect": [
+        384,
+        320,
+        16,
+        64
+      ],
+      "clut": [
+        0,
+        508
+      ]
+    },
+    {
+      "player": 1,
+      "tile": 7,
+      "rule": "garment_snow",
+      "depth": 1,
+      "changed_texels": 2048,
+      "atlas_rect": [
+        864,
+        288,
+        256,
+        256
+      ],
+      "rect": [
+        384,
+        128,
+        16,
+        64
+      ],
+      "clut": [
+        0,
+        504
+      ]
+    },
+    {
+      "player": 2,
+      "tile": 7,
+      "rule": "garment_snow",
+      "depth": 1,
+      "changed_texels": 2048,
+      "atlas_rect": [
+        864,
+        288,
+        256,
+        256
+      ],
+      "rect": [
+        384,
+        384,
+        16,
+        64
+      ],
+      "clut": [
+        0,
+        508
+      ]
+    },
+    {
+      "player": 1,
+      "tile": 8,
+      "rule": "identity",
+      "depth": 1,
+      "changed_texels": 1216,
+      "atlas_rect": [
+        0,
+        576,
+        256,
+        256
+      ],
+      "rect": [
+        400,
+        0,
+        16,
+        64
+      ],
+      "clut": [
+        0,
+        504
+      ]
+    },
+    {
+      "player": 2,
+      "tile": 8,
+      "rule": "identity",
+      "depth": 1,
+      "changed_texels": 1216,
+      "atlas_rect": [
+        0,
+        576,
+        256,
+        256
+      ],
+      "rect": [
+        400,
+        256,
+        16,
+        64
+      ],
+      "clut": [
+        0,
+        508
+      ]
+    },
+    {
+      "player": 1,
+      "tile": 9,
+      "rule": "garment_snow",
+      "depth": 1,
+      "changed_texels": 2048,
+      "atlas_rect": [
+        288,
+        576,
+        256,
+        256
+      ],
+      "rect": [
+        400,
+        64,
+        16,
+        64
+      ],
+      "clut": [
+        0,
+        504
+      ]
+    },
+    {
+      "player": 2,
+      "tile": 9,
+      "rule": "garment_snow",
+      "depth": 1,
+      "changed_texels": 2048,
+      "atlas_rect": [
+        288,
+        576,
+        256,
+        256
+      ],
+      "rect": [
+        400,
+        320,
+        16,
+        64
+      ],
+      "clut": [
+        0,
+        508
+      ]
+    },
+    {
+      "player": 1,
+      "tile": 10,
+      "rule": "glove_open",
+      "depth": 0,
+      "changed_texels": 1024,
+      "atlas_rect": [
+        576,
+        576,
+        256,
+        256
+      ],
+      "rect": [
+        408,
+        192,
+        8,
+        32
+      ],
+      "clut": [
+        64,
+        505
+      ]
+    },
+    {
+      "player": 2,
+      "tile": 10,
+      "rule": "glove_open",
+      "depth": 0,
+      "changed_texels": 1024,
+      "atlas_rect": [
+        576,
+        576,
+        256,
+        256
+      ],
+      "rect": [
+        408,
+        448,
+        8,
+        32
+      ],
+      "clut": [
+        64,
+        509
+      ]
+    },
+    {
+      "player": 1,
+      "tile": 11,
+      "rule": "hair_white",
+      "depth": 0,
+      "changed_texels": 2048,
+      "atlas_rect": [
+        864,
+        576,
+        256,
+        256
+      ],
+      "rect": [
+        424,
+        64,
+        8,
+        64
+      ],
+      "clut": [
+        80,
+        505
+      ]
+    },
+    {
+      "player": 2,
+      "tile": 11,
+      "rule": "hair_white",
+      "depth": 0,
+      "changed_texels": 2048,
+      "atlas_rect": [
+        864,
+        576,
+        256,
+        256
+      ],
+      "rect": [
+        424,
+        320,
+        8,
+        64
+      ],
+      "clut": [
+        80,
+        509
+      ]
+    },
+    {
+      "player": 1,
+      "tile": 12,
+      "rule": "denim_belt",
+      "depth": 1,
+      "changed_texels": 2047,
+      "atlas_rect": [
+        0,
+        864,
+        256,
+        256
+      ],
+      "rect": [
+        400,
+        128,
+        16,
+        64
+      ],
+      "clut": [
+        0,
+        504
+      ]
+    },
+    {
+      "player": 2,
+      "tile": 12,
+      "rule": "denim_belt",
+      "depth": 1,
+      "changed_texels": 2047,
+      "atlas_rect": [
+        0,
+        864,
+        256,
+        256
+      ],
+      "rect": [
+        400,
+        384,
+        16,
+        64
+      ],
+      "clut": [
+        0,
+        508
+      ]
+    },
+    {
+      "player": 1,
+      "tile": 13,
+      "rule": "nails_snow",
+      "depth": 0,
+      "changed_texels": 17,
+      "atlas_rect": [
+        288,
+        864,
+        256,
+        256
+      ],
+      "rect": [
+        432,
+        0,
+        6,
+        16
+      ],
+      "clut": [
+        96,
+        505
+      ]
+    },
+    {
+      "player": 2,
+      "tile": 13,
+      "rule": "nails_snow",
+      "depth": 0,
+      "changed_texels": 17,
+      "atlas_rect": [
+        288,
+        864,
+        256,
+        256
+      ],
+      "rect": [
+        432,
+        256,
+        6,
+        16
+      ],
+      "clut": [
+        96,
+        509
+      ]
+    },
+    {
+      "player": 1,
+      "tile": 14,
+      "rule": "painted:workspace/tile-14-painted/julia-tile-14-muted-32x32.png",
+      "depth": 0,
+      "changed_texels": 1024,
+      "atlas_rect": [
+        576,
+        864,
+        256,
+        256
+      ],
+      "rect": [
+        416,
+        192,
+        8,
+        32
+      ],
+      "clut": [
+        112,
+        505
+      ]
+    },
+    {
+      "player": 2,
+      "tile": 14,
+      "rule": "painted:workspace/tile-14-painted/julia-tile-14-muted-32x32.png",
+      "depth": 0,
+      "changed_texels": 1024,
+      "atlas_rect": [
+        576,
+        864,
+        256,
+        256
+      ],
+      "rect": [
+        416,
+        448,
+        8,
+        32
+      ],
+      "clut": [
+        112,
+        509
+      ]
+    },
+    {
+      "player": 1,
+      "tile": 20,
+      "rule": "shoe_snow",
+      "depth": 0,
+      "changed_texels": 2012,
+      "atlas_rect": [
+        864,
+        864,
+        256,
+        256
+      ],
+      "rect": [
+        384,
+        192,
+        16,
+        32
+      ],
+      "clut": [
+        176,
+        505
+      ]
+    },
+    {
+      "player": 2,
+      "tile": 20,
+      "rule": "shoe_snow",
+      "depth": 0,
+      "changed_texels": 2012,
+      "atlas_rect": [
+        864,
+        864,
+        256,
+        256
+      ],
+      "rect": [
+        384,
+        448,
+        16,
+        32
+      ],
+      "clut": [
+        176,
+        509
+      ]
+    },
+    {
+      "player": 1,
+      "tile": 21,
+      "rule": "shoe_snow",
+      "depth": 0,
+      "changed_texels": 2025,
+      "atlas_rect": [
+        0,
+        1152,
+        256,
+        256
+      ],
+      "rect": [
+        424,
+        128,
+        8,
+        64
+      ],
+      "clut": [
+        192,
+        505
+      ]
+    },
+    {
+      "player": 2,
+      "tile": 21,
+      "rule": "shoe_snow",
+      "depth": 0,
+      "changed_texels": 2025,
+      "atlas_rect": [
+        0,
+        1152,
+        256,
+        256
+      ],
+      "rect": [
+        424,
+        384,
+        8,
+        64
+      ],
+      "clut": [
+        192,
+        509
+      ]
+    },
+    {
+      "player": 1,
+      "tile": 30,
+      "rule": "identity",
+      "depth": 0,
+      "changed_texels": 0,
+      "atlas_rect": [
+        288,
+        1152,
+        256,
+        256
+      ],
+      "rect": [
+        384,
+        0,
+        8,
+        32
+      ],
+      "clut": [
+        0,
+        504
+      ]
+    },
+    {
+      "player": 2,
+      "tile": 30,
+      "rule": "identity",
+      "depth": 0,
+      "changed_texels": 0,
+      "atlas_rect": [
+        288,
+        1152,
+        256,
+        256
+      ],
+      "rect": [
+        384,
+        256,
+        8,
+        32
+      ],
+      "clut": [
+        0,
+        508
+      ]
+    },
+    {
+      "player": 1,
+      "tile": 17,
+      "rule": "arctic_charcoal",
+      "depth": 0,
+      "changed_texels": 1024,
+      "atlas_rect": [
+        576,
+        1152,
+        256,
+        256
+      ],
+      "rect": [
+        424,
+        192,
+        8,
+        32
+      ],
+      "clut": [
+        144,
+        505
+      ]
+    },
+    {
+      "player": 2,
+      "tile": 17,
+      "rule": "arctic_charcoal",
+      "depth": 0,
+      "changed_texels": 1024,
+      "atlas_rect": [
+        576,
+        1152,
+        256,
+        256
+      ],
+      "rect": [
+        424,
+        448,
+        8,
+        32
+      ],
+      "clut": [
+        144,
+        509
+      ]
+    },
+    {
+      "player": 1,
+      "tile": 15,
+      "rule": "neck_hair",
+      "depth": 1,
+      "changed_texels": 1691,
+      "atlas_rect": [
+        864,
+        1152,
+        256,
+        256
+      ],
+      "rect": [
+        416,
+        0,
+        16,
+        64
+      ],
+      "clut": [
+        0,
+        504
+      ]
+    },
+    {
+      "player": 2,
+      "tile": 15,
+      "rule": "neck_hair",
+      "depth": 1,
+      "changed_texels": 1691,
+      "atlas_rect": [
+        864,
+        1152,
+        256,
+        256
+      ],
+      "rect": [
+        416,
+        256,
+        16,
+        64
+      ],
+      "clut": [
+        0,
+        508
+      ]
+    },
+    {
+      "player": 1,
+      "tile": 16,
+      "rule": "hair_patch",
+      "depth": 0,
+      "changed_texels": 67,
+      "atlas_rect": [
+        0,
+        1440,
+        256,
+        256
+      ],
+      "rect": [
+        432,
+        64,
+        8,
+        8
+      ],
+      "clut": [
+        128,
+        505
+      ]
+    },
+    {
+      "player": 2,
+      "tile": 16,
+      "rule": "hair_patch",
+      "depth": 0,
+      "changed_texels": 67,
+      "atlas_rect": [
+        0,
+        1440,
+        256,
+        256
+      ],
+      "rect": [
+        432,
+        320,
+        8,
+        8
+      ],
+      "clut": [
+        128,
+        509
+      ]
+    },
+    {
+      "player": 1,
+      "tile": 18,
+      "rule": "skin_white",
+      "depth": 0,
+      "changed_texels": 64,
+      "atlas_rect": [
+        288,
+        1440,
+        256,
+        256
+      ],
+      "rect": [
+        432,
+        72,
+        2,
+        8
+      ],
+      "clut": [
+        0,
+        505
+      ]
+    },
+    {
+      "player": 2,
+      "tile": 18,
+      "rule": "skin_white",
+      "depth": 0,
+      "changed_texels": 64,
+      "atlas_rect": [
+        288,
+        1440,
+        256,
+        256
+      ],
+      "rect": [
+        432,
+        328,
+        2,
+        8
+      ],
+      "clut": [
+        0,
+        509
+      ]
+    },
+    {
+      "player": 1,
+      "tile": 19,
+      "rule": "identity",
+      "depth": 0,
+      "changed_texels": 128,
+      "atlas_rect": [
+        576,
+        1440,
+        256,
+        256
+      ],
+      "rect": [
+        432,
+        48,
+        4,
+        16
+      ],
+      "clut": [
+        160,
+        505
+      ]
+    },
+    {
+      "player": 2,
+      "tile": 19,
+      "rule": "identity",
+      "depth": 0,
+      "changed_texels": 128,
+      "atlas_rect": [
+        576,
+        1440,
+        256,
+        256
+      ],
+      "rect": [
+        432,
+        304,
+        4,
+        16
+      ],
+      "clut": [
+        160,
+        509
+      ]
+    }
+  ]
+}

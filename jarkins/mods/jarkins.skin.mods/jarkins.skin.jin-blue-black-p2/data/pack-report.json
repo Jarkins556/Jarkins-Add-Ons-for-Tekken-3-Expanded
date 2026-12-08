@@ -1,0 +1,907 @@
+{
+  "source_sha256": "be7f03aeb89ba252d242e3e3f1eb004ffe73b75554748596c1dcff4fbc8eef11",
+  "source_arc": 149,
+  "atlas_size": [
+    1152,
+    1440
+  ],
+  "base_texture_bytes": 6635520,
+  "changed_cluts": 19,
+  "selected_tiles": [
+    5,
+    6,
+    7,
+    12,
+    14,
+    15,
+    17,
+    19,
+    20,
+    21,
+    25,
+    26,
+    29,
+    31,
+    4,
+    23,
+    13,
+    18,
+    27
+  ],
+  "tiles": [
+    {
+      "player": 1,
+      "tile": 5,
+      "part": "shirt front",
+      "atlas_cell": 0,
+      "depth": 1,
+      "rect": [
+        400,
+        0,
+        12,
+        32
+      ],
+      "clut": [
+        0,
+        504
+      ],
+      "clut_key": [
+        0,
+        0,
+        256,
+        1
+      ]
+    },
+    {
+      "player": 1,
+      "tile": 6,
+      "part": "shirt collar",
+      "atlas_cell": 1,
+      "depth": 1,
+      "rect": [
+        400,
+        32,
+        12,
+        32
+      ],
+      "clut": [
+        0,
+        504
+      ],
+      "clut_key": [
+        0,
+        0,
+        256,
+        1
+      ]
+    },
+    {
+      "player": 1,
+      "tile": 7,
+      "part": "shirt emblem",
+      "atlas_cell": 2,
+      "depth": 1,
+      "rect": [
+        384,
+        128,
+        24,
+        48
+      ],
+      "clut": [
+        0,
+        504
+      ],
+      "clut_key": [
+        0,
+        0,
+        256,
+        1
+      ]
+    },
+    {
+      "player": 1,
+      "tile": 12,
+      "part": "trouser waistband",
+      "atlas_cell": 3,
+      "depth": 0,
+      "rect": [
+        408,
+        96,
+        8,
+        32
+      ],
+      "clut": [
+        48,
+        505
+      ],
+      "clut_key": [
+        48,
+        1,
+        16,
+        1
+      ]
+    },
+    {
+      "player": 1,
+      "tile": 14,
+      "part": "glove fingers",
+      "atlas_cell": 4,
+      "depth": 0,
+      "rect": [
+        420,
+        72,
+        4,
+        16
+      ],
+      "clut": [
+        80,
+        505
+      ],
+      "clut_key": [
+        80,
+        1,
+        16,
+        1
+      ]
+    },
+    {
+      "player": 1,
+      "tile": 15,
+      "part": "trouser leg",
+      "atlas_cell": 5,
+      "depth": 0,
+      "rect": [
+        408,
+        160,
+        8,
+        32
+      ],
+      "clut": [
+        96,
+        505
+      ],
+      "clut_key": [
+        96,
+        1,
+        16,
+        1
+      ]
+    },
+    {
+      "player": 1,
+      "tile": 17,
+      "part": "glove cuff",
+      "atlas_cell": 6,
+      "depth": 0,
+      "rect": [
+        420,
+        88,
+        4,
+        16
+      ],
+      "clut": [
+        128,
+        505
+      ],
+      "clut_key": [
+        128,
+        1,
+        16,
+        1
+      ]
+    },
+    {
+      "player": 1,
+      "tile": 19,
+      "part": "trouser waistband",
+      "atlas_cell": 7,
+      "depth": 0,
+      "rect": [
+        408,
+        192,
+        8,
+        32
+      ],
+      "clut": [
+        160,
+        505
+      ],
+      "clut_key": [
+        160,
+        1,
+        16,
+        1
+      ]
+    },
+    {
+      "player": 1,
+      "tile": 20,
+      "part": "shirt side",
+      "atlas_cell": 8,
+      "depth": 0,
+      "rect": [
+        412,
+        0,
+        6,
+        32
+      ],
+      "clut": [
+        176,
+        505
+      ],
+      "clut_key": [
+        176,
+        1,
+        16,
+        1
+      ]
+    },
+    {
+      "player": 1,
+      "tile": 21,
+      "part": "collar",
+      "atlas_cell": 9,
+      "depth": 0,
+      "rect": [
+        420,
+        104,
+        4,
+        16
+      ],
+      "clut": [
+        192,
+        505
+      ],
+      "clut_key": [
+        192,
+        1,
+        16,
+        1
+      ]
+    },
+    {
+      "player": 1,
+      "tile": 25,
+      "part": "trouser leg",
+      "atlas_cell": 10,
+      "depth": 0,
+      "rect": [
+        420,
+        0,
+        6,
+        24
+      ],
+      "clut": [
+        0,
+        506
+      ],
+      "clut_key": [
+        0,
+        2,
+        16,
+        1
+      ]
+    },
+    {
+      "player": 1,
+      "tile": 26,
+      "part": "trouser leg",
+      "atlas_cell": 11,
+      "depth": 0,
+      "rect": [
+        420,
+        120,
+        4,
+        16
+      ],
+      "clut": [
+        0,
+        506
+      ],
+      "clut_key": [
+        0,
+        2,
+        16,
+        1
+      ]
+    },
+    {
+      "player": 1,
+      "tile": 29,
+      "part": "shirt side",
+      "atlas_cell": 12,
+      "depth": 0,
+      "rect": [
+        412,
+        64,
+        6,
+        32
+      ],
+      "clut": [
+        48,
+        506
+      ],
+      "clut_key": [
+        48,
+        2,
+        16,
+        1
+      ]
+    },
+    {
+      "player": 1,
+      "tile": 31,
+      "part": "trouser leg",
+      "atlas_cell": 13,
+      "depth": 0,
+      "rect": [
+        420,
+        136,
+        4,
+        16
+      ],
+      "clut": [
+        80,
+        506
+      ],
+      "clut_key": [
+        80,
+        2,
+        16,
+        1
+      ]
+    },
+    {
+      "player": 1,
+      "tile": 4,
+      "part": "pants flame/sash",
+      "atlas_cell": 14,
+      "depth": 0,
+      "rect": [
+        392,
+        176,
+        8,
+        48
+      ],
+      "clut": [
+        32,
+        505
+      ],
+      "clut_key": [
+        32,
+        1,
+        16,
+        1
+      ]
+    },
+    {
+      "player": 1,
+      "tile": 23,
+      "part": "studded glove",
+      "atlas_cell": 15,
+      "depth": 0,
+      "rect": [
+        412,
+        32,
+        8,
+        32
+      ],
+      "clut": [
+        224,
+        505
+      ],
+      "clut_key": [
+        224,
+        1,
+        16,
+        1
+      ]
+    },
+    {
+      "player": 1,
+      "tile": 13,
+      "part": "boot shaft",
+      "atlas_cell": 16,
+      "depth": 0,
+      "rect": [
+        408,
+        128,
+        8,
+        32
+      ],
+      "clut": [
+        64,
+        505
+      ],
+      "clut_key": [
+        64,
+        1,
+        16,
+        1
+      ]
+    },
+    {
+      "player": 1,
+      "tile": 18,
+      "part": "boot foot",
+      "atlas_cell": 17,
+      "depth": 0,
+      "rect": [
+        416,
+        160,
+        6,
+        24
+      ],
+      "clut": [
+        144,
+        505
+      ],
+      "clut_key": [
+        144,
+        1,
+        16,
+        1
+      ]
+    },
+    {
+      "player": 1,
+      "tile": 27,
+      "part": "boot strap",
+      "atlas_cell": 18,
+      "depth": 0,
+      "rect": [
+        420,
+        24,
+        6,
+        24
+      ],
+      "clut": [
+        16,
+        506
+      ],
+      "clut_key": [
+        16,
+        2,
+        16,
+        1
+      ]
+    },
+    {
+      "player": 2,
+      "tile": 5,
+      "part": "shirt front",
+      "atlas_cell": 0,
+      "depth": 1,
+      "rect": [
+        400,
+        256,
+        12,
+        32
+      ],
+      "clut": [
+        0,
+        508
+      ],
+      "clut_key": [
+        0,
+        0,
+        256,
+        1
+      ]
+    },
+    {
+      "player": 2,
+      "tile": 6,
+      "part": "shirt collar",
+      "atlas_cell": 1,
+      "depth": 1,
+      "rect": [
+        400,
+        288,
+        12,
+        32
+      ],
+      "clut": [
+        0,
+        508
+      ],
+      "clut_key": [
+        0,
+        0,
+        256,
+        1
+      ]
+    },
+    {
+      "player": 2,
+      "tile": 7,
+      "part": "shirt emblem",
+      "atlas_cell": 2,
+      "depth": 1,
+      "rect": [
+        384,
+        384,
+        24,
+        48
+      ],
+      "clut": [
+        0,
+        508
+      ],
+      "clut_key": [
+        0,
+        0,
+        256,
+        1
+      ]
+    },
+    {
+      "player": 2,
+      "tile": 12,
+      "part": "trouser waistband",
+      "atlas_cell": 3,
+      "depth": 0,
+      "rect": [
+        408,
+        352,
+        8,
+        32
+      ],
+      "clut": [
+        48,
+        509
+      ],
+      "clut_key": [
+        48,
+        1,
+        16,
+        1
+      ]
+    },
+    {
+      "player": 2,
+      "tile": 14,
+      "part": "glove fingers",
+      "atlas_cell": 4,
+      "depth": 0,
+      "rect": [
+        420,
+        328,
+        4,
+        16
+      ],
+      "clut": [
+        80,
+        509
+      ],
+      "clut_key": [
+        80,
+        1,
+        16,
+        1
+      ]
+    },
+    {
+      "player": 2,
+      "tile": 15,
+      "part": "trouser leg",
+      "atlas_cell": 5,
+      "depth": 0,
+      "rect": [
+        408,
+        416,
+        8,
+        32
+      ],
+      "clut": [
+        96,
+        509
+      ],
+      "clut_key": [
+        96,
+        1,
+        16,
+        1
+      ]
+    },
+    {
+      "player": 2,
+      "tile": 17,
+      "part": "glove cuff",
+      "atlas_cell": 6,
+      "depth": 0,
+      "rect": [
+        420,
+        344,
+        4,
+        16
+      ],
+      "clut": [
+        128,
+        509
+      ],
+      "clut_key": [
+        128,
+        1,
+        16,
+        1
+      ]
+    },
+    {
+      "player": 2,
+      "tile": 19,
+      "part": "trouser waistband",
+      "atlas_cell": 7,
+      "depth": 0,
+      "rect": [
+        408,
+        448,
+        8,
+        32
+      ],
+      "clut": [
+        160,
+        509
+      ],
+      "clut_key": [
+        160,
+        1,
+        16,
+        1
+      ]
+    },
+    {
+      "player": 2,
+      "tile": 20,
+      "part": "shirt side",
+      "atlas_cell": 8,
+      "depth": 0,
+      "rect": [
+        412,
+        256,
+        6,
+        32
+      ],
+      "clut": [
+        176,
+        509
+      ],
+      "clut_key": [
+        176,
+        1,
+        16,
+        1
+      ]
+    },
+    {
+      "player": 2,
+      "tile": 21,
+      "part": "collar",
+      "atlas_cell": 9,
+      "depth": 0,
+      "rect": [
+        420,
+        360,
+        4,
+        16
+      ],
+      "clut": [
+        192,
+        509
+      ],
+      "clut_key": [
+        192,
+        1,
+        16,
+        1
+      ]
+    },
+    {
+      "player": 2,
+      "tile": 25,
+      "part": "trouser leg",
+      "atlas_cell": 10,
+      "depth": 0,
+      "rect": [
+        420,
+        256,
+        6,
+        24
+      ],
+      "clut": [
+        0,
+        510
+      ],
+      "clut_key": [
+        0,
+        2,
+        16,
+        1
+      ]
+    },
+    {
+      "player": 2,
+      "tile": 26,
+      "part": "trouser leg",
+      "atlas_cell": 11,
+      "depth": 0,
+      "rect": [
+        420,
+        376,
+        4,
+        16
+      ],
+      "clut": [
+        0,
+        510
+      ],
+      "clut_key": [
+        0,
+        2,
+        16,
+        1
+      ]
+    },
+    {
+      "player": 2,
+      "tile": 29,
+      "part": "shirt side",
+      "atlas_cell": 12,
+      "depth": 0,
+      "rect": [
+        412,
+        320,
+        6,
+        32
+      ],
+      "clut": [
+        48,
+        510
+      ],
+      "clut_key": [
+        48,
+        2,
+        16,
+        1
+      ]
+    },
+    {
+      "player": 2,
+      "tile": 31,
+      "part": "trouser leg",
+      "atlas_cell": 13,
+      "depth": 0,
+      "rect": [
+        420,
+        392,
+        4,
+        16
+      ],
+      "clut": [
+        80,
+        510
+      ],
+      "clut_key": [
+        80,
+        2,
+        16,
+        1
+      ]
+    },
+    {
+      "player": 2,
+      "tile": 4,
+      "part": "pants flame/sash",
+      "atlas_cell": 14,
+      "depth": 0,
+      "rect": [
+        392,
+        432,
+        8,
+        48
+      ],
+      "clut": [
+        32,
+        509
+      ],
+      "clut_key": [
+        32,
+        1,
+        16,
+        1
+      ]
+    },
+    {
+      "player": 2,
+      "tile": 23,
+      "part": "studded glove",
+      "atlas_cell": 15,
+      "depth": 0,
+      "rect": [
+        412,
+        288,
+        8,
+        32
+      ],
+      "clut": [
+        224,
+        509
+      ],
+      "clut_key": [
+        224,
+        1,
+        16,
+        1
+      ]
+    },
+    {
+      "player": 2,
+      "tile": 13,
+      "part": "boot shaft",
+      "atlas_cell": 16,
+      "depth": 0,
+      "rect": [
+        408,
+        384,
+        8,
+        32
+      ],
+      "clut": [
+        64,
+        509
+      ],
+      "clut_key": [
+        64,
+        1,
+        16,
+        1
+      ]
+    },
+    {
+      "player": 2,
+      "tile": 18,
+      "part": "boot foot",
+      "atlas_cell": 17,
+      "depth": 0,
+      "rect": [
+        416,
+        416,
+        6,
+        24
+      ],
+      "clut": [
+        144,
+        509
+      ],
+      "clut_key": [
+        144,
+        1,
+        16,
+        1
+      ]
+    },
+    {
+      "player": 2,
+      "tile": 27,
+      "part": "boot strap",
+      "atlas_cell": 18,
+      "depth": 0,
+      "rect": [
+        420,
+        280,
+        6,
+        24
+      ],
+      "clut": [
+        16,
+        510
+      ],
+      "clut_key": [
+        16,
+        2,
+        16,
+        1
+      ]
+    }
+  ]
+}

@@ -37,8 +37,7 @@ MAC = sys.platform == 'darwin'
 PLAY = 'Tekken 3 Expanded.exe' if WINDOWS else 'Tekken 3 Expanded.app' if MAC else 'Tekken 3 Expanded.sh'
 EXE = ROOT / 'build-release' / ('Tekken_3_Expanded.exe' if WINDOWS else 'Tekken_3_Expanded')
 FONT = 'Segoe UI' if WINDOWS else 'Helvetica Neue' if MAC else 'DejaVu Sans'
-INSTALLS = ('6 Costume Slots Mod (the name plate coloured by the costume the fighter came in)  ·  '
-            'Jarkins Lab (Input Display, Damage Readouts)')
+INSTALLS = 'Jarkins Lab (Input Display, Damage Readouts)'
 # The Expanded's update prepares every add-on in addons/ before it builds
 # (launcher/setup_backend.py, prepare_addons): each one's own TEKKEN3_ADDON_SETUP
 # step runs, and another add-on's can take minutes - TMST's re-reads its Tekken 2
@@ -60,7 +59,12 @@ sys.path.insert(0, str(root / 'addons' / mine / 'setup'))
 try:
     import jarkins_install as page
     page.ensure_hud_hook(root, backend)
+    print(page.ensure_runtime(root), flush=True)
     print(page.ensure_r1_bind(root), flush=True)
+    print(page.ensure_guest_costumes(root), flush=True)
+    print(page.ensure_guest_cards(root), flush=True)
+    print(page.ensure_core_sources(root), flush=True)
+    print(page.ensure_pack_files(), flush=True)
     backend.update_install()
 except Exception as error:
     import traceback
@@ -174,171 +178,721 @@ def ensure_hud_hook(root: Path, backend) -> None:
     print('The game calls the HUD hook now  The readouts and plate colours can work.', flush=True)
 
 
-# --- the sixth costume slot: R1 -----------------------------------------------
+# --- the add-on's patch of the Expanded's character select ---------------------
 #
-# Of the three mods this one is the only one whose work is partly the game's own:
+# Of the four mods this one is the only one whose work is partly the game's own:
 # which button picked a fighter, and the model he then comes out in, are recorded
-# in the Expanded's src/tekken3_native_moves.c, and the plates read what it keeps
-# (tekken3_native_pick_key). A copy of the Expanded made before that file knew R1
-# has five keys and not six: there R1 still turns the third costume, so the sixth
-# slot - Xiaoyu's P8, the model the random draw shows (variant 7) - cannot be
-# reached and the plates' sixth colour never appears.
+# in the Expanded's src/tekken3_native_moves.c, and the costume the key chose is
+# what the fight draws. That file has no spare costume key: square, triangle,
+# cross, circle and Start are its five bindings, and R1 is the third costume
+# (THIRD_COSTUME_KEYS), which its selectors, Team Battle's grid and Tournament
+# Mode's re-pick of the player's fighter all rely on.
 #
-# So the window brings that one file to six keys: textually, by the edits this
-# pack documents in COSTUME-BINDS.md, and nothing else in it - the release's own
-# fixes stay as they are, B190 included. A file that already has them, or one
-# this was not written against, is left untouched.
+# So this pack adds no key of its own: the five bindings, R1's third costume,
+# triangle's RP model and the Start-with-Select exit stay exactly as the
+# Expanded writes them, so anything built on the stock select - TMST's
+# Tournament Mode included - sees the stock behaviour. What the patch does add is
+# the record of the key that picked each fighter (tekken3_native_pick_key), the
+# model rules the skin packs need (start_model, pack_card_costume) and the press
+# the outfit gallery must not take for its own (tekken3_outfits_pick_key).
+#
+# Expanded 1.6.0 rewrote this file - headers split out, raw addresses replaced by
+# its named constants, the DR content reworked, the French comments translated -
+# and this add-on's patch is written against that text: PATCH_EDITS is generated
+# from a stock 1.6.0 file and from the patched file this build is played with, so
+# applying it to a stock file reproduces that file byte for byte.
+#
+# There is no ladder of lanes any more, and nothing to lift. 0.3.0's patch had a
+# sixth costume on R3 behind the 6 Costume Slots package, fixed over six
+# installers; that package is gone, and so is every line of it, so no file can be
+# in one of those states. And an add-on patch older than this one sits on a 1.5.x
+# Expanded, which this add-on refuses to build on at all (addon.cmake's
+# jarkins_need_api): the only useful thing to do with such a file is to name the
+# real problem. A file carrying one is recognised (R1_OLDER) and left untouched.
 CORE_SOURCE = 'src/tekken3_native_moves.c'
-R1_PATCHED = ('pick==PAD_R1?5:4', 'if(k==5 &&')
+# A stock file this patch was written against: R1's third costume and the five
+# bindings, as 1.6.0 has them.
 R1_STOCK = ('enum { THIRD_COSTUME_KEYS=PAD_R1 };', 'pick==PAD_CIRCLE?3:4)')
-R1_EDITS = (
-    (r'''static signed char pick_key[2][NATIVES];
-/* F32 E6: cpu_variant[slot][fighter]''',
-     r'''static signed char pick_key[2][NATIVES];
-/* Whether a key has picked that fighter at all: default 0 is square's key, so a
- * flag is needed to tell "square picked him" from "nobody has yet". */
-static unsigned char key_set[2][NATIVES];
-/* F32 E6: cpu_variant[slot][fighter]'''),
-    (r'''    uint16_t picks=edges&PICK;
-    if(team_grid_open() || !(buttons&PAD_SELECT))picks&=(uint16_t)~PAD_START;
-    if(!picks || ((uint16_t)~buttons&PAD_SQUARE && (uint16_t)~buttons&PAD_TRIANGLE))return;''',
-     r'''    /* The six bindings are one per costume: square 1, triangle 2, cross 3,
-     * circle 4, Start 5, R1 6. Select is not a binding any more - it held the
-     * sixth slot and collided with R1. */
-    uint16_t picks=(uint16_t)(edges&(PICK|PAD_R1));
-    if(edges&PAD_START)picks&=(uint16_t)~PAD_R1;
-    if(team_grid_open())picks&=(uint16_t)~PAD_START;
-    if(!picks || ((uint16_t)~buttons&PAD_SQUARE && (uint16_t)~buttons&PAD_TRIANGLE))return;'''),
-    (r'''    uint16_t pick=picks&-picks;
-    pick_key[slot][under]=(signed char)(pick==PAD_SQUARE?0:pick==PAD_CROSS?1:pick==PAD_TRIANGLE?2:pick==PAD_CIRCLE?3:4);
-}''',
-     r'''    uint16_t pick=picks&-picks;
-    /* R1 is the one game costume no other key reaches: Xiaoyu's sixth, the model
-     * the random draw shows (P8, variant 7). 5 says "that one", and the drawing
-     * code turns it into variant 7 for a fighter that has it (see
-     * tekken3_native_model_variant). */
-    /* A Start on a fighter a key already picked is the confirm, not a second pick:
-     * R1 picks the sixth costume and the game still wants Start to begin, and that
-     * confirm must not repaint the plate as Start's black. */
-    if(pick==PAD_START && key_set[slot][under])return;
-    pick_key[slot][under]=(signed char)(pick==PAD_SQUARE?0:pick==PAD_CROSS?1:pick==PAD_TRIANGLE?2:pick==PAD_CIRCLE?3:pick==PAD_R1?5:4);
-    key_set[slot][under]=1;
-}'''),
-    (r'''enum { THIRD_COSTUME_KEYS=PAD_R1 };
-extern int tekken3_ttt1_native_rp_model(unsigned id);''',
-     r'''/* R1 used to turn the third costume, the same one Start reaches - that is the
- * share that made Start and R1 one binding. It now takes the sixth costume
- * instead (variant 7, Xiaoyu's secret model), and Start alone takes the fifth:
- * its press is the card's pick (record_key, key 5). */
-extern int tekken3_ttt1_native_rp_model(unsigned id);'''),
-    (r'''    uint16_t press=edges&(PAD_TRIANGLE|THIRD_COSTUME_KEYS)&(uint16_t)~taken[p];''',
-     r'''    uint16_t press=edges&PAD_TRIANGLE&(uint16_t)~taken[p];'''),
-    (r'''            if(pressed&PAD_SQUARE)press&=(uint16_t)~PAD_TRIANGLE;
-            if(press&THIRD_COSTUME_KEYS) {
-                pick_key[slot][under]=4;
-                fprintf(stderr,"Native models: P%u R1, the third costume\n",slot+1);
-            } else if(press&PAD_TRIANGLE)
-                fprintf(stderr,"Native models: P%u triangle, the RP model\n",slot+1);
-            taken[p]|=press;''',
-     r'''            if(pressed&PAD_SQUARE)press&=(uint16_t)~PAD_TRIANGLE;
-            if(press&PAD_TRIANGLE)
-                fprintf(stderr,"Native models: P%u triangle, the RP model\n",slot+1);
-            if(press)taken[p]|=press;'''),
-    (r'''    if(taken[p]&PAD_TRIANGLE)out&=(uint16_t)~PAD_SQUARE;
-    if(taken[p]&THIRD_COSTUME_KEYS)out&=(uint16_t)~PAD_TRIANGLE;
-    return out;''',
-     r'''    if(taken[p]&PAD_TRIANGLE)out&=(uint16_t)~PAD_SQUARE;
-    return out;'''),
-    (r'''static int challenged_variant(unsigned slot,unsigned id);
+# 1.6.0's own names for two of the select words the patch reads. Only 1.6.0 has
+# them, which is how a stock file of an older Expanded is told apart from one
+# this patch fits.
+R1_EXPANDED = ('TEKKEN3_FIGHTER_IDS', 'TEKKEN3_FIGHTER_COSTUMES')
+# The patch itself, in: one marker of each piece it adds.
+R1_PATCHED = ('tekken3_native_pick_key', 'start_model(', 'pack_card_costume(',
+              'jarkins_skins_pack_model', 'tekken3_outfits_pick_key')
+# What only an older install of this add-on carries: the sixth costume on R3
+# (0.3.0 and its five fixes), or 0.2.0's R1 patch.
+R1_OLDER = ('jarkins_sixth_slot_enabled', 'PAD_R3?5:4', 'pick==PAD_R1?5:4',
+            'named_under', 'tekken3_outfits_selecting', 'select_screen',
+            'tekken3_native_moves_injecting')
+
+# The patch this add-on writes now: no R3, no sixth costume. Generated from the
+# stock 1.6.0 file and from the patched one this build is played with, so
+# applying the set to a stock file reproduces that file byte for byte.
+PATCH_EDITS = (
+    (
+        r""" * third): the TTT1 model of a native tells square from triangle and cross
+ * from circle (tools/data/ttt1_native_models.json). */
+static signed char pick_key[2][NATIVES];
+/* F32 E6: cpu_variant[slot][fighter], the model the CPU COSTUME row drew for that native, plus
+ * one (0: none yet), kept for the fight (a Team Battle team's member for the match). */
+static unsigned char cpu_variant[2][NATIVES];
+""",
+        r""" * third): the TTT1 model of a native tells square from triangle and cross
+ * from circle (tools/data/ttt1_native_models.json). */
+static signed char pick_key[2][NATIVES];
+/* The skin packs' own state (addons/jarkins/src/jarkins_skins.c): 1 when the gallery
+ * card this player chose for that fighter is one of the packs. Absent when the add-on
+ * is not in the build. */
+extern int jarkins_skins_pack_card(int player,int character) __attribute__((weak));
+/* F32 E6: cpu_variant[slot][fighter], the model the CPU COSTUME row drew for that native, plus
+ * one (0: none yet), kept for the fight (a Team Battle team's member for the match). */
+static unsigned char cpu_variant[2][NATIVES];
+""",
+    ),
+    (
+        r"""    return key_variant(pick_key[slot][id],psx_mod_read_half(TEKKEN3_FIGHTER_COSTUMES+slot*2));
+}
+static int challenged_variant(unsigned slot,unsigned id);
 int tekken3_native_model_variant(unsigned slot,unsigned id,unsigned costume) {
     int k=slot<2 && id<NATIVES?pick_key[slot][id]:-1;
-    if(k<0) {                                    /* F32 E6: the CPU's TTT draw */''',
-     r'''static int challenged_variant(unsigned slot,unsigned id);
-extern int tekken3_ttt1_native_variant_file(unsigned id,unsigned v);
-/* The button that picked this native (0 square, 1 cross, 2 triangle, 3 circle, 4 Start, 5 R1),
+""",
+        r"""    return key_variant(pick_key[slot][id],psx_mod_read_half(TEKKEN3_FIGHTER_COSTUMES+slot*2));
+}
+static int challenged_variant(unsigned slot,unsigned id);
+/* The button that picked this native (0 square, 1 cross, 2 triangle, 3 circle, 4 Start),
  * -1 when the game drew it instead (CPU, a guest, a challenge). The name-plate families read
  * this: the plate's colour follows the binding that chose the fighter, not the costume, and
  * triangle and circle share the square's and the cross's costumes. */
 int tekken3_native_pick_key(unsigned slot,unsigned id) {
     return slot<2 && id<NATIVES?pick_key[slot][id]:-1;
 }
+/* A native with no P5 file (King) has no TTT1 model for its Start costume, whose stock
+ * model a skin pack of his does not describe either: the pack loads and paints nothing.
+ * When the card he chose is one of the packs (addons/jarkins), he draws his P3 model in
+ * every costume instead - the TTT1 model of the same costume, which the pack's tiles do
+ * describe. Every other card, and the CPU, keeps the model its costume names. */
+extern int jarkins_skins_pack_model(int player,int character) __attribute__((weak));
+static int start_model(int slot,unsigned id,int v) {
+    if(id>=NATIVES || tekken3_ttt1_native_variant_file(id,4) ||
+       !tekken3_ttt1_native_variant_file(id,2))return v;
+    /* A pack that names a key (skin.txt's `model`) describes that model, so its
+     * card keeps the variant the key gives: Julia's circle pack is P4, not the P3
+     * this King rule would hand her. */
+    if(jarkins_skins_pack_model && jarkins_skins_pack_model(slot,(int)id)>=0)return v;
+    return jarkins_skins_pack_card && jarkins_skins_pack_card(slot,(int)id)?2:v;
+}
 int tekken3_native_model_variant(unsigned slot,unsigned id,unsigned costume) {
     int k=slot<2 && id<NATIVES?pick_key[slot][id]:-1;
-    /* Triangle is P3 of its own, not the RP model of whatever costume word the
-     * game happens to hold. Eddy is why: his costume 2 is Tiger, so reading
-     * triangle through the costume word handed him P5 - the model Start already
-     * has - and the same fighter came out twice. P3 is triangle's model at
-     * costume 0, which is the table this pack documents, so it is P3 whatever
-     * the costume word says. */
-    if(k==2)return 2;
-    /* R1 is the sixth costume: variant 7, the model the random draw shows -
-     * Xiaoyu's P8 has one, and she is the only fighter with a file for it. On
-     * everyone else R1 still picks nothing, so the fighter keeps the model the
-     * key he already had gives him. */
-    if(k==5 && id<NATIVES && tekken3_ttt1_native_variant_file(id,7))return 7;
-    if(k<0) {                                    /* F32 E6: the CPU's TTT draw */'''),
-    (r'''    uint16_t picks=edges&PICK;
-    unsigned under=cursor_character(slot);
-    if(team_grid_open() || (under<NATIVES && !(psx_mod_read_word(0x80097ef4)>>(under&31)&1)))''',
-     r'''    uint16_t picks=edges&PICK;
-    unsigned under=cursor_character(slot);
-    /* R1 is the sixth costume, and the game has no sixth costume button: a
-     * plain R1 press is one the selector ignores, which is why R1 "did
-     * nothing" at all. So the press is turned into the square's - costume 0,
-     * the model the fighter would wear anyway - and the sixth model comes from
-     * the recorded key (5), the way a triangle press is turned into the third
-     * costume. The game only needs a pick it knows to accept the confirm. */
-    if((edges&PAD_R1) && !confirmed(slot) && under<NATIVES &&
-       tekken3_ttt1_native_variant_file(under,7)) {
-        injecting[slot]=PAD_SQUARE; inject[slot]=INJECT_POLLS; hold[p]=CARD_KEYS;
-        fprintf(stderr,"Native models: P%u R1, the sixth costume's model\n",slot+1);
-        return 0xffff;
+""",
+    ),
+    (
+        r"""int tekken3_native_model_variant(unsigned slot,unsigned id,unsigned costume) {
+    int k=slot<2 && id<NATIVES?pick_key[slot][id]:-1;
+    if(k<0) {                                    /* F32 E6: the CPU's TTT draw */
+        int t=t3_costume_variant(slot,id,costume);   /* B183: or Tekken 3's costume */
+""",
+        r"""int tekken3_native_model_variant(unsigned slot,unsigned id,unsigned costume) {
+    int k=slot<2 && id<NATIVES?pick_key[slot][id]:-1;
+    /* The game resets the loading choice's costume word to 0 as it builds the
+     * fight, and that word names the TTT1 model's variant: cross and circle both
+     * came out as square's (variant 0) though the select screen had them right.
+     * The key that picked the fighter names the costume the selector gave it, the
+     * packs' own rule (pack_card_costume): cross and circle 1, Start 2. */
+    /* A pack that names a model key (skin.txt's `model`) describes that key's costume
+     * whatever word the game holds, so the word can stay the one the pressed button
+     * gave (the name plate is drawn from it). */
+    int pack_key=jarkins_skins_pack_model && slot<2 && id<NATIVES && jarkins_skins_pack_model((int)slot,(int)id)>=0;
+    if((pack_key || (costume&3)==0) && k>=0 && k<=4)costume=(unsigned)((k==1 || k==3)?1:(k>=4?2:0));
+    /* Triangle is P3 of its own only where the game's costume word would have
+     * handed it Start's model - the share that made Eddy come out twice (his
+     * costume 2 is Tiger, P5, the model Start already has). Every other triangle
+     * result is the stock one, so this function answers as 1.5.1 does for anyone
+     * but this pack's own picks. */
+    if(k==2 && key_variant(2,costume)==4)return 2;
+    if(k<0) {                                    /* F32 E6: the CPU's TTT draw */
+        int t=t3_costume_variant(slot,id,costume);   /* B183: or Tekken 3's costume */
+""",
+    ),
+    (
+        r"""    if(k<0) {                                    /* F32 E6: the CPU's TTT draw */
+        int t=t3_costume_variant(slot,id,costume);   /* B183: or Tekken 3's costume */
+        if(t>=0)return t;
+        int d=cpu_drawn_variant(slot,id,costume);
+        if(d<0)d=challenged_variant(slot,id);    /* B171 */
+""",
+        r"""    if(k<0) {                                    /* F32 E6: the CPU's TTT draw */
+        int t=t3_costume_variant(slot,id,costume);   /* B183: or Tekken 3's costume */
+        if(t>=0)return start_model(slot,id,t);
+        int d=cpu_drawn_variant(slot,id,costume);
+        if(d<0)d=challenged_variant(slot,id);    /* B171 */
+""",
+    ),
+    (
+        r"""        int d=cpu_drawn_variant(slot,id,costume);
+        if(d<0)d=challenged_variant(slot,id);    /* B171 */
+        if(d>=0)return d;
+        if(slot<2 && id<NATIVES && random_variant[slot][id] && variant_fits(id,random_variant[slot][id]-1u,costume))return random_variant[slot][id]-1;   /* F37 */
     }
-    if(team_grid_open() || (under<NATIVES && !(psx_mod_read_word(0x80097ef4)>>(under&31)&1)))'''),
+    int v=key_variant(k,costume);
+""",
+        r"""        int d=cpu_drawn_variant(slot,id,costume);
+        if(d<0)d=challenged_variant(slot,id);    /* B171 */
+        if(d>=0)return start_model(slot,id,d);
+        if(slot<2 && id<NATIVES && random_variant[slot][id] && variant_fits(id,random_variant[slot][id]-1u,costume))return random_variant[slot][id]-1;   /* F37 */
+    }
+    int v=key_variant(k,costume);
+""",
+    ),
+    (
+        r"""    }
+    int v=key_variant(k,costume);
+    costume&=3;
+    if(k<0 || k==4 || costume>=2 || (unsigned)(k==1 || k==3)==costume)return v;
+    /* The clash moved this side to the other costume: its key's model only
+     * if it still names the fighter the game shows (Kuma's circle against
+     * Kuma's cross: Panda's model, but Kuma's costume and name). */
+""",
+        r"""    }
+    int v=key_variant(k,costume);
+    costume&=3;
+    if(k<0 || k==4 || costume>=2 || (unsigned)(k==1 || k==3)==costume)return start_model(slot,id,v);
+    /* The clash moved this side to the other costume: its key's model only
+     * if it still names the fighter the game shows (Kuma's circle against
+     * Kuma's cross: Panda's model, but Kuma's costume and name). */
+""",
+    ),
+    (
+        r"""     * if it still names the fighter the game shows (Kuma's circle against
+     * Kuma's cross: Panda's model, but Kuma's costume and name). */
+    int o=known_variant(slot^1,id);
+    return o<0 || o==k || !variant_fits(id,(unsigned)k,costume)?v:k;
+}
+/* B188 (GH#242): Anna on her TTT1 models picks as at the cabinet, which has nothing on Start:
+ * square red 36, cross blue 37, triangle the zebra 106, circle 111. Her third costume (Tekken 3's
+""",
+        r"""     * if it still names the fighter the game shows (Kuma's circle against
+     * Kuma's cross: Panda's model, but Kuma's costume and name). */
+    int o=known_variant(slot^1,id);
+    return o<0 || o==k || !variant_fits(id,(unsigned)k,costume)?start_model(slot,id,v):k;
+}
+/* B188 (GH#242): Anna on her TTT1 models picks as at the cabinet, which has nothing on Start:
+ * square red 36, cross blue 37, triangle the zebra 106, circle 111. Her third costume (Tekken 3's
+""",
+    ),
+    (
+        r"""        fprintf(stderr,"Native models: Anna's third costume given back\n");
+    }
+}
+uint16_t tekken3_native_moves_input(int player,uint16_t buttons) {
+    static uint16_t previous[2]={0xffff,0xffff},raw_previous[2]={0xffff,0xffff};
+    if(player<0 || player>1)return buttons;
+""",
+        r"""        fprintf(stderr,"Native models: Anna's third costume given back\n");
+    }
+}
+/* Whether the word handed to the game is one this card injected (the outfit
+ * gallery reads it: an injected press takes no card of the player's). */
+int tekken3_native_moves_injecting(int player) {
+    return player>=0 && player<2 && inject[driven_by((unsigned)player)]>0;
+}
+uint16_t tekken3_native_moves_input(int player,uint16_t buttons) {
+    static uint16_t previous[2]={0xffff,0xffff},raw_previous[2]={0xffff,0xffff};
+    if(player<0 || player>1)return buttons;
+""",
+    ),
+    (
+        r"""    record_key(p,buttons,raw_edges);
+    buttons=turn_keys(p,buttons,raw_edges);
+    uint16_t edges=previous[p]&(uint16_t)~buttons;previous[p]=buttons;
+    if(bench()>=0 || !active() || !selector_open()){close_cards();hold[p]=0;return buttons;}
+    unsigned slot=driven_by(p);
+    if(inject[slot]>0) {                           /* the pick, as pressed */
+        inject[slot]--;
+""",
+        r"""    record_key(p,buttons,raw_edges);
+    buttons=turn_keys(p,buttons,raw_edges);
+    uint16_t edges=previous[p]&(uint16_t)~buttons;previous[p]=buttons;
+    /* The press handed to the game is served before the cards' gate: that gate asks
+     * selector_open() - the stock grids - and would cancel the press on any other
+     * select, which is where this build's select is. */
+    unsigned slot=driven_by(p);
+    if(inject[slot]>0) {                           /* the pick, as pressed */
+        inject[slot]--;
+""",
+    ),
+    (
+        r"""        inject[slot]--;
+        return (uint16_t)~injecting[slot];
+    }
+    if(card[slot] && confirmed(slot)) {            /* the clock picked for it */
+        unsigned id=cursor_character(slot);
+        fprintf(stderr,"Native moves: P%u picked by the clock, %s moves\n",slot+1,moves_name(id,wants(slot)));
+""",
+        r"""        inject[slot]--;
+        return (uint16_t)~injecting[slot];
+    }
+    if(bench()>=0 || !active() || !selector_open()){close_cards();hold[p]=0;return buttons;}
+    if(card[slot] && confirmed(slot)) {            /* the clock picked for it */
+        unsigned id=cursor_character(slot);
+        fprintf(stderr,"Native moves: P%u picked by the clock, %s moves\n",slot+1,moves_name(id,wants(slot)));
+""",
+    ),
+    (
+        r"""        picks&=(uint16_t)~PAD_START;
+    if(!confirmed(slot) && picks && !leaving && tekken3_native_moves_available(under)) {
+        uint16_t pick=picks;
+        card[slot]=(uint16_t)(pick&-pick);         /* one button: its costume */
+        if(want[slot]>(int)natives[under].count)want[slot]=(int)natives[under].count;
+        hold[p]=CARD_KEYS;
+""",
+        r"""        picks&=(uint16_t)~PAD_START;
+    if(!confirmed(slot) && picks && !leaving && tekken3_native_moves_available(under)) {
+        uint16_t pick=picks;
+        /* A skin pack's card names this key (its mask): the press is that
+         * costume's bind, not this card. It is taken here and the key goes
+         * through to the game, which knows it as the costume it is. Without a
+         * card bound to it the press opens this card as before. */
+        if(tekken3_outfits_pick_key((int)p,(uint16_t)(pick&-pick)))return buttons|hold[p];
+        card[slot]=(uint16_t)(pick&-pick);         /* one button: its costume */
+        if(want[slot]>(int)natives[under].count)want[slot]=(int)natives[under].count;
+        hold[p]=CARD_KEYS;
+""",
+    ),
+    (
+        r"""    return tekken3_native_moves_set(p,TEKKEN3_T3_MOKUJIN,pool[k].key,pool[k].moveset,pool[k].source);
+}
+int tekken3_mokujin_kin(unsigned p){return p<2 && mokujin_dr[p]?mokujin_kin[p]:-1;}
+static void choose(unsigned p,unsigned id) {
+""",
+        r"""    return tekken3_native_moves_set(p,TEKKEN3_T3_MOKUJIN,pool[k].key,pool[k].moveset,pool[k].source);
+}
+int tekken3_mokujin_kin(unsigned p){return p<2 && mokujin_dr[p]?mokujin_kin[p]:-1;}
+/* A skin pack's card names a skin, not a costume, but the game still builds the
+ * fighter's model from TEKKEN3_FIGHTER_COSTUMES. On a native with no TTT1 model for
+ * that costume (King's Start, costume 2) the header it builds is empty (parts 0):
+ * the actor then animates through pointers that were never filled, and the
+ * emulator fails fast on the jump that follows (addr=0x100027AC). start_model()
+ * already draws his P3 model for that card; the costume follows it here, so the
+ * game builds the stock model that model is grafted onto. */
+extern int jarkins_skins_card_known(int player,int character) __attribute__((weak));
+/* The pick key a pack overwrote and the one it wrote, per slot and fighter, so a
+ * card let go gives the game's own key back instead of leaving the pack's behind:
+ * a leftover key disagrees with the costume the game built for the key pressed
+ * now, and the fight comes out in the stock square costume. -2 = none held. */
+static signed char pack_saved[2][NATIVES],pack_wrote[2][NATIVES];
+static void pack_card_costume(unsigned p,unsigned id) {
+    if(p>1 || id>=NATIVES)return;
+    if(pack_saved[p][id]==-2)pack_wrote[p][id]=-2;
+    /* The card is the gallery's even with its pack switched off (only the paint is off),
+     * and the game builds the fight's model from the costume it names either way. */
+    int card=(jarkins_skins_pack_card && jarkins_skins_pack_card(p,(int)id)) ||
+             (jarkins_skins_card_known && jarkins_skins_card_known(p,(int)id));
+    if(!card) {
+        if(pack_saved[p][id]!=-2 && pick_key[p][id]==pack_wrote[p][id]) {
+            pick_key[p][id]=pack_saved[p][id];pack_saved[p][id]=-2;
+            fprintf(stderr,"Native models: P%u fighter %u, card let go: the pick key %d back\n",p+1,id,pick_key[p][id]);
+        }
+        return;
+    }
+    /* A pack whose tiles are one costume's other model (skin.txt's `model`, Jin's
+     * BLUE & BLACK on circle's P4) draws that key's model: the game's costume word
+     * alone would build the cross model, whose page its mapping.bin does not describe. */
+    int key=jarkins_skins_pack_model?jarkins_skins_pack_model(p,(int)id):-1;
+    if(key>=0 && key<=5 && pick_key[p][id]!=key) {
+        if(pack_saved[p][id]==-2){pack_saved[p][id]=pick_key[p][id];pack_wrote[p][id]=(signed char)key;}
+        pick_key[p][id]=(signed char)key;
+        fprintf(stderr,"Native models: P%u pack card on fighter %u draws the key %d model\n",p+1,id,key);
+    }
+    /* The costume word is left as the button the player pressed gave it: the name
+     * plate's colour is drawn from it (costume 0 punch red, 1 kick blue), so a pack
+     * card that wrote it turned a kick costume's plate red. The model a card asks
+     * for comes from the pack's own key instead (key above, and pack_key in
+     * tekken3_native_model_variant), which needs no change to the word. */
+}
+static void choose(unsigned p,unsigned id) {
+""",
+    ),
+    (
+        r"""static void choose(unsigned p,unsigned id) {
+    read_natives();                         /* before any card opened: the CPU's draw, a bench */
+    int alt=-1;
+    if(bench()>=0)alt=bench()?bench_alternative(id):-1;
+""",
+        r"""static void choose(unsigned p,unsigned id) {
+    pack_card_costume(p,id);
+    read_natives();                         /* before any card opened: the CPU's draw, a bench */
+    int alt=-1;
+    if(bench()>=0)alt=bench()?bench_alternative(id):-1;
+""",
+    ),
+    (
+        r"""        for(unsigned p=0;p<2;p++){tekken3_native_moves_set(p,0,NULL,0,NULL);chosen_id[p]=-1;}
+    if(screen!=TEKKEN3_SCREEN_LOADING)return;
+    for(unsigned p=0;p<2;p++)choose(p,psx_mod_read_half(TEKKEN3_FIGHTER_IDS+p*2));
+}
+
+/* The MOVESET card, drawn by the game's GPU over the top of the portrait
+""",
+        r"""        for(unsigned p=0;p<2;p++){tekken3_native_moves_set(p,0,NULL,0,NULL);chosen_id[p]=-1;}
+    if(screen!=TEKKEN3_SCREEN_LOADING)return;
+    for(unsigned p=0;p<2;p++)choose(p,psx_mod_read_half(TEKKEN3_FIGHTER_IDS+p*2));
+    /* The loading screen runs for many frames and the game reloads its choice
+     * from here: the costume is put back every frame, so the model is built
+     * with 0 even when a frame restores the card's own costume word. */
+    for(unsigned p=0;p<2;p++)pack_card_costume(p,psx_mod_read_half(TEKKEN3_FIGHTER_IDS+p*2));
+}
+
+/* The MOVESET card, drawn by the game's GPU over the top of the portrait
+""",
+    ),
+)
+# The guest costume cards' L1 wiring, in the Expanded's own roster: the gallery is
+# told which fighter each cursor is on, because every guest shares the stock
+# "guest" portrait (21) and would otherwise list nothing. A roster that already sets
+# it (this tree's own, or an Expanded that carries it) is left alone.
+GUEST_SOURCE = 'src/tekken3_ttt1_roster.c'
+GUEST_MARK = 'tekken3_outfits_set_character'
+GUEST_EDITS = (
+    (
+        r"""#include "tekken3_ttt1_roster.h"
+""",
+        r"""#include "tekken3_ttt1_roster.h"
+#include "tekken3_outfits.h"
+""",
+    ),
+    (
+        r"""    portraits_tick(state);
+""",
+        r"""    portraits_tick(state);
+    gallery_character(state);
+""",
+    ),
+    (
+        r"""void tekken3_ttt1_roster_tick(void) {
+""",
+        r"""/* The L1 gallery is told which fighter each cursor is on: the byte it reads
+ * (the held portrait, 0x80098106 + player) is 21 for every guest, the stock
+ * "guest" portrait, so a guest's own cards could never be listed and L1 did
+ * nothing. A guest or DR character under the cursor passes its own id.
+ * Natives pass -1, which leaves the byte to name them as before. */
+static void gallery_character(unsigned state) {
+    for(int p=0;p<2;p++) {
+        int character=-1;
+        if(state==TEKKEN3_SCREEN_SELECTOR &&
+           psx_mod_read_word(TEKKEN3_SELECTOR_OVERLAY)==TEKKEN3_SELECTOR_OVERLAY_CODE) {
+            unsigned under=cursor_character(p);
+            if(tekken3_guest_character(under)>=0 || tekken3_dr_character(under)>=0)
+                character=(int)under;
+        }
+        tekken3_outfits_set_character(p,character);
+    }
+}
+void tekken3_ttt1_roster_tick(void) {
+""",
+    ),
 )
 
-
 def r1_state(text: str) -> str:
-    """'patched', 'stock' (a file this add-on knows how to bring to six keys) or 'unknown'."""
-    if all(marker in text for marker in R1_PATCHED):
+    """'patched' (this add-on's whole patch, on 1.6.0's source), 'stock' (a stock
+    1.6.0 file this patch was written against), 'older' (a file carrying an older
+    install of this add-on, or the stock source of an older Expanded: neither can
+    be patched from here) or 'unknown' (not one this add-on knows)."""
+    if all(marker in text for marker in R1_PATCHED + R1_EXPANDED) and 'PAD_R3' not in text:
         return 'patched'
-    if all(marker in text for marker in R1_STOCK):
+    if all(marker in text for marker in R1_STOCK + R1_EXPANDED):
         return 'stock'
+    if any(marker in text for marker in R1_OLDER):
+        return 'older'
+    if all(marker in text for marker in R1_STOCK):
+        return 'older'                      # a stock file of an older Expanded
     return 'unknown'
 
 
-def r1_source(text: str) -> str:
-    """A stock file brought to six keys. Every edit must be there exactly once: a file
-    this was not written against raises instead of being half-changed."""
-    for old, new in R1_EDITS:
+def _edits(text: str, edits, name: str) -> str:
+    """Every edit has to be there exactly once: a file this was not written
+    against raises instead of being half-changed."""
+    for old, new in edits:
         found = text.count(old)
         if found != 1:
-            raise ValueError(f'an edit matches {found} times: {old.splitlines()[0].strip()[:60]}')
+            raise ValueError(f'{name}: an edit matches {found} times: {old.splitlines()[0].strip()[:60]}')
         text = text.replace(old, new, 1)
     return text
 
 
+def r1_source(text: str) -> str:
+    """A stock file with the add-on's whole patch in it."""
+    return _edits(text, PATCH_EDITS, 'the add-on')
+
+
 def ensure_r1_bind(root: Path) -> str:
-    """The sixth costume slot in <Expanded>/src/tekken3_native_moves.c. Returns the
-    line for the window and the log; the file is written only when it is a stock
-    file every edit applies to."""
+    """The add-on's patch of <Expanded>/src/tekken3_native_moves.c: the key that
+    picked each fighter and the model rules the skin packs need. Returns the line
+    for the window and the log; the file is written only when it is a stock 1.6.0
+    file every edit applies to, and its line endings are kept as they are."""
     path = root / CORE_SOURCE
     try:
-        text = path.read_text(encoding='utf-8')
+        raw = path.read_bytes()
     except OSError:
-        return 'Sixth costume  the game\'s own source is not in this folder: skipped.'
+        return 'Native moves  the game\'s own source is not in this folder: skipped.'
+    eol = '\r\n' if b'\r\n' in raw else '\n'
+    text = raw.decode('utf-8', 'replace').replace('\r\n', '\n')
     state = r1_state(text)
     if state == 'patched':
-        return 'Sixth costume  R1 is already in this game\'s source: nothing to do.'
+        return 'Native moves  the source already carries the add-on\'s patch: nothing to do.'
+    if state == 'older':
+        return ('Native moves  this Expanded is older than this add-on needs (its '
+                + CORE_SOURCE + ' is not 1.6.0\'s): run "Setup Tekken 3.cmd" to update '
+                'Tekken 3 Expanded, then open this again. The source is left as it is.')
     if state == 'unknown':
-        return ('Sixth costume  this Expanded\'s ' + CORE_SOURCE + ' is not one this add-on knows: '
-                'left alone, so R1 stays the third costume.')
+        return ('Native moves  this Expanded\'s ' + CORE_SOURCE + ' is not one this add-on knows: '
+                'left alone.')
     try:
         patched = r1_source(text)
     except ValueError as error:
-        return f'Sixth costume  not added ({error}): R1 stays the third costume.'
-    path.write_text(patched, encoding='utf-8')
-    return 'Sixth costume  R1 added to the game\'s own source: the build compiles it in.'
+        return f'Native moves  not added ({error}): the source is left as it is.'
+    with open(path, 'w', encoding='utf-8', newline='') as f:
+        f.write(patched.replace('\n', eol))
+    return 'Native moves  the add-on\'s patch written into the game\'s own source: the build compiles it in.'
+
+
+def guest_state(text: str) -> str:
+    """'patched' when the roster already names the gallery's character (this tree's own,
+    or an Expanded that carries the wiring), 'stock' when every guest edit applies, else
+    'unknown' - left alone rather than half-changed."""
+    if GUEST_MARK in text:
+        return 'patched'
+    if all(text.count(old) == 1 for old, _ in GUEST_EDITS):
+        return 'stock'
+    return 'unknown'
+
+
+def ensure_guest_cards(root: Path) -> str:
+    """The guest costume packs' L1 cards: the roster names the guest under each cursor
+    to the gallery (tekken3_outfits_set_character). Returns the line for the window and
+    the log; the file is written only when every edit applies to it once."""
+    path = root / GUEST_SOURCE
+    try:
+        raw = path.read_bytes()
+    except OSError:
+        return 'Guest cards  the game\'s own roster is not in this folder: skipped.'
+    eol = '\r\n' if b'\r\n' in raw else '\n'
+    text = raw.decode('utf-8', 'replace').replace('\r\n', '\n')
+    state = guest_state(text)
+    if state == 'patched':
+        return 'Guest cards  the roster already names the guest under the cursor: nothing to do.'
+    if state == 'unknown':
+        return ('Guest cards  this Expanded\'s ' + GUEST_SOURCE + ' is not one this add-on '
+                'knows: left alone.')
+    try:
+        patched = _edits(text, GUEST_EDITS, 'the guest cards')
+    except ValueError as error:
+        return f'Guest cards  not added ({error}): the roster is left as it is.'
+    with open(path, 'w', encoding='utf-8', newline='') as f:
+        f.write(patched.replace('\n', eol))
+    return 'Guest cards  the roster names each cursor\'s guest to the L1 gallery: the build compiles it in.'
+
+
+# The runtime pieces the add-on builds on, which an older Expanded does not have: the
+# gallery API the roster's guest wiring and the sixth costume slot call, the Jin and King
+# slots its packs use, and the renderer's skin-pack readers. The add-on's own src/ and its
+# patch of src/tekken3_native_moves.c call them, so an older tree does not compile past
+# them. <addon>/runtime/ holds the four files, and they go in only over the one stock
+# shape they were taken forward from - a tree that already carries them, or that is
+# newer, is left alone. The setup step runs after the Expanded's update has extracted its
+# own files again.
+RUNTIME_DIR = 'runtime'
+RUNTIME_FILES = (
+    'psxrecomp/runtime/include/tekken3_outfits.h',
+    'psxrecomp/runtime/src/tekken3_outfits.c',
+    'psxrecomp/runtime/include/gpu_gl_renderer.h',
+    'psxrecomp/runtime/src/gpu_gl_renderer.c',
+)
+# The seven-slot gallery of the Expanded these copies were taken forward from. Anything
+# else is not something they can be dropped into: the slots after Heihachi are what the
+# add-on's packs index, and they have to sit in the enum the renderer's shader kinds use.
+RUNTIME_HEADER = 'psxrecomp/runtime/include/tekken3_outfits.h'
+RUNTIME_SHAPE = 'T3_SKIN_HEIHACHI, T3_SKIN_COUNT }'
+
+# The Expanded's own src/, as this release was built from. The add-on's hooks live
+# in the game's core source - the guest costume keys are read in
+# src/tekken3_ttt1_mod.c - so a copy of the add-on alone leaves an older src/ behind,
+# and the keys only log the card they picked while the fight draws the launch files.
+# Every .c/.h of the tree is in <addon>/core-src, and the setup writes the ones that
+# differ into src/ before the build.
+CORE_DIR = 'core-src'
+
+# A skin card replaced a player's guest costume files in mods/ttt1: the roster reads them
+# again, the way a change of guest does. Its only caller is the add-on's own
+# jarkins_skins.c, which declares it itself, so the roster's definition is all it needs.
+COSTUME_SOURCE = 'src/tekken3_ttt1_roster.c'
+COSTUME_MARK = 'tekken3_guest_costume_files_changed'
+COSTUME_EDITS = (
+    (
+        r"""void tekken3_ttt1_roster_tick(void) {""",
+        r"""/* A skin card replaced this player's guest costume files in mods/ttt1: the
+ * roster reads them again, the same path a change of guest takes. */
+void tekken3_guest_costume_files_changed(unsigned player) {
+    if(player>1)return;
+    select_guest();
+    bump(player);
+    fprintf(stderr,"TTT1 characters: P%u costume files changed, reading them again\n",player+1);
+}
+void tekken3_ttt1_roster_tick(void) {""",
+    ),
+)
+
+
+def ensure_runtime(root: Path) -> str:
+    """The gallery, skin-pack and costume-hook pieces this add-on builds on, in the
+    Expanded they were taken forward from. Returns the line for the window and the log;
+    the four files are written whole, and only over that shape's header."""
+    try:
+        header = (root / RUNTIME_HEADER).read_text(encoding='utf-8', errors='replace')
+    except OSError:
+        return 'Runtime  the game\'s own gallery header is not in this folder: skipped.'
+    if RUNTIME_SHAPE not in header:
+        if 'tekken3_outfits_set_character' in header:
+            return 'Runtime  this Expanded already has the gallery and skin-pack pieces: nothing to do.'
+        return ('Runtime  this Expanded\'s gallery is not one these pieces fit: run '
+                '"Setup Tekken 3.cmd" to update Tekken 3 Expanded. The files are left as '
+                'they are.')
+    for relative in RUNTIME_FILES:
+        source = ADDON / RUNTIME_DIR / Path(relative).name
+        if not source.is_file():
+            return f'Runtime  {source.name} is missing from this download: the build cannot link.'
+        target = root / relative
+        target.parent.mkdir(parents=True, exist_ok=True)
+        target.write_bytes(source.read_bytes())
+    return ('Runtime  the add-on\'s gallery and skin-pack pieces written ('
+            + ', '.join(Path(name).name for name in RUNTIME_FILES)
+            + '): the build compiles them in.')
+
+
+def ensure_guest_costumes(root: Path) -> str:
+    """The roster's costume-files hook, which the skin cards call when they replace a
+    guest's costume. Returns the line for the window and the log; the roster is written
+    only when the edit applies to it once."""
+    path = root / COSTUME_SOURCE
+    try:
+        raw = path.read_bytes()
+    except OSError:
+        return 'Guest costumes  the game\'s own roster is not in this folder: skipped.'
+    eol = '\r\n' if b'\r\n' in raw else '\n'
+    text = raw.decode('utf-8', 'replace').replace('\r\n', '\n')
+    if COSTUME_MARK in text:
+        return 'Guest costumes  the roster already reads them again: nothing to do.'
+    try:
+        patched = _edits(text, COSTUME_EDITS, 'the guest costumes')
+    except ValueError as error:
+        return f'Guest costumes  not added ({error}): the roster is left as it is.'
+    with open(path, 'w', encoding='utf-8', newline='') as f:
+        f.write(patched.replace('\n', eol))
+    return ('Guest costumes  the roster reads a guest\'s costume files again when a skin '
+            'card replaces them: the build compiles it in.')
+
+
+def core_digest(files: dict[str, bytes]) -> str:
+    """One digest over a name -> bytes set, in sorted order (both sides use this)."""
+    h = hashlib.sha256()
+    for name in sorted(files):
+        h.update(name.encode('utf-8') + b'\0' + files[name] + b'\0')
+    return h.hexdigest()
+
+
+def core_shape() -> dict[str, str]:
+    """The two generations this download knows: 'release' and 'base'."""
+    shape = {}
+    try:
+        text = (ADDON / CORE_DIR / 'shape.txt').read_text(encoding='utf-8', errors='replace')
+    except OSError:
+        return shape
+    for line in text.splitlines():
+        if '=' in line and not line.startswith('#'):
+            key, _, value = line.partition('=')
+            shape[key.strip()] = value.strip()
+    return shape
+
+
+def ensure_core_sources(root: Path) -> str:
+    """The Expanded's own src/, written only over the generation they came from.
+
+    The add-on's hooks are in the game's core source (the guest costume keys in
+    src/tekken3_ttt1_mod.c among them), so an Expanded whose src/ predates them
+    compiles the pick away: the key is logged and the fight draws the launch
+    files. <addon>/core-src carries this release's src/ and shape.txt, the digests
+    of this release and of the base tree the hook files were taken forward from.
+
+    The step writes only when the install's src is one of those two: the base (an
+    Expanded this add-on has not written its hooks into yet) is upgraded, this
+    release is left alone. A third shape - a newer Expanded, or one already
+    carrying someone else's changes - is left as it is, the way the runtime step
+    leaves a gallery header it was not taken from.
+    """
+    source_dir = ADDON / CORE_DIR
+    target_dir = root / 'src'
+    if not source_dir.is_dir():
+        return 'Core sources  this download carries no core-src/: skipped.'
+    if not target_dir.is_dir():
+        return 'Core sources  this Expanded has no src/ folder: skipped.'
+    shape = core_shape()
+    if not shape.get('release') or not shape.get('base'):
+        return 'Core sources  this download has no src digests: skipped.'
+    shipped = {}
+    for source in sorted(source_dir.iterdir()):
+        if not source.is_file() or source.suffix.lower() not in ('.c', '.h'):
+            continue
+        shipped[source.name] = source.read_bytes()
+    if not shipped:
+        return 'Core sources  this download carries no sources: skipped.'
+    installed, missing = {}, []
+    for name in shipped:
+        try:
+            installed[name] = (target_dir / name).read_bytes()
+        except OSError:
+            missing.append(name)
+    if missing:
+        return ('Core sources  this Expanded\'s src/ is missing ' + ', '.join(missing[:4])
+                + (' and more' if len(missing) > 4 else '')
+                + ': it is not the tree these sources were taken from, left as it is.')
+    current = core_digest(installed)
+    if current == shape['release']:
+        return f'Core sources  all {len(shipped)} files already match this release: nothing to do.'
+    if current != shape['base']:
+        return ('Core sources  this Expanded\'s src/ is not the one these sources were '
+                'taken from (a newer Expanded, or one with other changes): left as it is. '
+                'Run "Setup Tekken 3.cmd" to update Tekken 3 Expanded, or use the add-on '
+                'built for this version.')
+    written = []
+    for name, data in shipped.items():
+        if installed[name] != data:
+            (target_dir / name).write_bytes(data)
+            written.append(name)
+    if not written:
+        return f'Core sources  all {len(shipped)} files already match: nothing to do.'
+    return ('Core sources  ' + str(len(written)) + ' file(s) written ('
+            + ', '.join(written[:6]) + (', ...' if len(written) > 6 else '')
+            + '): the build compiles them in.')
+
+
+def ensure_pack_files() -> str:
+    """The packs' own files, written from their patches.
+
+    Neither kind of pack's data is in this download: a skin pack's atlases are
+    the pack's art and, for every part it leaves alone, the game's own, and a
+    guest pack's model and textures are TTT1's. Each pack ships as a patch
+    (tools/data/pack-patches) keyed to the player's discs, and
+    tools/pack_patches.py writes the files back from it, byte for byte, before
+    the build stages the packs. On the author's machine - where the files are
+    already there - the patches hold exactly those files, so nothing is written.
+    """
+    sys.path.insert(0, str(ADDON / 'tools'))
+    try:
+        import pack_patches
+        pack_patches.apply()
+    except SystemExit as error:
+        raise RuntimeError(f'the packs could not be written ({error})') from error
+    return 'Skin and guest packs  written from their patches, keyed to your own discs.'
 
 
 def version() -> str:

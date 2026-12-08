@@ -1,0 +1,22 @@
+format_version = 5
+id = "jarkins.guest.kazuya-joker-p2"
+version = "0.1.0"
+name = "JOKER 2019"
+author = "Jarkins"
+description = "JOKER 2019 for Kazuya: its P2 costume. Pick its L1 gallery card to wear it; restart after toggling."
+resolver = "declarative"
+save_compatibility = "shared"
+
+[[target]]
+game_id = "SLUS-00402"
+
+[[feature]]
+id = "skin"
+name = "JOKER 2019"
+description = "JOKER 2019, Kazuya's P2 costume model and textures."
+group = "Jarkins / Skin Mods / 24 Kazuya"
+default_enabled = true
+
+[[plugin]]
+feature = "skin"
+id = "jarkins.guest.kazuya-joker-p2"

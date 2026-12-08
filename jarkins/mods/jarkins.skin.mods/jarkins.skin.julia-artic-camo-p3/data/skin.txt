@@ -1,0 +1,3 @@
+card ARTIC CAMO
+character 10
+model 3

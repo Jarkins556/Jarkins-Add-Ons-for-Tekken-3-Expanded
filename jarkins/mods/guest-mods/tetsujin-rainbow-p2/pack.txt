@@ -1,0 +1,2 @@
+guest Tetsujin
+costume 2

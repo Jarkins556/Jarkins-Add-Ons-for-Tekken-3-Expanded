@@ -1,0 +1,71 @@
+# The skin-pack cards for the L1 gallery. addon.cmake appends these lines to
+# the game's own mods/assets/outfit-menu/catalog.txt and copies cards/ beside it,
+# so the stock cards stay and these are added.
+#
+# Fields, as the game's catalog.txt: id|character ID|display name|stock confirm
+# mask (hex)|skin|art basename|extra. The trailing 1 marks a card a mod lists:
+# the gallery draws it as an EXTRA COSTUME, never ORIGINAL COSTUME. Masks: 0x8000 punch (costume 1), 0x4000 kick
+# (costume 2), 0x0008 Start (costume 3) - the three the L1 gallery can confirm. The
+# gallery is the only place a pack is picked: there is no R3 (or any other) key bind,
+# so a card must ride one of those three. Art is cards/<art>.rgba, 444x666.
+#
+# Every card is skin -1: a pack card carries no stock skin index, so it is listed
+# on its own and never makes the fighter's stock extra-skin card appear (those are
+# listed only while the slot really holds their pack). The add-on maps the chosen
+# card to its pack, loads the pack's mapping.bin + atlas into that fighter's
+# costume slot and paints it for the player who chose it (skin.txt's slot line).
+#
+# Character IDs: stock cards take theirs from the held-portrait byte
+# (0x80098106), which stock Jin is 9, King 3, Julia 10. That byte reads the
+# shared "guest" portrait 21 for every guest, so the TTT1 roster hands the
+# gallery the cursor's real character instead (tekken3_outfits_set_character)
+# while its selector is open. Guests are 23 + their line in
+# workspace/ttt1-import/roster/guests.txt (Kazuya 23, Devil 33, Angel 34,
+# Roger 35, Alex 36, Tetsujin 37); the catalog accepts IDs up to 63
+# (OUTFIT_CHARACTERS in tekken3_outfits.c).
+
+# Julia (10)
+julia-cheifs-cheif-p1|10|CHEIF'S CHEIF|0x8000|-1|julia-cheifs-cheif-p1|1
+julia-pink-black-p2|10|PINK & BLACK|0x4000|-1|julia-pink-black-p2|1
+# Julia's third costume is the game's own: the descriptor table (0x80097D40,
+# entry character * 4 + costume, +0 the name) names all four of Julia's entries
+# JULIA, and her Start costume carries the costume-3 unlock bit the stock Start
+# cards borrow. So no card of hers rides Start: one there took her own third
+# costume on a plain press and put a pack in its place. The two camo packs ride
+# kick and punch instead, and the model each fight builds is its pack's own
+# skin.txt `model 3` (the P4 model), whatever button its card names - the same
+# way CHEIF'S CHEIF rides punch with `model 2`. Only the card picked loads its
+# pack, and every one of them is picked in the L1 gallery.
+julia-artic-camo-p3|10|ARTIC CAMO|0x4000|-1|julia-artic-camo-p3|1
+julia-wildfire-camo-p3|10|WILDFIRE CAMO|0x8000|-1|julia-wildfire-camo-p3|1
+# Jin (9) and King (3)
+jin-blue-black|9|BLUE & BLACK|0x4000|-1|jin-blue-black|1
+king-black-red|3|BLACK & RED|0x0008|-1|king-black-red|1
+# Kazuya (guest 0 = 23)
+kazuya-checker-p2|23|CHECKERED SUIT|0x4000|-1|kazuya-checker-p2|1
+kazuya-devil-p3|23|DEVIL KAZUYA|0x0008|-1|kazuya-devil-p3|1
+kazuya-devil-black-p3|23|BLACK DEVIL|0x0008|-1|kazuya-devil-black-p3|1
+kazuya-joker-p2|23|JOKER 2019|0x4000|-1|kazuya-joker-p2|1
+# Devil (guest 10 = 33)
+devil-p1-red|33|RED DEMON|0x8000|-1|devil-p1-red|1
+devil-blue-p2|33|BLUE DEMON|0x4000|-1|devil-blue-p2|1
+devil-bone-p3|33|BONE DEMON|0x0008|-1|devil-bone-p3|1
+devil-human-p3|33|HUMAN P3|0x0008|-1|devil-human-p3|1
+# Angel (guest 11 = 34)
+angel-crimson-p1|34|RUBY & GOLD|0x8000|-1|angel-crimson-p1|1
+angel-sapphire-p2|34|SAPPHIRE & SILVER|0x4000|-1|angel-sapphire-p2|1
+angel-dark-p2|34|DARK ANGEL|0x4000|-1|angel-dark-p2|1
+angel-goo-p3|34|GOO ANGEL|0x0008|-1|angel-goo-p3|1
+angel-unknown-p3|34|UNKNOWN P3|0x0008|-1|angel-unknown-p3|1
+# Roger (guest 12 = 35): grey fur, so the card reads ROGER GREY
+roger-grey-p2|35|ROGER GREY|0x4000|-1|roger-grey-p2|1
+# Alex (guest 13 = 36)
+alex-blue-raptor-p2|36|BLUE RAPTOR|0x4000|-1|alex-blue-raptor-p2|1
+# Tetsujin (guest 14 = 37)
+tetsujin-rainbow-p2|37|RAINBOW P2|0x4000|-1|tetsujin-rainbow-p2|1
+#
+# A guest has one model per costume, so two packs of the same costume cannot sit
+# in mods/ttt1 together: both still ship, and the card that is chosen installs
+# its own pack (mods/jarkins-data/guest-cards.txt, written by install_packs.py).
+# kazuya-joker-p2 and kazuya-checker-p2 are both Kazuya's P2, for one: picking
+# one of their cards is what tells them apart.

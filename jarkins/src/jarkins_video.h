@@ -46,8 +46,10 @@
  * release that cannot give the half. */
 int jarkins_video_prepare(void);
 
-/* A line of the add-on's own log: jarkins.log beside the game (the working
- * directory the game runs in), and stderr as well. Written immediately, so a
+/* A line of the add-on's own log: jarkins.log beside the game's executable (the
+ * folder Tekken_3_Expanded.exe sits in, whatever the working directory is), and
+ * stderr as well. Its first line names that path and the build, so the file's
+ * timestamp and text say which executable wrote it. Written immediately, so a
  * crash does not take the last lines with it. */
 void jarkins_log(const char *fmt, ...);
 

@@ -1,0 +1,52 @@
+# The costume keys of a guest, one card each. A guest can use fewer than five:
+# a card no key names is picked in the select screen's L1 gallery instead.
+#
+# A key pressed while the fighter is under that player's cursor picks the card
+# for that player alone: the fight reads the pack's files where it loads the
+# model (jarkins_guest_key_dir, src/tekken3_ttt1_mod.c), so nothing is installed
+# into mods/ttt1 and both seats can wear two cards of one costume. "stock N"
+# keeps the launch files of costume N. The press is the game's own: nothing is
+# handed back to the selector.
+#
+# The first key pressed for a fighter holds until the cursor names another, so
+# the confirm that follows cannot take the card away.
+#
+# Fields: character ID|key|card (a line of guest-cards.txt) or stock N.
+# Keys: square, triangle, cross, circle, start.
+
+# Kazuya (guest 0 = 23). Start wears DEVIL KAZUYA; his other cards are the L1
+# gallery's. Triangle and circle are native: the costume square and cross keep.
+23|square|stock 1
+23|triangle|stock 1
+23|cross|stock 2
+23|circle|stock 2
+23|start|DEVIL KAZUYA
+
+# Devil (guest 10 = 33). RED DEMON and BLUE DEMON are the L1 gallery's.
+# Triangle and circle are native: the costume square and cross keep.
+33|square|stock 1
+33|triangle|stock 1
+33|cross|stock 2
+33|circle|stock 2
+33|start|HUMAN P3
+
+# Angel (guest 11 = 34). Square is her own white costume: the launch files.
+# RUBY & GOLD and SAPPHIRE & SILVER are the L1 gallery's. Triangle is native -
+# the costume square keeps - and cross and circle both wear DARK ANGEL.
+34|square|stock 1
+34|triangle|stock 1
+34|cross|DARK ANGEL
+34|circle|DARK ANGEL
+34|start|UNKNOWN P3
+
+# Roger (guest 12 = 35), Alex (13 = 36), Tetsujin (14 = 37): their P2 pack on
+# cross and circle. Square and triangle stay the game's own (P1); Tetsujin's
+# Start keeps his P3.
+35|cross|ROGER GREY
+35|circle|ROGER GREY
+
+36|cross|BLUE RAPTOR
+36|circle|BLUE RAPTOR
+
+37|cross|RAINBOW P2
+37|circle|RAINBOW P2

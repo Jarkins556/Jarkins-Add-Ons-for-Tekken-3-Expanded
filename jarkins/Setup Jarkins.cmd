@@ -1,5 +1,5 @@
 @echo off
-rem Jarkins for Tekken 3 Expanded - alpha 0.2.0
+rem Jarkins for Tekken 3 Expanded - alpha 0.3.0
 rem Lives inside the add-on: <Tekken 3 Expanded>\addons\jarkins\.
 rem Drag the whole "jarkins" folder into Tekken 3 Expanded's own "addons"
 rem folder, so it sits at addons\jarkins. This add-on builds on its own - TMST
@@ -9,9 +9,14 @@ rem (setup\jarkins_install.py, the way Setup TMST.cmd opens TMST's), where
 rem "Install & play" builds the game with the add-on in and then offers Play.
 rem Two things of the Expanded's the window sets up, once each and only when
 rem they are missing: the HUD hook in game.toml (the readouts and the plate
-rem colours draw at its entry) and R1 as the sixth costume in the game's own
+rem colours draw at its entry) and R3 as the sixth costume in the game's own
 rem src\tekken3_native_moves.c. Both say so in the window. Delete addons\jarkins,
 rem run Update & play again, and the game plays as it was.
+rem The window also writes every pack's files from its patch and the discs the
+rem Expanded was set up with (setup\jarkins_setup.py). The Expanded runs that
+rem same step on every Update & play, so a skin or a guest costume loads
+rem whichever way the add-on is updated: a pack whose files are not there is
+rem a switch in the Mods page that does nothing.
 setlocal EnableExtensions
 cd /d "%~dp0"
 title Jarkins for Tekken 3 Expanded - setup
@@ -21,7 +26,7 @@ set "PY=%ROOT%\.setup\venv\Scripts\python.exe"
 set "PYW=%ROOT%\.setup\venv\Scripts\pythonw.exe"
 
 echo.
-echo   Jarkins for Tekken 3 Expanded - alpha 0.2.0
+echo   Jarkins for Tekken 3 Expanded - alpha 0.3.0
 echo.
 
 rem Dropped inside another add-on's folder instead of the addons folder?
@@ -86,6 +91,9 @@ if not exist "%PYW%" goto :no_setup
 
 rem Tk, which the Expanded's setup asks Python for: without it the same setup
 rem runs here, in this window, printing its progress instead of showing it.
+rem A build folder copied in from another Expanded carries a CMake cache
+rem that names the old folder, and cmake refuses to configure it here.
+"%PY%" "%~dp0setup\jarkins_fresh.py" >nul 2>&1
 "%PY%" -c "import tkinter" >nul 2>&1
 if errorlevel 1 goto :in_window
 start "" "%PYW%" "%~dp0setup\jarkins_install.py"
@@ -118,6 +126,9 @@ if errorlevel 1 (
 echo.
 echo   Built. Start the game, then tick what you want in the Mods page under
 echo   Jarkins, and restart after toggling anything there.
+echo.
+echo   The packs' files were written from your discs on the way (the add-on's
+echo   setup step), so every skin and guest switch loads what it names.
 echo.
 pause
 exit /b 0

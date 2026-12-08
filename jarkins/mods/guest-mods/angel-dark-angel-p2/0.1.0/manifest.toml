@@ -1,0 +1,22 @@
+format_version = 5
+id = "jarkins.guest.angel-dark-angel-p2"
+version = "0.1.0"
+name = "DARK ANGEL"
+author = "Jarkins"
+description = "DARK ANGEL for Angel: its P2 costume. Cross or circle on the select screen, or its L1 gallery card; restart after toggling."
+resolver = "declarative"
+save_compatibility = "shared"
+
+[[target]]
+game_id = "SLUS-00402"
+
+[[feature]]
+id = "skin"
+name = "DARK ANGEL"
+description = "DARK ANGEL, Angel's P2 costume model and textures."
+group = "Jarkins / Skin Mods / 35 Angel"
+default_enabled = true
+
+[[plugin]]
+feature = "skin"
+id = "jarkins.guest.angel-dark-angel-p2"

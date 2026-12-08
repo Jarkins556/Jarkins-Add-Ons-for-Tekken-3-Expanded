@@ -15,8 +15,11 @@
  *     textures, which is what "the textures completely break in a match"
  *     looked like. The texture page goes in the quad's own word instead.
  *   - It uploads only the ink, into a place the pack itself reports free
- *     (its stage, hit-effect, wolf and PS2-weapon reservations), never a blind
- *     block over the half.
+ *     (its stage, hit-effect, wolf, PS2-weapon, arcade-HUD, roster-card and
+ *     cinematic-prop reservations), never a blind block over the half. The
+ *     arcade HUD's reservation is the one that matters in a fight: it keeps
+ *     the PS1 loading background's copies in the same half, and the strip laid
+ *     over them came out as flickering pieces of the loading screen.
  *   - It never writes the chain into a list that already contains it: Practice
  *     and its menus do not rebuild every list each frame, and splicing twice
  *     pointed the chain's tail at its own head, so the DMA walk never ended.
@@ -44,6 +47,14 @@
 #include "gpu.h"
 #include <stdarg.h>
 #include <stdio.h>
+#include <string.h>
+#include <sys/stat.h>
+#include <time.h>
+#if defined(_WIN32)
+#include <windows.h>
+#elif defined(__linux__) || defined(__ANDROID__) || defined(__APPLE__)
+#include <unistd.h>
+#endif
 
 /* A 15-bit texture page holds 256x256 texels and a packet's U/V are 8 bits, so
  * no piece may be wider than one page, and a whole screen's worth still fits in
@@ -51,6 +62,10 @@
 enum { TILE = 256 };
 /* The upper half starts here: 512 lines, as on Namco System 12. */
 enum { HALF_Y = 512 };
+/* Below this line the half is TMST's: its match pictures sit in 768..1023, and
+ * its selector pictures, which this add-on never draws under, start at 512. The
+ * pack's own ink is placed under it (see place). */
+enum { TMST_BAND_Y = 768 };
 /* The chain is one node: its tag, then nine words a quad, and the two pairs of
  * drawing-area words (E3/E4) that widen the clip for those quads and give the
  * game's own back after them. */
@@ -110,12 +125,67 @@ static int quads;                       /* the quads laid in this frame's node *
 
 /* --- the add-on's log ----------------------------------------------------- */
 
+/* The folder the game's own executable is in. The log goes there and not in the
+ * working directory: a launcher, a shortcut or a different shell can start the
+ * game anywhere, and then the log says nothing about which build wrote it - it
+ * lands beside the exe whose build it describes instead (falling back to the
+ * working directory only where the executable cannot be named). */
+/* Fills `out` with the game's own executable path (not the log's): the log is
+ * named from it, and its size and write time go into the log's first line. */
+static int log_beside_game(char *out, size_t size) {
+    char path[4096];
+#if defined(_WIN32)
+    if (!GetModuleFileNameA(NULL, path, (DWORD)sizeof path)) return 0;
+#elif defined(__linux__) || defined(__ANDROID__) || defined(__APPLE__)
+    ssize_t n = readlink("/proc/self/exe", path, sizeof path - 1);
+    if (n <= 0) return 0;
+    path[n] = '\0';
+#else
+    (void)path;
+    return 0;
+#endif
+    if (snprintf(out, size, "%s", path) >= (int)size) return 0;
+    return 1;
+}
 void jarkins_log(const char *fmt, ...) {
     static FILE *f;
     static int opened;
     if (!opened) {
         opened = 1;
-        f = fopen("jarkins.log", "w");
+        char exe[4096], where[4200];
+        struct stat st;
+        int have_stat = 0;
+        int beside = log_beside_game(exe, sizeof exe);
+        if (beside) {
+            have_stat = stat(exe, &st) == 0;
+        }
+        if (beside) {
+            char *slash = strrchr(exe, '\\'), *fwd = strrchr(exe, '/');
+            if (fwd > slash) slash = fwd;
+            if (!slash) beside = 0;
+            else {
+                slash[1] = '\0';
+                if (snprintf(where, sizeof where, "%sjarkins.log", exe) >= (int)sizeof where) beside = 0;
+            }
+        }
+        f = fopen(beside ? where : "jarkins.log", "w");
+        /* The first line says which file this is and when it was built, so the
+         * log always names the build that wrote it. */
+        if (f) {
+            /* The executable's own size and write time name the exact build that
+             * wrote this run: a file's __DATE__ only dates that one file, and a
+             * change in another file leaves it unchanged. */
+            char when[64] = "";
+            if (have_stat) {
+                time_t t = st.st_mtime;
+                struct tm* tm = localtime(&t);
+                if (tm) strftime(when, sizeof when, "%Y-%m-%d %H:%M:%S", tm);
+                fprintf(f, "jarkins: log %s, built %s %s, exe %lld bytes, written %s\n",
+                        where, __DATE__, __TIME__, (long long)st.st_size, when);
+            } else
+                fprintf(f, "jarkins: log %s, built %s %s\n",
+                        beside ? where : "jarkins.log", __DATE__, __TIME__);
+        }
     }
     va_list ap, ap2;
     va_start(ap, fmt);
@@ -140,6 +210,17 @@ extern int tekken3_hit_effect_high_vram_used(int x, int y, int w, int h) __attri
 extern int tekken3_ttt1_wolf_high_vram_used(int x, int y, int w, int h) __attribute__((weak));
 extern int tekken3_ps2_laser_high_vram_used(int x, int y, int w, int h) __attribute__((weak));
 extern int tekken3_ps2_weapons_high_vram_used(int x, int y, int w, int h) __attribute__((weak));
+/* The arcade HUD's art (src/tekken3_arcade_hud.c), which is the one that keeps
+ * the PS1 loading background's copies in the half for as long as those texels
+ * stay in VRAM - through the fight and the cinematic after it. Without this
+ * probe the overlay places its strip on a copy and both write it every frame:
+ * the health numbers and the combo counter come out as flickering bits of the
+ * loading screen. The roster's card tiles and the cinematics' props are kept
+ * clear for the same reason: they are placed in the half too, and one of them
+ * landing on the strip looks the same as the loading background did. */
+extern int tekken3_arcade_hud_high_vram_used(int x, int y, int w, int h) __attribute__((weak));
+extern int tekken3_ttt1_roster_high_vram_used(int x, int y, int w, int h) __attribute__((weak));
+extern int tekken3_cine_props_high_vram_used(int x, int y, int w, int h) __attribute__((weak));
 
 /* One probe, in the shape the pack itself asks in: its own callers query a
  * 16-wide, 64-tall column (tekken3_ttt1_ps2_laser.c, tekken3_ttt1_combat.c), so
@@ -153,6 +234,9 @@ static int cell_used(int x, int y) {
     if (tekken3_ttt1_wolf_high_vram_used && tekken3_ttt1_wolf_high_vram_used(x, y, PROBE_W, PROBE_H)) return 1;
     if (tekken3_ps2_laser_high_vram_used && tekken3_ps2_laser_high_vram_used(x, y, PROBE_W, PROBE_H)) return 1;
     if (tekken3_ps2_weapons_high_vram_used && tekken3_ps2_weapons_high_vram_used(x, y, PROBE_W, PROBE_H)) return 1;
+    if (tekken3_arcade_hud_high_vram_used && tekken3_arcade_hud_high_vram_used(x, y, PROBE_W, PROBE_H)) return 1;
+    if (tekken3_ttt1_roster_high_vram_used && tekken3_ttt1_roster_high_vram_used(x, y, PROBE_W, PROBE_H)) return 1;
+    if (tekken3_cine_props_high_vram_used && tekken3_cine_props_high_vram_used(x, y, PROBE_W, PROBE_H)) return 1;
     return 0;
 }
 
@@ -171,12 +255,27 @@ static int taken(int x, int y, int w, int h) {
     return 0;
 }
 
-/* A home for the frame's ink: the lowest free place, searched upwards from
- * y 512, so the overlay sits below the pictures TMST's overlay places (it
- * searches from the top of the half downwards). One is kept for as long as it
- * stays free; the stage changing under it moves it. 0 when the half has no room
- * - the picture is then not shown at all, rather than written over something of
- * the game's. */
+/* A home for the frame's ink: the lowest free place below y 768 first - TMST's
+ * overlay keeps its match pictures in y 768..1023 and its selector pictures
+ * start at y 512, where this add-on draws nothing - so the two overlays stay out
+ * of each other's way without either knowing where the other put its picture. If
+ * the lower band has no room at all (a stage's own pictures can claim it), the
+ * rest of the half is tried rather than losing the overlay. One home is kept for
+ * as long as it stays free; the stage changing under it moves it. 0 when the half
+ * has no room - the picture is then not shown at all, rather than written over
+ * something of the game's. */
+static int home_in(int limit, int w, int h) {
+    /* Small steps first, so a home that only just stopped fitting is moved a
+     * little rather than being thrown across the half. */
+    for (int y = HALF_Y; y + h <= limit; y += 8)
+        for (int x = 0; x + w <= 1024; x += 64) {
+            if (taken(x, y, w, h)) continue;
+            home_x = x; home_y = y; home_w = w; home_h = h;
+            return 1;
+        }
+    return 0;
+}
+
 static int place(void) {
     /* The home only ever grows. The ink box changes size as the picture does
      * (one entry in the strip, then two; a combo line appearing), and a home
@@ -189,14 +288,18 @@ static int place(void) {
         return 1;
     const int near_w = need_w > home_w ? need_w : home_w;
     const int near_h = need_h > home_h ? need_h : home_h;
-    /* Small steps first, so a home that only just stopped fitting is moved a
-     * little rather than being thrown across the half. */
-    for (int y = HALF_Y; y + near_h <= 1024; y += 8) {
-        for (int x = 0; x + near_w <= 1024; x += 64) {
-            if (taken(x, y, near_w, near_h)) continue;
-            home_x = x; home_y = y; home_w = near_w; home_h = near_h;
-            return 1;
+    if (home_in(TMST_BAND_Y, near_w, near_h))
+        return 1;
+    /* The lower band is full: draw above it rather than not at all, and say so
+     * once, because that is the one case where the two overlays can meet. */
+    if (home_in(1024, near_w, near_h)) {
+        static int told;
+        if (!told) {
+            told = 1;
+            jarkins_log( "jarkins: no room below y %d - the overlay is above TMST's band\n",
+                            TMST_BAND_Y);
         }
+        return 1;
     }
     home_x = -1;
     home_w = home_h = 0;
@@ -522,15 +625,25 @@ static void note_area(uint32_t node) {
  * the end of it, so it is drawn with, and over, the game's own primitives. */
 /* Two add-ons cannot both define __wrap_gpu_ws_prepass_linked_list, and TMST's
  * overlay wraps the same routine: with both folders in, the link failed on the
- * duplicate and the Expanded dropped both add-ons. When TMST is in the build,
- * addon.cmake has its wrapper compiled as jarkins_tmst_prepass and it is called
- * from here instead - TMST splices its own chain and walks the list - so both
- * overlays draw. JARKINS_CHAINS_TMST is set only when that file is there; on its
- * own the add-on calls the runtime's routine, and TMST is not needed. */
-#ifdef JARKINS_CHAINS_TMST
+ * duplicate and the Expanded dropped both add-ons. addon.cmake hands the holder
+ * of the wrapper to us under a name of ours and says which case this build is:
+ *
+ *   JARKINS_PREPASS_CHAINED  another add-on wraps it (TMST); its wrapper is
+ *                            compiled as jarkins_next_prepass, called below
+ *   JARKINS_PREPASS_BRIDGED  nobody does: our wrapper is the game's own, and
+ *                            __real_ is the routine to call on
+ *   JARKINS_CHAINS_TMST      the older route, kept for macOS and 1.5.0
+ *
+ * On its own the add-on needs neither TMST nor its source. */
+#if defined(JARKINS_CHAINS_TMST)
 extern void jarkins_tmst_prepass(uint32_t start_addr);
+#define JARKINS_NEXT_PREPASS jarkins_tmst_prepass
+#elif defined(JARKINS_PREPASS_CHAINED)
+extern void jarkins_next_prepass(uint32_t start_addr);
+#define JARKINS_NEXT_PREPASS jarkins_next_prepass
 #else
 extern void __real_gpu_ws_prepass_linked_list(uint32_t start_addr);
+#define JARKINS_NEXT_PREPASS __real_gpu_ws_prepass_linked_list
 #endif
 void __wrap_gpu_ws_prepass_linked_list(uint32_t start_addr) {
     if (want && usable && !linked) {
@@ -569,9 +682,5 @@ void __wrap_gpu_ws_prepass_linked_list(uint32_t start_addr) {
             linked = 1;
         }
     }
-#ifdef JARKINS_CHAINS_TMST
-    jarkins_tmst_prepass(start_addr);
-#else
-    __real_gpu_ws_prepass_linked_list(start_addr);
-#endif
+    JARKINS_NEXT_PREPASS(start_addr);
 }

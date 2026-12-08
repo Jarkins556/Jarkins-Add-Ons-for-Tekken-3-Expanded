@@ -219,9 +219,40 @@ typedef struct {
     int idle;                          /* this fighter's frames since its last hit */
     uint32_t last_life;
     int have_life;
+    unsigned writes;                   /* the toggles' life writes seen so far */
+    unsigned hseq;                     /* the toggles' scaled hits seen so far */
 } damage_t;
 
 static damage_t dmg[2];
+
+/* The toggles' own life writes, when that module is built: a health multiplier
+ * over 100% (or a damage multiplier under it) heals part of a hit back, and that
+ * rise in life is not the next round starting. Read per fighter, so one side
+ * being scaled cannot confuse the other's count. */
+extern uint32_t jarkins_toggles_life_written(int player) __attribute__((weak));
+extern unsigned jarkins_toggles_life_writes(int player) __attribute__((weak));
+
+/* And the hits those toggles scaled: whether this fighter's hits are scaled, and
+ * for each, the raw life it took after the multipliers. The readout puts that
+ * through the same health scale as the number under the bar (scaled_points), so
+ * the combo counts what the bar actually lost. */
+extern int jarkins_toggles_scaling(int player) __attribute__((weak));
+extern int jarkins_toggles_hit_fall(int player) __attribute__((weak));
+extern unsigned jarkins_toggles_hits(int player) __attribute__((weak));
+
+/* The health multiplier the toggles are applying to this fighter (100 when none
+ * does), so what is drawn is the health that fighter actually has. */
+extern int jarkins_toggles_health_percent(int player) __attribute__((weak));
+
+/* Life in the units the readout draws: the number under the bar and the damage a
+ * hit took both come through here, so the scale is defined once. At 200% a bar
+ * reads 200 at full, and a hit that took 5 of it reads 10. */
+static int scaled_points(int player, int raw) {
+    const int pct = jarkins_toggles_health_percent ? jarkins_toggles_health_percent(player) : 100;
+    if (pct == 100)
+        return raw;
+    return (int)(((long long)raw * pct + 50) / 100);
+}
 
 static void forget(damage_t *d) {
     d->n = 0;
@@ -238,42 +269,83 @@ static void forget_all(void) {
 
 /* --- reading the game ----------------------------------------------------- */
 
+/* One hit of this string: its damage, in the units the health number is drawn
+ * in, newest kept when the list is full. */
+static void add_hit(damage_t *d, int damage) {
+    if (damage <= 0)
+        return;
+    if (d->n == MAX_HITS) {             /* keep the newest */
+        memmove(d->hits, d->hits + 1, sizeof d->hits[0] * (MAX_HITS - 1));
+        d->n--;
+    }
+    d->hits[d->n++] = damage;
+    d->total += damage;
+}
+
 /* A drop in this fighter's life is one hit; a rise means a new round. Answers
- * whether this frame landed a hit. */
+ * whether this frame landed a hit.
+ *
+ * When one of the toggles is scaling this fighter's hits, the raw fall is not
+ * the damage the player sees - the multipliers change what the bar actually
+ * lost - so the hit and its raw cost come from the toggles and go through
+ * scaled_points, the same health scale as the number under the bar. A reported
+ * hit is counted once, whichever side of the frame boundary it arrives on. */
 static int sample(int player) {
     damage_t *d = &dmg[player];
     const uint32_t now =
         psx_mod_read_word(RECORD + (uint32_t)player * RECORD_STRIDE + LIFE);
+    const unsigned writes =
+        jarkins_toggles_life_writes ? jarkins_toggles_life_writes(player) : 0;
+    const int scaled = jarkins_toggles_scaling ? jarkins_toggles_scaling(player) : 0;
+    const unsigned hseq = jarkins_toggles_hits ? jarkins_toggles_hits(player) : 0;
     int landed = 0;
+
+    if (scaled && hseq != d->hseq) {
+        d->hseq = hseq;
+        const int damage = scaled_points(player,
+            jarkins_toggles_hit_fall ? jarkins_toggles_hit_fall(player) : 0);
+        if (damage > 0) {
+            add_hit(d, damage);
+            landed = 1;
+            jarkins_log( "jarkins: hit P%u -%d scaled (hits %d, total %d)\n",
+                    (unsigned)player + 1, damage, d->n, d->total);
+        }
+    }
 
     if (!d->have_life) {
         d->last_life = now;
         d->have_life = 1;
-        return 0;
+        d->writes = writes;
+        d->hseq = hseq;
+        return landed;
     }
-    if (now < d->last_life) {
+    if (!scaled && now < d->last_life) {
         const int damage = (int)(((d->last_life - now) + 0x8000u) >> 16);
         if (damage > 0) {
-            if (d->n == MAX_HITS) {     /* keep the newest */
-                memmove(d->hits, d->hits + 1, sizeof d->hits[0] * (MAX_HITS - 1));
-                d->n--;
-            }
-            d->hits[d->n++] = damage;
-            d->total += damage;
+            add_hit(d, damage);
             landed = 1;
             jarkins_log( "jarkins: hit P%u -%d (hits %d, total %d)\n",
                     (unsigned)player + 1, damage, d->n, d->total);
         }
     } else if (now > d->last_life) {
-        forget(d);
-        life_rose = 1;
+        /* Our own heal, written since the last sample: a rise, but neither a new
+         * round nor the end of the string - the string keeps counting. */
+        const int our_write = writes != d->writes &&
+                              jarkins_toggles_life_written &&
+                              now == jarkins_toggles_life_written(player);
+        if (!our_write) {
+            forget(d);
+            life_rose = 1;
+        }
     }
     d->last_life = now;
+    d->writes = writes;
     return landed;
 }
 
 static int life_of(int player) {
-    return (int)(psx_mod_read_word(RECORD + (uint32_t)player * RECORD_STRIDE + LIFE) >> 16);
+    return scaled_points(player,
+        (int)(psx_mod_read_word(RECORD + (uint32_t)player * RECORD_STRIDE + LIFE) >> 16));
 }
 
 /* --- drawing -------------------------------------------------------------- */

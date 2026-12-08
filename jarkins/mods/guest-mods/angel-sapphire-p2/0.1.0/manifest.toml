@@ -1,0 +1,22 @@
+format_version = 5
+id = "jarkins.guest.angel-sapphire-p2"
+version = "0.1.0"
+name = "SAPPHIRE & SILVER"
+author = "Jarkins"
+description = "SAPPHIRE & SILVER for Angel: its P2 costume. Pick its L1 gallery card to wear it; restart after toggling."
+resolver = "declarative"
+save_compatibility = "shared"
+
+[[target]]
+game_id = "SLUS-00402"
+
+[[feature]]
+id = "skin"
+name = "SAPPHIRE & SILVER"
+description = "SAPPHIRE & SILVER, Angel's P2 costume model and textures."
+group = "Jarkins / Skin Mods / 35 Angel"
+default_enabled = true
+
+[[plugin]]
+feature = "skin"
+id = "jarkins.guest.angel-sapphire-p2"

@@ -1,12 +1,12 @@
 # Jarkins — add-ons for Tekken 3 Expanded
 
-**Alpha 0.2.0.** An add-on pack for **Tekken 3 Expanded**: six costume slots on the game's own select screen with a name-plate colour each, and a training overlay for Practice and real matches.
+**Alpha 0.2.0.** An add-on pack for **Tekken 3 Expanded**: a training overlay for Practice and real matches, on the Expanded's own select screen. The 6 Costume Slots Mod this alpha shipped is **dropped** (2026-12-04): there is no R3 key and no sixth costume any more, and the name plate is the game's own again.
 
 It installs the way every Expanded add-on does — one folder in `addons\`, one setup window — and it sits beside TMST (or any other add-on) without touching it.
 
 | Mod | What it does |
 | --- | --- |
-| **6 Costume Slots Mod** | One colour per key on the select screen: square red, cross blue, triangle green, circle yellow, Start orange, R1 purple. The plate follows the key that picked the fighter, not the costume he ends up in — triangle and circle put him in the game's costumes 1 and 3, yet read green and yellow — and a fighter the game drew itself (CPU, guest, challenge) reads by the costume it shows. **R1 is the sixth slot**: on Xiaoyu it selects her secret Tag 1 green costume; on everyone else it changes nothing. Names, models and portraits are otherwise left alone. |
+| ~~**6 Costume Slots Mod**~~ | **Dropped (2026-12-04).** It coloured each name plate by the key that picked the fighter, and put Xiaoyu's sixth costume (P8) on R3; both are out of the game's source now and no package ships them. `src\jarkins_plates.c` is kept, unbuilt, as the reference for the name plates of a later HUD mod. |
 | **Jarkins Lab** | **Input Display** — the last few inputs, in Practice. **Damage Readouts** — combo counter, damage, exact health. |
 
 Everything else on the roadmap (dummy settings, combo trials, frame data, replays, the remaining toggle mods) is not in this alpha.
@@ -27,12 +27,12 @@ Everything else on the roadmap (dummy settings, combo trials, frame data, replay
 The setup window also sets up two things in the Expanded, once, only when they are missing:
 
 - one line in `game.toml` — `mod_function_entry_funcs = ["0x8003D6B0"]` under `[recompiler]`, the HUD routine the plates and the damage readouts draw at (the game generates again once, a minute or two);
-- **R1 as the sixth costume**, in the game's own `src\tekken3_native_moves.c`. Only a version of that file it recognises is touched, everything else in it (the release's own fixes included) is left as it was, and anything else is reported in the window and skipped.
+- **the add-on's patch of the game's own `src\tekken3_native_moves.c`** — the key that picked each fighter and the model rules the skin packs need. Only Expanded 1.6.0's stock file is patched, everything else in it (the release's own fixes included) is left as it was, and anything else — an older Expanded, a file it does not know — is reported in the window and left untouched.
 
 ## Update / uninstall
 
 - **Update:** delete `addons\jarkins`, drag the new folder in, run **Update & play**. The Mods page keeps your switches (`mods\state.toml`).
-- **Uninstall:** close the game, delete `addons\jarkins`, run **Update & play**. The game is back to what it was and your other add-ons' switches stay. The `game.toml` line and the six-key change in the game's source stay too and do nothing without the add-on; delete the line for a byte-identical `game.toml`.
+- **Uninstall:** close the game, delete `addons\jarkins`, run **Update & play**. The game is back to what it was and your other add-ons' switches stay. The `game.toml` line and the patch in the game's source stay too and do nothing without the add-on; delete the line for a byte-identical `game.toml`.
 
 ## What is in the folder
 
@@ -42,8 +42,8 @@ The setup window also sets up two things in the Expanded, once, only when they a
 | `Setup Jarkins.cmd` | what you double-click after dragging the folder in |
 | `setup\jarkins_install.py` | the installer window it opens |
 | `addon.cmake` | read by the Expanded's build: links the C sources, stages the packages |
-| `src\` | the C sources — plate colours, overlay, input display, damage |
-| `mods\` | the package manifests the Mods page lists (`jarkins.lab`, `jarkins.plates`) |
+| `src\` | the C sources — overlay, input display, damage readouts, skin and guest packs |
+| `mods\` | the package manifests the Mods page lists (`jarkins.lab`, `jarkins.banner`, `jarkins.jukebox`, the skin and guest packs) |
 
 Reporting a problem: `addons\jarkins\workspace\setup.log` and, for the Expanded's own build, `.setup\setup.log` say why something was left out — attach them.
 

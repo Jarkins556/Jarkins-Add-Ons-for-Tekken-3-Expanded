@@ -1,0 +1,19 @@
+# The guest costume each L1 card installs, so a costume with two packs
+# wears the one whose card was chosen. Read at the selector from
+# mods/jarkins-data. Written by install_packs.py.
+36|Alex|BLUE RAPTOR|2|alex-blue-raptor-p2
+34|Angel|SAPPHIRE & SILVER|2|angel-sapphire-p2
+34|Angel|RUBY & GOLD|1|angel-crimson-p1
+34|Angel|DARK ANGEL|2|angel-dark-angel-p2
+34|Angel|GOO ANGEL|3|angel-goo-p3
+34|Angel|UNKNOWN P3|3|angel-unknown-p3
+33|Devil|BLUE DEMON|2|devil-blue-p2
+33|Devil|BONE DEMON|3|devil-bone-p3
+33|Devil|HUMAN P3|3|devil-human-p3
+33|Devil|RED DEMON|1|devil-red-p1
+23|Kazuya|CHECKERED SUIT|2|kazuya-checker-p2
+23|Kazuya|BLACK DEVIL|3|kazuya-devil-black-p3
+23|Kazuya|DEVIL KAZUYA|3|kazuya-devil-p3
+23|Kazuya|JOKER 2019|2|kazuya-joker-p2
+35|Roger|ROGER GREY|2|roger-blue-p2
+37|Tetsujin|RAINBOW P2|2|tetsujin-rainbow-p2

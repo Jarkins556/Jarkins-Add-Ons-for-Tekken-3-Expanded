@@ -1,0 +1,23 @@
+# The pack a guest's costume shows before any L1 card is chosen.
+#
+# Two packs of one costume name the same model files, so only one of them can
+# be in mods/ttt1 at launch. This names it. Without a line here the launch falls
+# back to the last of the costume's switched-on packs by folder name, which is
+# what a rename changes without anyone noticing: the launch quietly shows a
+# different pack.
+#
+# A line only takes effect where the import has no copy of the costume: for the
+# rest mods/jarkins-stock puts the imported files back over the pack's, so the
+# selector shows the imported costume whatever this says (Kazuya's P2 is one -
+# his import has a P2). Every costume of two packs still names one here, so the
+# choice is written down and still holds if that copy is ever missing. A costume
+# with a single pack needs no line.
+#
+# Fields: character ID|costume|pack folder (under mods/guest-mods).
+# Checked by addons/jarkins/tools/pack_patches.py check: every costume with two
+# packs must name exactly one of them.
+34|2|angel-sapphire-p2
+34|3|angel-unknown-p3
+23|2|kazuya-joker-p2
+23|3|kazuya-devil-p3
+33|3|devil-human-p3

@@ -1,0 +1,22 @@
+format_version = 5
+id = "jarkins.guest.devil-bone-p3"
+version = "0.1.0"
+name = "BONE DEMON"
+author = "Jarkins"
+description = "BONE DEMON for Devil: its P3 costume. Pick its L1 gallery card to wear it; restart after toggling."
+resolver = "declarative"
+save_compatibility = "shared"
+
+[[target]]
+game_id = "SLUS-00402"
+
+[[feature]]
+id = "skin"
+name = "BONE DEMON"
+description = "BONE DEMON, Devil's P3 costume model and textures."
+group = "Jarkins / Skin Mods / 34 Devil"
+default_enabled = true
+
+[[plugin]]
+feature = "skin"
+id = "jarkins.guest.devil-bone-p3"
