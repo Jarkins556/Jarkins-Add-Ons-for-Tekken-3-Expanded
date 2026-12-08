@@ -71,7 +71,7 @@ WHAT IS IN IT (only what is finished)
                                             BLACK DEVIL, JOKER 2019
                                  Devil      RED DEMON, BLUE DEMON, BONE DEMON,
                                             HUMAN P3
-                                 Angel      CRIMSON & GOLD, SAPPHIRE & SILVER,
+                                 Angel      RUBY & GOLD, SAPPHIRE & SILVER,   
                                             DARK ANGEL, GOO ANGEL, UNKNOWN P3
                                  Roger      ROGER GREY
                                  Alex       BLUE RAPTOR
@@ -126,11 +126,11 @@ WHAT CHANGED SINCE 0.2.0
     costume packs, all of their gallery cards, and the switches that turn each
     one on and off on its own.
   - Four Fun Toggles are new in Jarkins Lab.
-  - The 6 Costume Slots Mod is gone: no name plates, no sixth costume on R3, and
-    the select screen's colours are the game's own again. A pack is picked only
-    in the costume gallery (hold L1 there). Upgrading from 0.2.0, "Setup
-    Jarkins.cmd" lifts its old R1 change off your game's source, and a copy
-    carrying the R3 one gets that lifted too - you do not have to undo either.
+  - The 6 Costume Slots Mod is gone: no name plate colouring and no sixth
+    costume, and the select screen's colours are the game's own again. A pack is
+    picked in the costume gallery (hold L1 there) or with a guest's key.
+  - Upgrading from 0.2.0 needs Tekken 3 Expanded 1.6.0 first: a source that
+    still carries 0.2.0's change is left as it is, and the window says so.
   - Every pack ships switched on, and so do the two readouts; the four Fun
     Toggles start off.
   - Two packs that share a costume: the add-on now writes down which one the
@@ -152,7 +152,7 @@ NOT IN THIS ALPHA
 
 WHAT YOU NEED
 -------------
-  - Tekken 3 Expanded 1.5.0 or newer (the add-on hook is API 1) - download it
+  - Tekken 3 Expanded 1.6.0 or newer (the add-on hook is API 1) - download it
     from  https://github.com/omarma/tekken3-expanded/releases/latest  - already
     set up once: its own "Setup Tekken 3.cmd" run to the end, so .setup\ is
     there and the game has started at least once.
@@ -174,7 +174,7 @@ WHAT YOU NEED
     one this release already wrote, both digests kept in  core-src\shape.txt .
     An Expanded carrying anything else - a newer one, or one with other
     changes - is left exactly as it is, with a line in the window saying so,
-    and the name-plate families those keys set will not reach that build.
+    and the guest keys and the skin packs will not reach that build.
 
 UPDATING / UNINSTALLING
 -----------------------
