@@ -535,6 +535,15 @@ static char s_guest_base[4096];
 static int s_key_character[2] = { -1, -1 }, s_key_row[2] = { -1, -1 }, s_key_costume[2];
 static char s_key_prefix[2][24];
 static uint16_t s_key_mask[2];
+/* The L1 gallery card each player's fighter was confirmed with, and the pack its
+ * files are read from. Installing the card's files in mods/ttt1 is not enough on
+ * its own: the fight reads its model at the loading screen, and the tick that
+ * installs the card can come after that, so a card that is not the costume's
+ * launch default was drawn as the default (CHECKERED SUIT came out as JOKER
+ * 2019). The model loader reads a pack directory where it loads the model
+ * (jarkins_guest_key_dir), so the card's pack is named here as a key's is. */
+static int s_card_character[2] = { -1, -1 };
+static char s_card_prefix[2][24], s_card_pack[2][SKIN_FOLDER];
 static int s_key_filed[2];
 static uint16_t s_key_pad[2] = { 0xffff, 0xffff };
 
@@ -771,11 +780,37 @@ int jarkins_guest_key_costume(int player, const char *prefix) {
 
 const char *jarkins_guest_key_dir(int player, const char *prefix) {
     static char dir[2][4096];
-    if (player < 0 || player > 1 || s_key_row[player] < 0 || !s_guest_base[0]) return NULL;
-    if (!key_prefix_matches(player, prefix)) return NULL;
+    if (player < 0 || player > 1 || !s_guest_base[0]) return NULL;
+    if (s_key_row[player] >= 0 && key_prefix_matches(player, prefix)) {
+        snprintf(dir[player], sizeof dir[player], "%smods/jarkins-guests/%s/data",
+                s_guest_base, s_guest_card[s_key_row[player]].pack);
+        return dir[player];
+    }
+    /* The card the gallery confirmed, read the same way: the files in mods/ttt1
+     * may not be this card's yet when the model is loaded. */
+    if (s_card_character[player] < 0 || !prefix || !s_card_prefix[player][0]) return NULL;
+    if (strncmp(prefix, s_card_prefix[player], strlen(s_card_prefix[player]))) return NULL;
     snprintf(dir[player], sizeof dir[player], "%smods/jarkins-guests/%s/data",
-            s_guest_base, s_guest_card[s_key_row[player]].pack);
+            s_guest_base, s_card_pack[player]);
     return dir[player];
+}
+
+/* The card's pack for this player, or none: read by the model loader from any
+ * screen, so it is kept up to date before the loading screen loads the model. */
+static void guest_card_note(int player, const GuestCard *g) {
+    if (player < 0 || player > 1) return;
+    if (!g || !g->enabled) {
+        s_card_character[player] = -1;
+        s_card_prefix[player][0] = s_card_pack[player][0] = 0;
+        return;
+    }
+    if (s_card_character[player] == g->character && !strcmp(s_card_pack[player], g->pack)) return;
+    s_card_character[player] = g->character;
+    snprintf(s_card_prefix[player], sizeof s_card_prefix[player], "%s", g->prefix);
+    snprintf(s_card_pack[player], sizeof s_card_pack[player], "%s", g->pack);
+    /* Its files changed under the guest: without this the model read for the
+     * previous card of the costume stays. */
+    tekken3_guest_costume_files_changed((unsigned)player);
 }
 
 
@@ -886,7 +921,7 @@ void jarkins_guest_tick(void) {
     /* A guest keyed on TRIANGLE keeps the gold word but draws red (see above). */
     guest_plate_tick();
     state = psx_mod_read_word(0x800ae204u);
-    if (!s_guest_cards || (state != 9 && state != 10)) return;
+    if (!s_guest_cards) return;
     for (player = 0; player < 2; player++) wanted[player] = -1;
     for (player = 1; player >= 0; player--) {
         Tekken3OutfitView v = tekken3_outfits_view(player);
@@ -898,6 +933,11 @@ void jarkins_guest_tick(void) {
                 break;
             }
     }
+    /* From the moment the card is chosen, not only at the loading screen: the
+     * model is read there, and the pack must be named before it is. */
+    for (player = 0; player < 2; player++)
+        guest_card_note(player, wanted[player] >= 0 ? &s_guest_card[wanted[player]] : NULL);
+    if (state != 9 && state != 10) return;
     for (player = 1; player >= 0; player--) {
         Tekken3OutfitView v = tekken3_outfits_view(player);
         GuestCard *g;

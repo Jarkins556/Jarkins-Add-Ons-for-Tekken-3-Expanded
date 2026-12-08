@@ -401,4 +401,4 @@ message(STATUS "Jarkins ${JARKINS_VERSION} (add-on hook ${TEKKEN3_ADDON_API}): $
 # The files this add-on ships, hashed together. The Expanded rebuilds when the digest
 # of this file changes, so this line is what makes a new copy of the add-on build:
 # without it, a fixed source file would leave the old compiled code in place.
-# jarkins-release-fingerprint: cb52a8c3e02d6d6e11e5c5dff4853bb48799644719ce5567fd6502fba2d300c5
+# jarkins-release-fingerprint: 887e14ce732165b4e7f4394556686fe93b1d6fce84e8ecb93937daee276243e7
