@@ -111,8 +111,8 @@ not a smaller process: it runs the same seven steps below.
 - **Only approved work ships.** The dev tree is allowed to be ahead of the release line;
   copying dev over release is how unfinished code escapes.
 - **Two Expanded-side changes exist** and are made only by the add-on's own setup window,
-  once each: the HUD hook line in `game.toml` and R1 as the sixth costume in the game's
-  source. Any release that changes what they do must say so in its notes.
+  once each: the HUD hook line in `game.toml`, and the game's own `src\` that the hooks
+  live in (written from `core-src\`, only over a `src\` whose digest `shape.txt` names). Any release that changes what they do must say so in its notes.
 - **No `sudo`, no credentials, no platform tokens** in the repo or in a zip.
 
 ---

@@ -22,7 +22,7 @@ if(NOT DEFINED TEKKEN3_ADDON_API)
     message(FATAL_ERROR
         "Jarkins ${JARKINS_VERSION}: this Tekken 3 Expanded has no add-on hook.\n"
         "\n"
-        "  Jarkins needs Tekken 3 Expanded 1.5.0 or newer. Update the Expanded\n"
+        "  Jarkins needs Tekken 3 Expanded 1.6.0 or newer. Update the Expanded\n"
         "  (download the current release and set it up once), then run\n"
         "  Setup Jarkins.cmd in addons\\jarkins of that copy.")
 endif()

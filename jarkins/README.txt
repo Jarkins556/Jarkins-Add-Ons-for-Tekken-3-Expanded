@@ -140,6 +140,12 @@ WHAT CHANGED SINCE 0.2.0
     grown outwards, so the digits read at a glance. Nothing else in the font or
     the layout moved.
   - Every card the gallery lists from this add-on now reads EXTRA COSTUME.
+  - The card you pick in the costume gallery is the pack that loads: the
+    chosen pack is named to the model loader when the card is chosen, so
+    Kazuya's CHECKERED SUIT no longer comes out as JOKER 2019.
+  - Julia's WILDFIRE CAMO face keeps her eyes. Every face piece carries the
+    game's own open or shut expression, and the rule sits in the pack's
+    build, so a rebuilt pack keeps them too.
 
 NOT IN THIS ALPHA
 -----------------
