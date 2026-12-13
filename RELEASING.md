@@ -86,8 +86,12 @@ not a smaller process: it runs the same seven steps below.
 
 ## 5. The procedure
 
-1. **Sync.** `<Expanded>\.setup\venv\Scripts\python.exe dist\tools\sync_release.py`
-   — writes `dist`, the zip and both mirrors (`Downloads\jarkins`, the Tekken3Hub folder).
+1. **Approve, then sync.** `<Expanded>\.setup\venv\Scripts\python.exe dist\tools\sync_release.py --approve`
+   — prints every shipped file that differs from the approved content, and records the new
+   content in `dist\tools\approved-manifest.txt`. Read that list: it is the dev tree asking
+   to enter the download. Then run the same command without `--approve`, which writes
+   `dist`, the zip and both mirrors (`Downloads\jarkins`, the Tekken3Hub folder). A build
+   whose files differ from the approved list writes nothing at all.
 2. **Bump** per §3, in the four places of §2.
 3. **Verify** — entries count, fingerprint, no stray sources, mirrors identical, repo copy
    identical:
@@ -113,6 +117,10 @@ not a smaller process: it runs the same seven steps below.
 - **Release assets are immutable once approved.** A wording fix does not get uploaded over
   a live asset — it rides in the next version. Rewriting history on a download link is
   worse than a slightly stale sentence.
+- **The build refuses unapproved work.** `dist\tools\approved-manifest.txt` holds the hash of
+  every file the dev tree contributes, and `sync_release.py` stops, naming the files, while the
+  tree holds anything that list does not cover. A dev tree ahead of the release line cannot slip
+  into a download: either the work is approved through `--approve`, or the build does not run.
 - **A broken release is fixed forward**, in the next version, with notes saying so.
 - **Only approved work ships.** The dev tree is allowed to be ahead of the release line;
   copying dev over release is how unfinished code escapes.
