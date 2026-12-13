@@ -14,26 +14,36 @@ image, BIOS or ROM is included.
 
 INSTALL (three steps)
 ---------------------
-  1. Extract this download: you get one folder,  jarkins , and this file is
-     inside it.
+  1. Put the  jarkins  folder into TEKKEN 3 EXPANDED'S OWN "addons" folder, so
+     it lands at  addons\jarkins . Two ways to get it there:
 
-  2. Drag the whole  jarkins  folder into TEKKEN 3 EXPANDED'S OWN "addons"
-     folder, so it lands at  addons\jarkins . Every add-on lives in that folder
-     side by side, one folder each, read from its own addon.cmake. TMST is not
-     needed: this add-on builds on its own, and if TMST is installed it just
-     sits in its own folder next to this one and is left alone.
+       From Git. This repository's root is the folder itself, so a clone goes
+       straight in. Run this inside the Expanded's folder:
+
+           git clone https://github.com/Jarkins556/Jarkins-Add-Ons-for-Tekken-3-Expanded.git addons/jarkins
+
+       From the release zip. Extract it: you get one folder,  jarkins , and
+       this file is inside it. Drag that whole folder into  addons .
+
+     Not into another add-on's folder (addons\tmst, say), not into the
+     Expanded's root, not into mods\. Every add-on lives in that folder side by
+     side, one folder each, read from its own addon.cmake. Do not rename the
+     folder: a folder with another name is refused, and a clone that is given
+     no name of its own takes the repository's name.
 
          <Tekken 3 Expanded>\addons\jarkins\     <- the add-on goes here
 
-     Not into another add-on's folder (addons\tmst, say), not into the
-     Expanded's root, not into mods\. Do not rename the folder.
+     TMST is not needed: this add-on builds on its own, and if TMST is
+     installed it just sits in its own folder next to this one and is left
+     alone.
 
-  3. Open the  jarkins  folder and double-click  "Setup Jarkins.cmd".
+  2. Open the  jarkins  folder and double-click  "Setup Jarkins.cmd".
      It checks it is in the right place, then opens the add-on's own setup
      window - the same kind TMST's setup has. Click  Install & play : it builds
      the game with the add-on in (a few minutes the first time; your mod settings
      and game data stay), then offers  Play , which opens the launcher.
-     Then: Launcher -> Mods -> Jarkins, tick what you want, restart the game
+
+  3. Then: Launcher -> Mods -> Jarkins, tick what you want, restart the game
      after toggling (the mods read their switches at launch).
 
   The Expanded must be set up once before this: without its .setup folder the
@@ -186,6 +196,10 @@ UPDATING / UNINSTALLING
 -----------------------
   Update: delete  addons\jarkins , drag the new  jarkins  folder in, Update &
   play again. The Mods page keeps your switches (mods\state.toml).
+
+  An install made with Git updates in place: run  git pull  in  addons\jarkins ,
+  then  Update & play  again. The Mods page keeps your switches too.
+
   Uninstall: close the game, delete  addons\jarkins , click Update & play. The
   game is back to what it was; your other add-ons' switches stay. The one line
   in game.toml and the source change stay too and do nothing without the
