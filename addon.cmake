@@ -16,7 +16,7 @@
 # ordering table (1, below): it needs none of the game's texture space and no
 # other add-on's overlay.
 
-set(JARKINS_VERSION "0.3.0")
+set(JARKINS_VERSION "0.3.1")
 
 if(NOT DEFINED TEKKEN3_ADDON_API)
     message(FATAL_ERROR

@@ -1,4 +1,4 @@
-JARKINS for Tekken 3 Expanded - ALPHA 0.3.0
+JARKINS for Tekken 3 Expanded - ALPHA 0.3.1
 ==========================================
 
 An add-on for Tekken 3 Expanded. This alpha ships two finished mods and nothing
