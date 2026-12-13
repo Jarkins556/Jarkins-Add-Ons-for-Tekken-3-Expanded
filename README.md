@@ -4,8 +4,9 @@ An add-on pack for **Tekken 3 Expanded**: costume packs for the stock fighters a
 characters, and a training overlay for Practice and real matches, all on the Expanded's own
 select screen.
 
-It installs the way every Expanded add-on does — one folder in `addons\`, one setup window —
-and it sits beside TMST (or any other add-on) without touching it.
+It installs with one `git clone` into `addons\jarkins`, or from the release zip: one folder in
+`addons\`, one setup window, read by the Expanded's own build. It sits beside TMST (or any
+other add-on) without touching it.
 
 | Mod | What it does |
 | --- | --- |
