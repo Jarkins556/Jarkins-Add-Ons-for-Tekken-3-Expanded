@@ -23,10 +23,17 @@ not in the download yet.
 
 ## Install
 
-1. Download this repository (**Code → Download ZIP**) or take the release.
-2. Drag the `jarkins` folder into the Expanded's own `addons` folder, so it lands at `<Tekken 3 Expanded>\addons\jarkins`. Not inside another add-on's folder, not in the game's root. Don't rename it.
-3. Open `addons\jarkins` and run **`Setup Jarkins.cmd`** → **Install & play**. The first build takes a few minutes; your mod switches and game data stay. Then **Play** opens the launcher.
-4. Launcher → **Mods** → **Jarkins** → tick what you want, then restart the game (the mods read their switches at launch).
+This repository's root **is** the add-on folder, so a clone into `addons\jarkins` is already an install — no copying, no unzipping.
+
+1. Open a terminal in the Expanded's own folder and clone this repository into `addons\jarkins`:
+   ```
+   git clone https://github.com/Jarkins556/Jarkins-Add-Ons-for-Tekken-3-Expanded.git addons/jarkins
+   ```
+   No git? Take the release zip instead and drag the `jarkins` folder out of it into `addons\`. Then `git pull` is how you update.
+2. Open `addons\jarkins` and run **`Setup Jarkins.cmd`** → **Install & play**. The first build takes a few minutes; your mod switches and game data stay. Then **Play** opens the launcher.
+3. Launcher → **Mods** → **Jarkins** → tick what you want, then restart the game (the mods read their switches at launch).
+
+The folder must be named `jarkins` and must sit at `<Tekken 3 Expanded>\addons\jarkins` — not inside another add-on's folder, not in the game's root. A clone without the target folder takes the repository's name, so always name it.
 
 The setup window also changes two things in the Expanded, once each, and only when it
 recognises what it finds:
@@ -36,7 +43,8 @@ recognises what it finds:
 
 ## Update / uninstall
 
-- **Update:** delete `addons\jarkins`, drag the new folder in, run **Update & play**. The Mods page keeps your switches (`mods\state.toml`).
+- **Update (git install):** `git -C addons\jarkins pull`, then run **`Setup Jarkins.cmd`** → **Update & play**. The Mods page keeps your switches (`mods\state.toml`).
+- **Update (zip install):** delete `addons\jarkins`, drag the new folder in, run **Update & play**. The Mods page keeps your switches (`mods\state.toml`).
 - **Uninstall:** close the game, delete `addons\jarkins`, run **Update & play**. The game is back to what it was and your other add-ons' switches stay. The `game.toml` line and the changes in the game's source stay too and do nothing without the add-on; delete the line for a byte-identical `game.toml`.
 
 ## What is in the folder

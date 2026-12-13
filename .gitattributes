@@ -1,0 +1,26 @@
+# The add-on is cloned straight into addons\jarkins, so a checkout has to be the
+# files the game's build and the packs' patches read.
+#
+# Source and text: as written, LF, on every platform.
+*.c    text eol=lf
+*.h    text eol=lf
+*.py   text eol=lf
+*.md   text eol=lf
+*.toml text eol=lf
+*.txt  text eol=lf
+*.json text eol=lf
+*.cmake text eol=lf
+
+# These two are CRLF in the release, and cmd.exe needs that. Written after the
+# *.txt rule on purpose: the last matching line wins.
+README.txt text eol=crlf
+*.cmd      text eol=crlf
+
+# The packs' art and patch data are binary, byte for byte. A line-ending
+# conversion here would change a pack's bytes and stop it matching its
+# fingerprint in addon.cmake.
+*.rgba binary
+*.jsp  binary
+*.png  binary
+*.bin  binary
+*.tim  binary
