@@ -9,10 +9,15 @@ other add-on) without touching it.
 
 Current release: **alpha 0.4.0** — [download it and read the notes](https://github.com/Jarkins556/Jarkins-Add-Ons-for-Tekken-3-Expanded/releases).
 
-| Mod | What it does |
-| --- | --- |
-| **Jarkins Lab** | **Input Display** — the last few inputs, along the bottom of Practice, in the move list's notation. **Damage Readouts** — the combo counter, its damage and the exact health left, in real matches, drawn in the game's own HUD lettering. **HUD Colours** — paint the fight's own HUD in any of 30 colours. **Fun Toggles** — 1-hit K.O., damage multiplier, health multiplier and turbo, each off until you turn it on. |
-| **Skin Mods** | One switch per costume pack: 23 packs for the normal fighters and 16 for the guest characters, 39 in all. A pack repaints a stock fighter's costume, or supplies a guest character's own costume, and carries its card for the select screen's costume gallery (hold `L1` there), where it lists as an EXTRA COSTUME. A guest's pack also answers to its key on that screen. |
+| Mod | Feature | What it does |
+| --- | --- | --- |
+| **Jarkins Lab** | Input Display | Your last few inputs, along the bottom of Practice, in the move list's notation. |
+| | Damage Readouts | The combo counter, its damage and the exact health left, in real matches, drawn in the game's own HUD lettering. |
+| | HUD Colours | Paint the fight's own HUD in any of 30 colours, one setting at a time or all at once. |
+| | Fun Toggles | 1-hit K.O., damage multiplier, health multiplier and turbo. Each one stays off until you turn it on. |
+| **Skin Mods** | Stock outfits | 23 packs that repaint a normal fighter's costume. One switch per pack. |
+| | Guest outfits | 16 packs that give a guest character a costume of its own. One switch per pack. |
+| | Costume gallery | Hold `L1` on the select screen to see every pack's card. Each add-on card lists as an EXTRA COSTUME, so the game's own costumes stay as they are. A guest's card also answers to that guest's key on the same screen. |
 
 More mods are planned — dummy settings, combo trials, frame data, replays and others. They are
 not in the download yet.
