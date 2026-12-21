@@ -106,8 +106,12 @@ not a smaller process: it runs the same seven steps below.
 5. **Create the release**: tag `vx.y.z`, title `Jarkins alpha x.y.z`, prerelease ticked
    while in alpha/beta, notes listing what changed **since the previous tag** — not a
    restatement of the whole add-on.
-6. **Attach** `dist\Jarkins-Alpha-x.y.z.zip`.
-7. **Download it back and check it**: entry count, fingerprint, README inside, no skins
+6. **Update the front page** (`README.md`): for a major update (a new `x.y.0`), replace the old
+   **New in x.y.z** section with one for this release, right under the mod table; only the
+   latest major update keeps one. Also keep the mod table, the current-release line and the
+   requirements current. A patch release does not add a section.
+7. **Attach** `dist\Jarkins-Alpha-x.y.z.zip`.
+8. **Download it back and check it**: entry count, fingerprint, README inside, no skins
    unless intended. Only then is the release "done".
 
 ---
