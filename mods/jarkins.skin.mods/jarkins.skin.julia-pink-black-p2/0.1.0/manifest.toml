@@ -3,7 +3,7 @@ id = "jarkins.skin.julia-pink-black-p2"
 version = "0.1.0"
 name = "PINK & BLACK"
 author = "Jarkins"
-description = "PINK & BLACK for Julia: enable it under Jarkins > Skin Mods, restart after toggling."
+description = "A skin pack for Julia: her outfit in pink and black. A pink top with black shoulders, pink and black patterned arm bands, black gloves, a black headband, black trousers and pink shoes. Pick its L1 gallery card to wear it. Julia has four packs: the card you pick decides which one she wears. It is on by default; switch it under Jarkins > Skin Mods, in the Julia section, and restart after toggling."
 resolver = "declarative"
 save_compatibility = "shared"
 
@@ -13,7 +13,7 @@ game_id = "SLUS-00402"
 [[feature]]
 id = "skin"
 name = "PINK & BLACK"
-description = "PINK & BLACK for Julia."
+description = "Julia's outfit in pink and black: a pink top with black shoulders and patterned arm bands, black gloves, a black headband, black trousers and pink shoes. Picked with its L1 gallery card."
 group = "Jarkins / Skin Mods / 11 Julia"
 default_enabled = true
 

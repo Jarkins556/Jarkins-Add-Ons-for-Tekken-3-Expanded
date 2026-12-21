@@ -1,0 +1,22 @@
+format_version = 5
+id = "jarkins.skin.yoshi-ivory-crusader-p4"
+version = "0.1.0"
+name = "IVORY CRUSADER"
+author = "Jarkins"
+description = "A skin pack for Yoshimitsu: his P4 knight armor as the Ivory Crusader. Ivory-white plate armor, an ivory tabard with a red cross with gold highlights and a red-and-gold sun emblem, red-to-gold filigree on ivory brocade guards, a red-to-gold hair plume, an ivory mask and a crimson-red sword with a gold-and-ivory hilt with a matching glow. Pick its L1 gallery card to wear it. It is on by default; switch it under Jarkins > Skin Mods, in the Yoshimitsu section, and restart after toggling."
+resolver = "declarative"
+save_compatibility = "shared"
+
+[[target]]
+game_id = "SLUS-00402"
+
+[[feature]]
+id = "skin"
+name = "IVORY CRUSADER"
+description = "A skin pack for Yoshimitsu: his P4 knight armor as the Ivory Crusader. Ivory-white plate armor, an ivory tabard with a red cross with gold highlights and a red-and-gold sun emblem, red-to-gold filigree on ivory brocade guards, a red-to-gold hair plume, an ivory mask and a crimson-red sword with a gold-and-ivory hilt with a matching glow. Pick its L1 gallery card to wear it. It is on by default; switch it under Jarkins > Skin Mods, in the Yoshimitsu section, and restart after toggling."
+group = "Jarkins / Skin Mods / 05 Yoshimitsu"
+default_enabled = true
+
+[[plugin]]
+feature = "skin"
+id = "jarkins.skin.yoshi-ivory-crusader-p4"

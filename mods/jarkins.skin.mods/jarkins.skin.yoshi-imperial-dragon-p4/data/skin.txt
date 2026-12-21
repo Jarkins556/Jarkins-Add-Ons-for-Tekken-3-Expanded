@@ -1,0 +1,4 @@
+card IMPERIAL DRAGON
+character 4
+model 3
+glow 0x3C1C00 0x703C04

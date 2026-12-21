@@ -1,0 +1,4 @@
+card ROYAL PALADIN
+character 4
+model 3
+glow 0x3C2800 0x6C4808

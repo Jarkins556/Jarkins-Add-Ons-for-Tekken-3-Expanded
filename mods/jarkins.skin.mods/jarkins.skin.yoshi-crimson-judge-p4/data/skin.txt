@@ -1,0 +1,4 @@
+card CRIMSON JUDGE
+character 4
+model 3
+glow 0x340808 0x681810

@@ -1,0 +1,22 @@
+format_version = 5
+id = "jarkins.skin.yoshi-royal-paladin-p4"
+version = "0.1.0"
+name = "ROYAL PALADIN"
+author = "Jarkins"
+description = "A skin pack for Yoshimitsu: his P4 knight armor as the Royal Paladin. Royal blue plate armor, a blue tabard with a gold cross and a gold sun emblem, gold brocade on blue guards, a white hair plume with gold tips, a blue mask and a golden sword with a matching glow. Pick its L1 gallery card to wear it. It is on by default; switch it under Jarkins > Skin Mods, in the Yoshimitsu section, and restart after toggling."
+resolver = "declarative"
+save_compatibility = "shared"
+
+[[target]]
+game_id = "SLUS-00402"
+
+[[feature]]
+id = "skin"
+name = "ROYAL PALADIN"
+description = "A skin pack for Yoshimitsu: his P4 knight armor as the Royal Paladin. Royal blue plate armor, a blue tabard with a gold cross and a gold sun emblem, gold brocade on blue guards, a white hair plume with gold tips, a blue mask and a golden sword with a matching glow. Pick its L1 gallery card to wear it. It is on by default; switch it under Jarkins > Skin Mods, in the Yoshimitsu section, and restart after toggling."
+group = "Jarkins / Skin Mods / 05 Yoshimitsu"
+default_enabled = true
+
+[[plugin]]
+feature = "skin"
+id = "jarkins.skin.yoshi-royal-paladin-p4"

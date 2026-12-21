@@ -1,0 +1,22 @@
+format_version = 5
+id = "jarkins.skin.jin-devil-p3"
+version = "0.1.0"
+name = "DEVIL JIN"
+author = "Jarkins"
+description = "A skin pack for Jin: his P3 costume as Devil Jin. Black trousers with red flames, one red slipper and one black slipper, the Devil Jin face and forehead mark from Jin's TTT1 P1 model (red eyes, brow line and gem), and the dark torso markings from Tekken 5 Dark Resurrection Devil Jin. Pick its L1 gallery card to wear it. It is on by default; switch it under Jarkins > Skin Mods, in the Jin section, and restart after toggling."
+resolver = "declarative"
+save_compatibility = "shared"
+
+[[target]]
+game_id = "SLUS-00402"
+
+[[feature]]
+id = "skin"
+name = "DEVIL JIN"
+description = "Jin's P3 costume as Devil Jin: black trousers with red flames, red and black slippers, the TTT1 Devil Jin face and forehead mark, and the Dark Resurrection Devil Jin torso markings. Picked with its L1 gallery card."
+group = "Jarkins / Skin Mods / 10 Jin"
+default_enabled = true
+
+[[plugin]]
+feature = "skin"
+id = "jarkins.skin.jin-devil-p3"

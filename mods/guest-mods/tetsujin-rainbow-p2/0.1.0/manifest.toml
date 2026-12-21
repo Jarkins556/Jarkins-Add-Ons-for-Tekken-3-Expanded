@@ -3,7 +3,7 @@ id = "jarkins.guest.tetsujin-rainbow-p2"
 version = "0.1.0"
 name = "RAINBOW P2"
 author = "Jarkins"
-description = "RAINBOW P2 for Tetsujin: its P2 costume. Cross or circle on the select screen, or its L1 gallery card; restart after toggling."
+description = "RAINBOW P2 is Tetsujin's P2 costume, with its own model and textures. His metal body is painted in bright rainbow colours. Cross or circle on the select screen, or pick its L1 gallery card, to wear it. It is on by default; switch it under Jarkins > Skin Mods, in the Tetsujin section, and restart after toggling."
 resolver = "declarative"
 save_compatibility = "shared"
 
@@ -13,7 +13,7 @@ game_id = "SLUS-00402"
 [[feature]]
 id = "skin"
 name = "RAINBOW P2"
-description = "RAINBOW P2, Tetsujin's P2 costume model and textures."
+description = "Tetsujin's P2 costume: his metal body painted in bright rainbow colours. Cross or circle on the select screen, or pick its L1 gallery card."
 group = "Jarkins / Skin Mods / 38 Tetsujin"
 default_enabled = true
 

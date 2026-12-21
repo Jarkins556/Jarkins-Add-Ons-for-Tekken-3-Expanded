@@ -3,7 +3,7 @@ id = "jarkins.skin.julia-wildfire-camo-p3"
 version = "0.1.0"
 name = "WILDFIRE CAMO"
 author = "Jarkins"
-description = "WILDFIRE CAMO for Julia: enable it under Jarkins > Skin Mods, restart after toggling."
+description = "A skin pack for Julia: her outfit in wildfire camo. Orange, yellow and black flames cover her headwrap, face mask, sleeves and chest, over dark trousers. Pick its L1 gallery card to wear it. Julia has four packs: the card you pick decides which one she wears. It is on by default; switch it under Jarkins > Skin Mods, in the Julia section, and restart after toggling."
 resolver = "declarative"
 save_compatibility = "shared"
 
@@ -13,7 +13,7 @@ game_id = "SLUS-00402"
 [[feature]]
 id = "skin"
 name = "WILDFIRE CAMO"
-description = "WILDFIRE CAMO for Julia."
+description = "Julia's outfit in wildfire camo: orange, yellow and black flames on her headwrap, face mask, sleeves and chest, over dark trousers. Picked with its L1 gallery card."
 group = "Jarkins / Skin Mods / 11 Julia"
 default_enabled = true
 

@@ -25,8 +25,9 @@ static const Tekken3OutfitEntry defaults[] = {
  {"eddy-original-2","ORIGINAL OUTFIT 2","eddy-original-2",8,-1,0x4000},
  {"eddy-tiger","TIGER JACKSON","eddy-tiger",8,-1,0x0008},
  {"eddy-monochrome","MONOCHROME","eddy-monochrome",8,T3_SKIN_EDDY,0x8000},
- /* Julia lists no card of the game's own: her L1 gallery is the mod's cards. */
- {"julia-blue","BLUE TURQUOISE","julia-blue",10,T3_SKIN_JULIA,0x8000,1},
+ {"julia-original-1","ORIGINAL OUTFIT 1","julia-original-1",10,-1,0x8000},
+ {"julia-original-2","ORIGINAL OUTFIT 2","julia-original-2",10,-1,0x4000},
+ {"julia-blue","BLUE TURQUOISE","julia-blue",10,T3_SKIN_JULIA,0x8000},
  {"heihachi-original-1","ORIGINAL OUTFIT 1","heihachi-original-1",13,-1,0x8000},
  {"heihachi-original-2","ORIGINAL OUTFIT 2","heihachi-original-2",13,-1,0x4000},
  {"heihachi-tiger-coat","TIGER COAT","heihachi-tiger-coat",13,T3_SKIN_HEIHACHI,0x4000}
@@ -39,7 +40,7 @@ static int mod_slot[T3_SKIN_COUNT];
 /* Players a mod paints this slot for, whether or not a card was committed to
  * it: bit 0 player 1, bit 1 player 2 (tekken3_outfits_force_skin). */
 static uint8_t forced[T3_SKIN_COUNT];
-static const int skin_characters[T3_SKIN_COUNT]={5,7,18,11,8,10,13,9,3};
+static const int skin_characters[T3_SKIN_COUNT]={5,7,18,11,8,10,13,9,3,4};
 static int selecting,character[2]={-1,-1},connected[2],locked[2];
 /* Character IDs the catalog may name: the stock 24 and the guests after them
  * (a guest is 23 + its line in the TTT1 roster, 23..37 today). */

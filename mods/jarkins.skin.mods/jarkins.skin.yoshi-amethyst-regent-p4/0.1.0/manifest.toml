@@ -1,0 +1,22 @@
+format_version = 5
+id = "jarkins.skin.yoshi-amethyst-regent-p4"
+version = "0.1.0"
+name = "AMETHYST REGENT"
+author = "Jarkins"
+description = "A skin pack for Yoshimitsu: his P4 knight armor as the Amethyst Regent. Deep purple plate armor, a pale lavender tabard with a gold cross and a gold sun emblem, purple-and-gold brocade guards, a white hair plume with violet tips, a purple mask and a violet-pink sword with a matching glow. Pick its L1 gallery card to wear it. It is on by default; switch it under Jarkins > Skin Mods, in the Yoshimitsu section, and restart after toggling."
+resolver = "declarative"
+save_compatibility = "shared"
+
+[[target]]
+game_id = "SLUS-00402"
+
+[[feature]]
+id = "skin"
+name = "AMETHYST REGENT"
+description = "A skin pack for Yoshimitsu: his P4 knight armor as the Amethyst Regent. Deep purple plate armor, a pale lavender tabard with a gold cross and a gold sun emblem, purple-and-gold brocade guards, a white hair plume with violet tips, a purple mask and a violet-pink sword with a matching glow. Pick its L1 gallery card to wear it. It is on by default; switch it under Jarkins > Skin Mods, in the Yoshimitsu section, and restart after toggling."
+group = "Jarkins / Skin Mods / 05 Yoshimitsu"
+default_enabled = true
+
+[[plugin]]
+feature = "skin"
+id = "jarkins.skin.yoshi-amethyst-regent-p4"

@@ -3,7 +3,9 @@
  *
  * What it does
  *   Once a frame it reads the pad the player is using and remembers every
- *   change. In Practice it draws those changes as a strip in a corner, in the
+ *   change that presses an attack button; a moment that holds nothing, or a
+ *   direction on its own, is not an input and is not kept. In Practice it
+ *   draws those changes as a strip in a corner, in the
  *   move list's own notation: a direction arrow, then the attack buttons that
  *   were held with it (square 1, triangle 2, cross 3, circle 4), oldest on the
  *   left, newest on the right.
@@ -94,9 +96,16 @@ enum {
 
 enum { MAX_ENTRIES = 16, DEFAULT_ENTRIES = 8 };
 
-/* A symbol's box, the gap after it, and the wider gap between inputs. */
-enum { SYM = 16, SYM_GAP = 2, ENTRY_GAP = 6 };
-enum { SCREEN_W = 368, SCREEN_H = 480, MARGIN = 6 };
+/* A symbol's box, the gap after it, the wider gap between inputs, and one
+ * input's width: the direction arrow and the button cluster beside it. Every
+ * input shown holds at least one button (input_vblank records no other), so
+ * every input is that wide. */
+enum { SYM = 16, SYM_GAP = 2, ENTRY_GAP = 3, ENTRY_W = 2 * (SYM + SYM_GAP) - SYM_GAP };
+enum { SCREEN_W = 368, MARGIN = 6, PANEL_PAD = 4 };
+/* The strip is one row, and its ink lives in the upper VRAM half, where in
+ * Practice the loaded stage and its effects can leave a free run only about
+ * 192 pixels wide. The row shows the newest inputs that fit that room - five
+ * at 192 - so it never outgrows its place and vanishes. */
 
 /* The strip draws into the add-on's shared overlay canvas (jarkins_osd.h), in
  * the game's own coordinates, so it can share the screen with the readouts
@@ -154,7 +163,6 @@ static uint16_t hist[MAX_ENTRIES];   /* the states, oldest first, newest last */
 static int hist_n;
 
 static unsigned frame;
-static unsigned last_log;
 
 /* --- the strip's picture --------------------------------------------------- */
 
@@ -186,15 +194,6 @@ static void quad(int x, int y, int w, int h, uint32_t colour) {
 static void quad_half(int x, int y, int w, int h, uint32_t colour) {
     jarkins_osd_quad_half(x, y, w, h, colour);
 }
-
-/* The canvas is cleared and presented once per frame by jarkins_osd_frame, so
- * these two are no-ops: they stay where they are because the build reads better
- * with them than with nothing at all. */
-static void build_begin(void) {}
-
-/* Hand the picture to the overlay: it is drawn over the presented frame, in
- * the game's own 368x480 coordinates. */
-static void build_end(void) {}
 
 /* One tile, scaled to SYM x SYM with its nearest pixel, flipped as asked. A
  * zero pixel is see-through, so the panel shows round the arrow's and the
@@ -246,11 +245,6 @@ static int pressed_buttons(uint16_t b) {
     return (m & 1) + ((m >> 1) & 1) + ((m >> 2) & 1) + ((m >> 3) & 1);
 }
 
-/* One input's width: the direction, then the cluster of buttons held with it. */
-static int entry_width(uint16_t b) {
-    return (pressed_buttons(b) ? 2 : 1) * (SYM + SYM_GAP) - SYM_GAP;
-}
-
 static void draw_entry(uint16_t b, int x, int y) {
     const int dx = (held(b, PAD_LEFT) ? -1 : 0) + (held(b, PAD_RIGHT) ? 1 : 0);
     const int dy = (held(b, PAD_UP) ? -1 : 0) + (held(b, PAD_DOWN) ? 1 : 0);
@@ -274,35 +268,31 @@ static int strip_y0(void) {
     return bottom ? 458 - SYM : 24;         /* the game draws rows 20..467 */
 }
 
-/* The strip: the newest inputs that fit, left to right. */
+/* The width of a row of n inputs, panel and its side padding included. */
+static int strip_width(int n) {
+    return n * ENTRY_W + (n - 1) * ENTRY_GAP + 2 * PANEL_PAD;
+}
+
+/* The strip: the newest inputs in one row, left to right, as many as fit the
+ * room the upper VRAM half has free. */
 static void build_strip(void) {
-    const int right = corner == CORNER_BOTTOM_RIGHT || corner == CORNER_TOP_RIGHT;
-    const int centred = corner == CORNER_BOTTOM_CENTRE;
-    const int room = SCREEN_W - 2 * MARGIN;
-
-    int first = hist_n, used = 0;
-    while (first > 0) {                     /* newest first: drop what overflows */
-        const int w = entry_width(hist[first - 1]);
-        const int add = first == hist_n ? w : w + ENTRY_GAP;
-        if (used + add > room) break;
-        used += add;
-        first--;
-    }
+    int n = hist_n;
+    const int room = jarkins_video_room(SYM + 8, strip_width(n));
+    if (room > 0)
+        while (n > 1 && strip_width(n) > room)
+            n--;
+    const int used = strip_width(n) - 2 * PANEL_PAD;
     const int y0 = strip_y0();
-    if (first == hist_n)                    /* not even the newest fits */
-        return;
-    const int x0 = centred ? (SCREEN_W - used) / 2 : right ? SCREEN_W - MARGIN - used : MARGIN;
-
-    build_begin();
+    const int x0 = corner == CORNER_BOTTOM_CENTRE ? (SCREEN_W - used) / 2 :
+                   corner == CORNER_BOTTOM_RIGHT || corner == CORNER_TOP_RIGHT ? SCREEN_W - MARGIN - used : MARGIN;
     /* The panel first, so the icons sit on it: black, half see-through, with a
      * little room around them. */
-    quad_half(x0 - 5, y0 - 4, used + 10, SYM + 8, C_PANEL);
+    quad_half(x0 - PANEL_PAD, y0 - 4, used + 2 * PANEL_PAD, SYM + 8, C_PANEL);
     int x = x0;
-    for (int i = first; i < hist_n; i++) {
+    for (int i = hist_n - n; i < hist_n; i++) {
         draw_entry(hist[i], x, y0);
-        x += entry_width(hist[i]) + (i + 1 < hist_n ? ENTRY_GAP : 0);
+        x += ENTRY_W + ENTRY_GAP;
     }
-    build_end();
 }
 
 /* --- the frame's ordering table ------------------------------------------- */
@@ -412,10 +402,10 @@ static void input_vblank(void) {
                     (unsigned)psx_mod_read_word(PAUSED), leaving);
         }
     }
-    /* A pad change is what the strip records. In a menu there is no strip to
-     * record it in, but the words are worth a line for anyone reading the log,
-     * so the change is logged either way - against the pad itself, not against
-     * the history, which is empty off screen. */
+    /* A pad change that presses an attack button is what the strip records,
+     * but every change is worth a line for anyone reading the log - against
+     * the pad itself, not against the history, which is empty off screen and
+     * holds no moment without a button. */
     static uint16_t last_pad = 0xFFFF;
     if (now == last_pad)
         return;
@@ -427,6 +417,14 @@ static void input_vblank(void) {
                 (unsigned)psx_mod_read_word(PAUSED));
     if (!live)
         return;
+    /* Only a frame that holds an attack button is an input. The frames
+     * between two presses hold either nothing or a direction on its own, and
+     * keeping them left a row of empty icons between the inputs of a quick
+     * string. */
+    if (!pressed_buttons(now))
+        return;
+    /* Every press counts, even when it is the same input as the last one:
+     * holding a button changes nothing and adds no entry, a new press does. */
     if (hist_n == entries) {              /* the strip is full: oldest out */
         memmove(hist, hist + 1, sizeof hist[0] * (size_t)(entries - 1));
         hist_n--;

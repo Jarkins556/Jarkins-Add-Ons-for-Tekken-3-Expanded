@@ -1,0 +1,3 @@
+card TIGER SCHOOL
+character 7
+model 4

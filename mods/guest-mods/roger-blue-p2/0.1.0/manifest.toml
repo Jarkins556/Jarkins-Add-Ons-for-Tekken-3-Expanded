@@ -3,7 +3,7 @@ id = "jarkins.guest.roger-blue-p2"
 version = "0.1.0"
 name = "ROGER GREY"
 author = "Jarkins"
-description = "ROGER GREY for Roger: its P2 costume. Cross or circle on the select screen, or its L1 gallery card; restart after toggling."
+description = "ROGER GREY is Roger's P2 costume, with its own model and textures. Grey fur and blue boxing gloves. Cross or circle on the select screen, or pick its L1 gallery card, to wear it. It is on by default; switch it under Jarkins > Skin Mods, in the Roger section, and restart after toggling."
 resolver = "declarative"
 save_compatibility = "shared"
 
@@ -13,7 +13,7 @@ game_id = "SLUS-00402"
 [[feature]]
 id = "skin"
 name = "ROGER GREY"
-description = "ROGER GREY, Roger's P2 costume model and textures."
+description = "Roger's P2 costume: grey fur and blue boxing gloves. Cross or circle on the select screen, or pick its L1 gallery card."
 group = "Jarkins / Skin Mods / 36 Roger"
 default_enabled = true
 

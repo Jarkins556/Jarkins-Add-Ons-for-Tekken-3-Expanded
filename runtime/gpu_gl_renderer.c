@@ -463,17 +463,16 @@ static GLuint s_hd_tex[2];
 static GLuint s_skin_tex[HD_SKIN_COUNT];
 static uint32_t s_skin_draws[HD_SKIN_COUNT]; /* costume pieces each pack has drawn */
 static GLint s_uHdBackground = -1, s_uHdGround = -1;
-static GLint s_uHdSkin[HD_SKIN_COUNT] = {-1, -1, -1, -1, -1, -1, -1, -1, -1};
+static GLint s_uHdSkin[HD_SKIN_COUNT] = {-1, -1, -1, -1, -1, -1, -1, -1, -1, -1};
 static const char *s_skin_name[HD_SKIN_COUNT] = {"nina", "xiaoyu", "anna", "kuma", "eddy", "julia", "heihachi",
-                                                "jin", "king"};
+                                                "jin", "king", "yoshimitsu"};
 static const char *s_skin_label[HD_SKIN_COUNT] = {"Nina White Satin", "Xiaoyu Cherry Blossom Ribbon", "Anna Jessica Rabbit", "Kuma Polar Bear",
                                                   "Eddy Monochrome", "Julia Blue Turquoise", "Heihachi Tiger Coat",
-                                                  "Jin", "King"};
+                                                  "Jin", "King", "Yoshimitsu"};
 static const char *s_skin_env[HD_SKIN_COUNT] = {"PSX_NINA_SKIN", "PSX_XIAOYU_SKIN", "PSX_ANNA_SKIN", "PSX_KUMA_SKIN",
                                                 "PSX_EDDY_SKIN", "PSX_JULIA_SKIN", "PSX_HEIHACHI_SKIN",
-                                                "PSX_JIN_SKIN", "PSX_KING_SKIN"};
+                                                "PSX_JIN_SKIN", "PSX_KING_SKIN", "PSX_YOSHIMITSU_SKIN"};
 static unsigned s_hd_seen;
-static int s_skin_trace = -1; /* PSX_SKIN_TRACE: list the costume prims once */
 
 void gl_renderer_set_hd_texture_pack(const char *directory) {
     snprintf(s_hd_dir, sizeof s_hd_dir, "%s", directory ? directory : "");
@@ -1441,7 +1440,7 @@ static const char *TEX_FS =
     "noperspective in vec2 v_hd_uv; smooth in vec2 v_hd_uv_p; flat in int v_hd_kind;\n"
     "uniform sampler2D u_hd_background; uniform sampler2D u_hd_ground; uniform sampler2D u_hd_skin; uniform sampler2D u_hd_xiaoyu; uniform sampler2D u_hd_anna; uniform sampler2D u_hd_kuma;\n"
     "uniform sampler2D u_hd_eddy; uniform sampler2D u_hd_julia; uniform sampler2D u_hd_heihachi;\n"
-    "uniform sampler2D u_hd_jin; uniform sampler2D u_hd_king;\n"
+    "uniform sampler2D u_hd_jin; uniform sampler2D u_hd_king; uniform sampler2D u_hd_yoshimitsu;\n"
     "out vec4 frag; out vec4 blend_factor;\n"
     "flat in ivec2 v_tpage;   /* texture page base, VRAM px */\n"
     "flat in ivec2 v_clut;    /* CLUT base, VRAM px */\n"
@@ -1500,7 +1499,8 @@ static const char *TEX_FS =
     "    else if (v_hd_kind == 8) rgb = texture(u_hd_julia, huv).rgb;\n"
     "    else if (v_hd_kind == 9) rgb = texture(u_hd_heihachi, huv).rgb;\n"
     "    else if (v_hd_kind == 10) rgb = texture(u_hd_jin, huv).rgb;\n"
-    "    else rgb = texture(u_hd_king, huv).rgb;\n"
+    "    else if (v_hd_kind == 11) rgb = texture(u_hd_king, huv).rgb;\n"
+    "    else rgb = texture(u_hd_yoshimitsu, huv).rgb;\n"
     "  } else if (u_filter == 0) {\n"
     "    int raw = fetch_texel(int(floor(uv.x)), int(floor(uv.y)));\n"
     "    if (raw == 0) discard;\n"
@@ -2609,13 +2609,12 @@ static void gpu_textured_triangle(const int *xs, const int *ys,
     int lim_buf[4];
     int uv_buf[6];
     if (!lim) {
-        /* Poly path: exact sampled bounds from the ORIGINAL uvs, then the
-         * center-sampling mirror compensation (rect prims arrive with their
-         * own precomputed lim and pre-bumped uvs). */
+        /* World polygons keep authored UVs and inclusive atlas bounds.
+         * Affine primitives keep the PS1 center-sampling compensation (rects
+         * arrive with their own precomputed bounds and compensated UVs). */
         int *mu = uv_buf, *mv = uv_buf + 3;
         for (int i = 0; i < 3; i++) { mu[i] = us[i]; mv[i] = vs[i]; }
-        psx_uv_tri_limits(xs, ys, mu, mv, lim_buf);
-        psx_uv_tri_mirror_offset(xs, ys, mu, mv);
+        psx_uv_tri_center_sample(xs, ys, mu, mv, s_pq_valid, lim_buf);
         us = mu; vs = mv;
         lim = lim_buf;
     }
@@ -2637,53 +2636,6 @@ static void gpu_textured_triangle(const int *xs, const int *ys,
                 hd = (i == 2 ? tekken3_anna_skin_find : hd_map_find)(&s_skin_map[i], s_vram, base_x, base_y, depth,
                              clut_x, clut_y, original_us, original_vs);
     }
-    /* PSX_SKIN_TRACE=1 lists every costume prim a skin gate covers, with the
-     * texture rectangle and hashes a record would need: that is the shape this
-     * game's costume textures actually arrive in (tools read the lines). */
-    if (s_skin_trace < 0) {
-        const char *trace_env = getenv("PSX_SKIN_TRACE");
-        s_skin_trace = trace_env && strcmp(trace_env, "0") ? 1 : 0;
-    }
-    if (s_skin_trace) {
-        static struct { int bx, by, d, cx, cy, u[3], v[3]; } seen[2048];
-        static int nseen;
-        int dup = 0;
-        for (int i = 0; i < nseen && !dup; ++i)
-            dup = seen[i].bx == base_x && seen[i].by == base_y && seen[i].d == depth &&
-                  seen[i].cx == clut_x && seen[i].cy == clut_y &&
-                  seen[i].u[0] == original_us[0] && seen[i].u[1] == original_us[1] &&
-                  seen[i].u[2] == original_us[2] && seen[i].v[0] == original_vs[0] &&
-                  seen[i].v[1] == original_vs[1] && seen[i].v[2] == original_vs[2];
-        if (!dup && nseen < 2048) {
-            /* The costume palette rows the fight uses (504..511): tracing them
-             * needs no pack, so a dump of a plain demo lists the costume prims. */
-            int gated = 1, i, ppw = depth ? 2 : 4;
-            seen[nseen].bx = base_x; seen[nseen].by = base_y; seen[nseen].d = depth;
-            seen[nseen].cx = clut_x; seen[nseen].cy = clut_y;
-            for (i = 0; i < 3; ++i) { seen[nseen].u[i] = original_us[i]; seen[nseen].v[i] = original_vs[i]; }
-            ++nseen;
-            if (gated) {
-                int u0 = original_us[0], u1 = original_us[0], v0 = original_vs[0], v1 = original_vs[0];
-                for (i = 1; i < 3; ++i) {
-                    if (original_us[i] < u0) u0 = original_us[i];
-                    if (original_us[i] > u1) u1 = original_us[i];
-                    if (original_vs[i] < v0) v0 = original_vs[i];
-                    if (original_vs[i] > v1) v1 = original_vs[i];
-                }
-                int wx = base_x + u0 / ppw, wy = base_y + v0;
-                int ww = (u1 - u0) / ppw + 1, wh = v1 - v0 + 1;
-                if (wx >= 0 && wy >= 0 && ww > 0 && wh > 0 && wx + ww <= 1024 && wy + wh <= 512)
-                    fprintf(stdout, "SKINTRACE %d %d %d %d %d %d %d %llu %llu\n",
-                            wx, wy, ww, wh, (int)clut_x, (int)clut_y, depth,
-                            (unsigned long long)hd_hash_rect(s_vram, (unsigned)wx, (unsigned)wy,
-                                                             (unsigned)ww, (unsigned)wh),
-                            (unsigned long long)hd_hash_rect(s_vram, clut_x, clut_y,
-                                                             depth ? 256u : 16u, 1));
-                fflush(stdout);
-            }
-        }
-    }
-
     /* A pack that claims tiles but never draws any is a pack whose tile records
      * do not describe this game's textures; a mod logs the count to see which. */
     if (hd && hd->kind >= 3 && hd->kind < 3u + HD_SKIN_COUNT) s_skin_draws[hd->kind - 3]++;
@@ -3451,6 +3403,7 @@ static int init_gpu_raster(void) {
     s_uHdSkin[T3_SKIN_HEIHACHI] = p_glGetUniformLocation(s_tex_prog, "u_hd_heihachi");
     s_uHdSkin[T3_SKIN_JIN] = p_glGetUniformLocation(s_tex_prog, "u_hd_jin");
     s_uHdSkin[T3_SKIN_KING] = p_glGetUniformLocation(s_tex_prog, "u_hd_king");
+    s_uHdSkin[T3_SKIN_YOSHIMITSU] = p_glGetUniformLocation(s_tex_prog, "u_hd_yoshimitsu");
     hd_load_pack();
     skin_load_pack();
     s_uTpage = p_glGetUniformLocation(s_tex_prog, "u_tpage");

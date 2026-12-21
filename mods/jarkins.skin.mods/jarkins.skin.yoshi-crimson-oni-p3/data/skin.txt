@@ -1,0 +1,4 @@
+card CRIMSON ONI
+character 4
+model 2
+glow 0x380C00 0x641E04

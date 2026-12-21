@@ -1,0 +1,22 @@
+format_version = 5
+id = "jarkins.skin.jin-school-p5"
+version = "0.1.0"
+name = "TIGER SCHOOL"
+author = "Jarkins"
+description = "A skin pack for Jin: his P5 school uniform as Tiger School. An orange sweater with black tiger stripes on the chest, back and sleeves, black trousers, black gloves, and the white collar, school crest and brown shoes kept. Pick its L1 gallery card to wear it. It is on by default; switch it under Jarkins > Skin Mods, in the Jin section, and restart after toggling."
+resolver = "declarative"
+save_compatibility = "shared"
+
+[[target]]
+game_id = "SLUS-00402"
+
+[[feature]]
+id = "skin"
+name = "TIGER SCHOOL"
+description = "Jin's P5 school uniform as Tiger School: orange sweater with black tiger stripes on the chest, back and sleeves, black trousers, black gloves, white collar, school crest and brown shoes. Picked with its L1 gallery card."
+group = "Jarkins / Skin Mods / 10 Jin"
+default_enabled = true
+
+[[plugin]]
+feature = "skin"
+id = "jarkins.skin.jin-school-p5"

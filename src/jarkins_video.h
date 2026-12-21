@@ -59,4 +59,9 @@ void jarkins_log(const char *fmt, ...);
 void jarkins_video_show(const uint32_t *argb, int w, int h,
                         int x0, int y0, int x1, int y1);
 
+/* The widest picture, up to `limit`, that has a free home in the lower band
+ * at `h` pixels tall; 0 when there is none. An overlay uses it to draw no
+ * wider than the half can place. */
+int jarkins_video_room(int h, int limit);
+
 #endif /* JARKINS_VIDEO_H */

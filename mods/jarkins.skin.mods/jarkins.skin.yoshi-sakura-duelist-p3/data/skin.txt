@@ -1,0 +1,4 @@
+card SAKURA DUELIST
+character 4
+model 2
+glow 0x381022 0x6A2444

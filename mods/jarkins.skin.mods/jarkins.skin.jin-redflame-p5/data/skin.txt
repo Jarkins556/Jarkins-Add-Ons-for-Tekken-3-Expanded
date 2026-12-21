@@ -1,0 +1,3 @@
+card RED FLAME STORM
+character 9
+model 4

@@ -1,0 +1,4 @@
+card FROST WRAITH
+character 4
+model 2
+glow 0x082848 0x185C8C

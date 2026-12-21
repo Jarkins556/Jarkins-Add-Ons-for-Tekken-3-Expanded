@@ -10,7 +10,7 @@ enum { T3_SKIN_NINA, T3_SKIN_XIAOYU, T3_SKIN_ANNA, T3_SKIN_KUMA,
         * for texture packs a mod loads at run time (the Jarkins add-on), and
         * they sit after the stock seven so every stock index keeps its number
         * and the catalog's rows. */
-       T3_SKIN_JIN, T3_SKIN_KING, T3_SKIN_COUNT };
+       T3_SKIN_JIN, T3_SKIN_KING, T3_SKIN_YOSHIMITSU, T3_SKIN_COUNT };
 typedef struct Tekken3OutfitEntry {
     char id[48], name[40], art[64];
     int character, skin;

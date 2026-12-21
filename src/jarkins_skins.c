@@ -42,6 +42,13 @@
 #include <stdio.h>
 #include <stdlib.h>
 #include <string.h>
+#include <sys/stat.h>
+#ifdef _WIN32
+#include <direct.h>
+#define guest_mkdir(p) _mkdir(p)
+#else
+#define guest_mkdir(p) mkdir((p), 0755)
+#endif
 
 /* Defined below, beside the pack's own skin.txt reader. */
 static void trim(char *text);
@@ -51,9 +58,9 @@ static void trim(char *text);
 void tekken3_guest_costume_files_changed(unsigned player);
 
 /* The native id of each slot's fighter, in T3_SKIN_* order. */
-static const int skin_characters[T3_SKIN_COUNT] = {5, 7, 18, 11, 8, 10, 13, 9, 3};
+static const int skin_characters[T3_SKIN_COUNT] = {5, 7, 18, 11, 8, 10, 13, 9, 3, 4};
 
-#define SKIN_PACKS 24  /* installed packs one build remembers */
+#define SKIN_PACKS 128  /* installed packs one build remembers */
 #define SKIN_SLOTS T3_SKIN_COUNT
 #define SKIN_FOLDER 64
 #define SKIN_CARD 40   /* Tekken3OutfitEntry.name is 40 bytes */
@@ -63,6 +70,8 @@ typedef struct {
     char card[SKIN_CARD];
     int slot;
     int model;      /* the cabinet key whose model the tiles describe, -1 the game's */
+    int glow;       /* 1 when skin.txt names the sword glow colours below */
+    unsigned glow_dim, glow_bright;   /* 0xRRGGBB, the sword glow's dim and bright quads */
 } SkinPack;
 
 static SkinPack s_pack[SKIN_PACKS];
@@ -103,7 +112,7 @@ static long file_size(const char *path) {
 
 /* The atlas each slot's pack must carry, named as the game's own skin packs. */
 static const char *skin_atlas[SKIN_SLOTS] = {
-    "nina", "xiaoyu", "anna", "kuma", "eddy", "julia", "heihachi", "jin", "king" };
+    "nina", "xiaoyu", "anna", "kuma", "eddy", "julia", "heihachi", "jin", "king", "yoshimitsu" };
 
 /* The pack this player's card asks for in that slot, or -1 (stock). */
 static int pack_for_player(int slot, int player) {
@@ -120,6 +129,12 @@ static int pack_for_player(int slot, int player) {
     if (!chosen && had_card[player & 1]) s_pick[player & 1] = latched = -1;
     had_card[player & 1] = chosen;
     if (latched >= 0 && s_pack[latched].slot != slot) latched = -1;
+    /* A card belongs to the fighter it was picked for: never let a card that
+     * shares its title (Jin's RED FLAME STORM) load another fighter's slot. */
+    if (v.character >= 0 && v.character != skin_characters[slot]) {
+        if (latched >= 0) s_pick[player & 1] = -1;
+        return -1;
+    }
     if (!v.name || !v.name[0]) return latched;
     /* The gallery lists one of the slot's cards under the cursor whether or not
      * it was taken: a costume bind pressed without the gallery draws the stock
@@ -134,7 +149,8 @@ static int pack_for_player(int slot, int player) {
         return latched;
     }
     for (i = 0; i < s_packs; i++)
-        if (s_pack[i].slot == slot && !strcmp(s_pack[i].card, v.name)) {
+        if (s_pack[i].slot == slot && v.character == skin_characters[slot] &&
+                !strcmp(s_pack[i].card, v.name)) {
             s_pick[player & 1] = i;
             return i;
         }
@@ -142,19 +158,43 @@ static int pack_for_player(int slot, int player) {
     return -1;
 }
 
-/* Whether the launcher has that package switched on: mods/state.toml keeps one
- * [[package]] id = "..." for each enabled one, and a package that is off is not
- * in it. No file (a first run, or the Android build) means nothing is off. */
+/* Whether the launcher has that package switched on.
+ *
+ * mods/state.toml keeps a [[package]] block (id = "...") for every package it
+ * has saved, on or off, and a [[feature]] block beside it (package_id = "...",
+ * id = "...", enabled = true|false) - the switch the Mods page draws. The block
+ * is there either way, so finding the id is not the answer: the switch is off
+ * when its feature block says enabled = false, and that is what this reads. A
+ * package the launcher never touched has no feature block and keeps its
+ * manifest default, on. No file at all (a first run, the Android build) means
+ * nothing is off. */
 static int package_enabled(const char *base, const char *id) {
-    char path[4096], needle[256], line[512];
+    char path[4096], quoted[320], line[512];
     FILE *f;
-    int on = 0;
+    int in_package = 0, in_feature = 0, names_package = 0, on = 1;
     snprintf(path, sizeof path, "%smods/state.toml", base);
-    snprintf(needle, sizeof needle, "id = \"%s\"", id);
+    snprintf(quoted, sizeof quoted, "\"%s\"", id);
     f = fopen(path, "rb");
     if (!f) return 1;
-    while (fgets(line, sizeof line, f))
-        if (strstr(line, needle)) { on = 1; break; }
+    while (fgets(line, sizeof line, f)) {
+        if (!strncmp(line, "[[package]]", 11)) {
+            in_package = 1; in_feature = 0; names_package = 0; continue;
+        }
+        if (!strncmp(line, "[[feature]]", 11)) {
+            in_package = 0; in_feature = 1; names_package = 0; continue;
+        }
+        if (line[0] == '[') { in_package = in_feature = 0; continue; }  /* [feature.values] */
+        if (in_package) {
+            if (!strncmp(line, "id =", 4) && strstr(line, quoted)) names_package = 1;
+        } else if (in_feature) {
+            if (!strncmp(line, "package_id =", 12))
+                names_package = strstr(line, quoted) != NULL;
+            else if (names_package && !strncmp(line, "enabled =", 9)) {
+                on = strstr(line, "true") != NULL;
+                names_package = 0;
+            }
+        }
+    }
     fclose(f);
     return on;
 }
@@ -207,6 +247,111 @@ static int copy_file(const char *from, const char *to) {
     return ok;
 }
 
+/* Whether two files hold the same bytes; a missing file is never the same. */
+static int file_same(const char *a, const char *b) {
+    FILE *fa = fopen(a, "rb"), *fb;
+    char ba[4096], bb[4096];
+    size_t na, nb;
+    int same = 0;
+    if (!fa) return 0;
+    if (!(fb = fopen(b, "rb"))) { fclose(fa); return 0; }
+    do {
+        na = fread(ba, 1, sizeof ba, fa);
+        nb = fread(bb, 1, sizeof bb, fb);
+        same = na == nb && (na == 0 || memcmp(ba, bb, na) == 0);
+    } while (same && na > 0);
+    fclose(fa);
+    fclose(fb);
+    return same;
+}
+
+/* Every file of a directory that belongs to one costume: its stem is
+ * "<prefix>-TTT1-arcade-P<n>" and the name is "<stem>.<ext>" (or the stem). */
+static int guest_collect_stem(const char *dir, const char *stem, char names[][96], int max) {
+    DIR *d = opendir(dir);
+    struct dirent *f;
+    size_t len = strlen(stem);
+    int n = 0;
+    if (!d) return 0;
+    while ((f = readdir(d)) != NULL && n < max) {
+        if (strncmp(f->d_name, stem, len) != 0) continue;
+        if (f->d_name[len] != '.' && f->d_name[len] != '\0') continue;
+        snprintf(names[n], 96, "%s", f->d_name);
+        n++;
+    }
+    closedir(d);
+    return n;
+}
+
+/* The stem of a file a pack names: "<prefix>-TTT1-arcade-P<n>", no extension. */
+static int guest_file_stem(const char *name, char *stem) {
+    static const char model[] = "-TTT1-arcade-P";
+    const char *at = strstr(name, model);
+    const char *num;
+    size_t len;
+    if (!at) return 0;
+    num = at + sizeof model - 1;
+    if (num[0] < '1' || num[0] > '9') return 0;
+    if (num[1] != '.' && num[1] != '\0') return 0;
+    len = (size_t)(num + 1 - name);
+    if (len >= 96) return 0;
+    memcpy(stem, name, len);
+    stem[len] = '\0';
+    return 1;
+}
+
+/* Whether mods/ttt1 holds a pack's files for this costume: the costume's files
+ * there all match one pack of it, byte for byte. The costume is compared as a
+ * set (.3dm and .tim together): two packs share one .3dm, and a stock .3dm can
+ * match a pack's while its .tim does not. */
+static int guest_is_pack_stem(const char *base, const char *stem) {
+    char dir[4096], root[4096], other[4600], mine[4600], key[128], names[32][96];
+    DIR *packs;
+    struct dirent *pack;
+    int n, i, same_costume = 0;
+    snprintf(dir, sizeof dir, "%smods/ttt1", base);
+    n = guest_collect_stem(dir, stem, names, 32);
+    if (!n) return 0;
+    snprintf(key, sizeof key, "%s.3dm", stem);
+    snprintf(root, sizeof root, "%smods/jarkins-guests", base);
+    if (!(packs = opendir(root))) return 0;
+    while (!same_costume && (pack = readdir(packs)) != NULL) {
+        char pdir[4096];
+        int same = 1;
+        if (pack->d_name[0] == '.') continue;
+        snprintf(pdir, sizeof pdir, "%s/%s/data", root, pack->d_name);
+        snprintf(other, sizeof other, "%s/%s", pdir, key);
+        if (file_size(other) < 0) continue;
+        for (i = 0; i < n && same; i++) {
+            snprintf(mine, sizeof mine, "%s/%s", dir, names[i]);
+            snprintf(other, sizeof other, "%s/%s", pdir, names[i]);
+            if (!file_same(mine, other)) same = 0;
+        }
+        if (same) same_costume = 1;
+    }
+    closedir(packs);
+    return same_costume;
+}
+
+/* Saves the costume's own file (mods/ttt1/<name>) into mods/jarkins-stock before
+ * a pack can replace it, when the folder has no copy of it yet: an install whose
+ * build had no stock import still has a copy to put the costume back from.
+ * Returns 1 when the file was saved. */
+static int guest_save_stock(const char *stock_root, const char *name, const char *path) {
+    char stock[4600];
+    if (file_size(path) < 0) return 0;
+    snprintf(stock, sizeof stock, "%s/%s", stock_root, name);
+    if (file_size(stock) >= 0) return 0;            /* already kept */
+    guest_mkdir(stock_root);                        /* no harm when it is there */
+    if (!copy_file(path, stock)) {
+        jarkins_log("jarkins skins: %s: could not be saved to mods/jarkins-stock\n", name);
+        return 0;
+    }
+    jarkins_log("jarkins skins: %s: its own file saved to mods/jarkins-stock "
+            "before a pack can replace it\n", name);
+    return 1;
+}
+
 /* Every file the guest packs name, and the pack whose copy is in place before
  * any card is chosen. Two packs of one costume name the same files, so one of
  * them is named as that costume's default: mods/jarkins-data/guest-defaults.txt
@@ -216,12 +361,13 @@ static int copy_file(const char *from, const char *to) {
  * switched-on packs by folder name, so a launch never depends on the order the
  * filesystem lists the folders in - but a rename can move that fallback, which
  * is why a costume of two packs is named. */
-#define GUEST_PACK_DIRS 64
-#define GUEST_PACK_FILES 192
-#define GUEST_DEFAULT_PACKS 16
+#define GUEST_PACK_DIRS 128
+#define GUEST_PACK_FILES 512
+#define GUEST_DEFAULT_PACKS 64
 typedef struct { char name[SKIN_FOLDER]; int on, chosen; } GuestPackDir;
 static char s_guest_file[GUEST_PACK_FILES][96];
 static char s_guest_owner[GUEST_PACK_FILES][SKIN_FOLDER];
+static unsigned char s_guest_owner_on[GUEST_PACK_FILES];  /* that pack's switch */
 static char s_guest_default[GUEST_DEFAULT_PACKS][SKIN_FOLDER];
 static int s_guest_defaults;
 static int s_guest_files;
@@ -279,7 +425,7 @@ static void ensure_guest_models(void) {
     static GuestPackDir dirs[GUEST_PACK_DIRS];
     DIR *packs;
     struct dirent *pack;
-    int dir_n = 0, restored = 0, defaulted = 0, failed = 0, recorded, pass, i;
+    int dir_n = 0, restored = 0, defaulted = 0, cleared = 0, kept = 0, failed = 0, recorded, pass, i;
     if (done) return;
     base = SDL_GetBasePath();
     if (!base) return;
@@ -325,40 +471,138 @@ static void ensure_guest_models(void) {
                 for (known = 0; known < s_guest_files; known++)
                     if (!strcmp(s_guest_file[known], file->d_name)) break;
                 if (known < s_guest_files) {
-                    if (pass == 1)
+                    if (pass == 1) {
                         snprintf(s_guest_owner[known], sizeof s_guest_owner[known], "%s",
                                 dirs[i].name);
+                        s_guest_owner_on[known] = 1;
+                    }
                     continue;
                 }
                 if (s_guest_files >= GUEST_PACK_FILES) continue;
                 snprintf(s_guest_file[s_guest_files], sizeof s_guest_file[0], "%s", file->d_name);
                 snprintf(s_guest_owner[s_guest_files], sizeof s_guest_owner[0], "%s", dirs[i].name);
+                /* Pass 2 only sets a file no switched-on pack names, so what it
+                 * claims belongs to a pack that is off. */
+                s_guest_owner_on[s_guest_files] = dirs[i].on ? 1 : 0;
                 s_guest_files++;
             }
             closedir(data);
         }
     }
-    /* The stock costume back. mods/jarkins-stock is the import's own copy of the
-     * files these packs name (addon.cmake stages it), so the selector shows the
-     * guest as the import has it until a card is chosen: the stock costume a
-     * pack replaces is never left in a pack's place. A costume the import does
-     * not have (P2 and P3 exist only as packs) keeps its own pack, or its
-     * Start button would not pick it. */
-    for (i = 0; i < s_guest_files; i++) {
-        snprintf(to, sizeof to, "%smods/ttt1/%s", base, s_guest_file[i]);
-        snprintf(path, sizeof path, "%s/%s", stock_root, s_guest_file[i]);
-        if (file_size(path) >= 0) {
-            if (copy_file(path, to)) restored++;
-            else failed++;
-        } else {
-            snprintf(from, sizeof from, "%s/%s/data/%s", root, s_guest_owner[i], s_guest_file[i]);
-            if (copy_file(from, to)) defaulted++;
-            else failed++;
+    /* The stock costume back, decided per costume (all its files together).
+     * mods/jarkins-stock is the import's own copy of the files these packs name
+     * (addon.cmake stages it), so the selector shows the guest as the import has
+     * it until a card is chosen. A costume the import does not have (P2 and P3
+     * exist only as packs) keeps its own pack while that pack is switched on.
+     * A costume in mods/ttt1 that is neither a stock copy nor a pack's own is
+     * kept as it is and saved to mods/jarkins-stock first. */
+    {
+        char done[GUEST_PACK_FILES][96];
+        int done_n = 0;
+        for (i = 0; i < s_guest_files; i++) {
+            char stem[96];
+            char names[32][96];
+            int nnames = 0, k, j, stock_n = 0, ttt1_n = 0, on_any = 0, is_pack = 0;
+            if (!guest_file_stem(s_guest_file[i], stem)) continue;
+            for (j = 0; j < done_n; j++)
+                if (!strcmp(done[j], stem)) break;
+            if (j < done_n) continue;
+            snprintf(done[done_n], sizeof done[0], "%s", stem);
+            done_n++;
+            /* every file of this costume a pack names, in mods/ttt1, or in stock */
+            for (j = 0; j < s_guest_files; j++) {
+                char other[96];
+                if (!guest_file_stem(s_guest_file[j], other) || strcmp(other, stem)) continue;
+                for (k = 0; k < nnames; k++)
+                    if (!strcmp(names[k], s_guest_file[j])) break;
+                if (k == nnames && nnames < 32)
+                    snprintf(names[nnames++], sizeof names[0], "%s", s_guest_file[j]);
+            }
+            for (j = 0; j < 2; j++) {
+                char d[4096], extra[32][96];
+                int nextra;
+                if (j == 0) snprintf(d, sizeof d, "%smods/ttt1", base);
+                else snprintf(d, sizeof d, "%s", stock_root);
+                nextra = guest_collect_stem(d, stem, extra, 32);
+                for (k = 0; k < nextra; k++) {
+                    int seen = 0;
+                    for (int m = 0; m < nnames; m++)
+                        if (!strcmp(names[m], extra[k])) { seen = 1; break; }
+                    if (!seen && nnames < 32)
+                        snprintf(names[nnames++], sizeof names[0], "%s", extra[k]);
+                }
+            }
+            for (k = 0; k < nnames; k++) {
+                snprintf(path, sizeof path, "%s/%s", stock_root, names[k]);
+                if (file_size(path) >= 0) stock_n++;
+                snprintf(to, sizeof to, "%smods/ttt1/%s", base, names[k]);
+                if (file_size(to) >= 0) ttt1_n++;
+            }
+            is_pack = guest_is_pack_stem(base, stem);
+            if (stock_n > 0) {
+                /* the import's costume: put every stock file back; pack files left
+                 * beside it are not part of it and go */
+                for (k = 0; k < nnames; k++) {
+                    snprintf(path, sizeof path, "%s/%s", stock_root, names[k]);
+                    snprintf(to, sizeof to, "%smods/ttt1/%s", base, names[k]);
+                    if (file_size(path) >= 0) {
+                        if (copy_file(path, to)) restored++;
+                        else failed++;
+                    } else if (is_pack && file_size(to) >= 0) {
+                        if (remove(to) == 0) cleared++;
+                        else failed++;
+                    }
+                }
+                continue;
+            }
+            if (ttt1_n > 0 && !is_pack) {
+                /* mods/ttt1 holds the costume's own files, not a pack's: keep them
+                 * as they are and save them as the stock copy. */
+                for (k = 0; k < nnames; k++) {
+                    snprintf(to, sizeof to, "%smods/ttt1/%s", base, names[k]);
+                    if (file_size(to) >= 0 && guest_save_stock(stock_root, names[k], to)) kept++;
+                }
+                continue;
+            }
+            for (k = 0; k < s_guest_files; k++) {
+                char other[96];
+                if (!guest_file_stem(s_guest_file[k], other) || strcmp(other, stem)) continue;
+                if (s_guest_owner_on[k]) on_any = 1;
+            }
+            if (on_any) {
+                /* no stock copy: the costume's default pack (the last on pack); a
+                 * file only a switched-off pack names leaves mods/ttt1 */
+                for (k = 0; k < s_guest_files; k++) {
+                    char other[96];
+                    if (!guest_file_stem(s_guest_file[k], other) || strcmp(other, stem)) continue;
+                    snprintf(to, sizeof to, "%smods/ttt1/%s", base, s_guest_file[k]);
+                    if (!s_guest_owner_on[k]) {
+                        if (file_size(to) >= 0) {
+                            if (remove(to) == 0) cleared++;
+                            else failed++;
+                        }
+                        continue;
+                    }
+                    snprintf(from, sizeof from, "%s/%s/data/%s", root, s_guest_owner[k], s_guest_file[k]);
+                    if (copy_file(from, to)) defaulted++;
+                    else failed++;
+                }
+            } else {
+                /* no pack of this costume is on: take its files out */
+                for (k = 0; k < nnames; k++) {
+                    snprintf(to, sizeof to, "%smods/ttt1/%s", base, names[k]);
+                    if (file_size(to) >= 0) {
+                        if (remove(to) == 0) cleared++;
+                        else failed++;
+                    }
+                }
+            }
         }
     }
-    jarkins_log("jarkins skins: guest costumes: %d stock file%s back, %d pack default%s%s\n",
+    jarkins_log("jarkins skins: guest costumes: %d stock file%s back, %d pack default%s, "
+            "%d left out (pack switched off), %d own file%s kept%s\n",
             restored, restored == 1 ? "" : "s", defaulted, defaulted == 1 ? "" : "s",
-            failed ? ", some could not be written" : "");
+            cleared, kept, kept == 1 ? "" : "s", failed ? ", some could not be written" : "");
 #if !defined(PSX_SDL3)
     SDL_free((void *)base);
 #endif
@@ -376,7 +620,7 @@ static void ensure_guest_models(void) {
  * costume is confirmed and before the fight loads its model. Until a card is
  * chosen the costume holds what the launch put there.
  */
-#define GUEST_CARDS 64
+#define GUEST_CARDS 128
 typedef struct {
     int character, costume;
     int enabled;                 /* the launcher has its package switched on */
@@ -399,14 +643,22 @@ static int guest_costume_file(const char *name, const char *prefix, int costume)
 }
 
 static void guest_clear_costume(const char *base, const GuestCard *g) {
-    char dir[4096], path[4096];
+    char dir[4096], stock_root[4096], path[4096], stem[128];
     DIR *d;
     struct dirent *file;
+    int is_pack;
     snprintf(dir, sizeof dir, "%smods/ttt1", base);
+    snprintf(stock_root, sizeof stock_root, "%smods/jarkins-stock", base);
+    snprintf(stem, sizeof stem, "%s-TTT1-arcade-P%d", g->prefix, g->costume);
+    is_pack = guest_is_pack_stem(base, stem);
     if (!(d = opendir(dir))) return;
     while ((file = readdir(d)) != NULL) {
         if (!guest_costume_file(file->d_name, g->prefix, g->costume)) continue;
         snprintf(path, sizeof path, "%s/%s", dir, file->d_name);
+        /* The costume's own files are kept before a card's pack takes their place:
+         * the whole costume is checked against the packs, not one file. */
+        if (!is_pack)
+            guest_save_stock(stock_root, file->d_name, path);
         remove(path);
     }
     closedir(d);
@@ -646,10 +898,42 @@ static int guest_key_take(int player, int character, uint16_t edges) {
     return 0;
 }
 
+/* VS BATTLE SELECT (screen 10: VS, Team Battle, Quick Select's Practice, Tekken
+ * Ball) keeps the player blocks at 0x800b8d70 + 172 * player, not at the Arcade
+ * grid's 0x8011864c: +0 state (3 choosing, 4 chosen, 12 handicap taken), +8
+ * column, +12 row. The fighter under the cursor is the grid's own table
+ * (src/tekken3_ttt1_roster.c). */
+enum { GUEST_SCREEN = 0x800ae204u, GUEST_VS_BLOCKS = 0x800b8d70u, GUEST_VS_STRIDE = 172,
+       GUEST_VS_CHOOSING = 3, GUEST_VS_CHOSEN = 4, GUEST_VS_HANDICAP = 12 };
+/* Weak: an Expanded without its TTT1 roster has no grid table. */
+extern unsigned tekken3_ttt1_grid_character(unsigned cell) __attribute__((weak));
+static int guest_vs_grid(void) { return psx_mod_read_half(GUEST_SCREEN) == 10; }
+/* The VS grid block's state of the slot, reported as the Arcade grid reports it
+ * (1 choosing, 3 the CPU choosing, anything else has chosen): VS choosing (3) is
+ * 1, chosen (4) and the handicap taken (12) are 0. */
+static unsigned guest_vs_state(int player) {
+    unsigned state = psx_mod_read_word(GUEST_VS_BLOCKS + (unsigned)player * GUEST_VS_STRIDE) & 0xffffu;
+    if (state == GUEST_VS_CHOOSING) return 1u;
+    if (state == GUEST_VS_CHOSEN || state == GUEST_VS_HANDICAP) return 0u;
+    return state;
+}
+/* The fighter under the VS grid's cursor for that slot, -1 when the block is
+ * not choosing or has chosen (the grid is still opening, a team's members, the
+ * CPU's quick pick) or the grid table is not in this Expanded. */
+static int guest_vs_cursor(int player) {
+    uint32_t block = GUEST_VS_BLOCKS + (uint32_t)player * GUEST_VS_STRIDE;
+    unsigned state = psx_mod_read_word(block) & 0xffffu;
+    unsigned x = psx_mod_read_word(block + 8), y = psx_mod_read_word(block + 12);
+    if ((state != GUEST_VS_CHOOSING && state != GUEST_VS_CHOSEN) || x >= 7 || y >= 4 ||
+            !tekken3_ttt1_grid_character)
+        return -1;
+    return (int)tekken3_ttt1_grid_character(y * 7u + x);
+}
 /* The slot's own state (src/tekken3_native_moves.c, confirmed): 1 choosing,
  * 3 the CPU choosing; anything else has chosen. A press that takes it out of
  * those two is the game's confirm. */
 static unsigned guest_slot_state(int player) {
+    if (guest_vs_grid()) return guest_vs_state(player);
     return psx_mod_read_word(0x8011864cu + (unsigned)player * 0x7c);
 }
 static int guest_choosing(unsigned state) { return state == 1 || state == 3; }
@@ -718,6 +1002,12 @@ static int guest_confirm_press(int player, uint16_t edges, unsigned prev, unsign
     return press;
 }
 
+/* TMST's Skin Selector reads the pad itself and sets view.visible to 0; the press
+ * it makes for the chosen row (square for a LEGACY row, for one) is the row's,
+ * not a guest key, so the keys stay quiet while it is on. Weak: an Expanded
+ * without that function has no selector to stay quiet for. */
+extern int tmst_skins_on(void) __attribute__((weak));
+
 /* Reads the pad itself (sio.h): the keys are the add-on's, so nothing of the
  * game's is taken and nothing is given back. A pick is kept until a new select
  * opens - the model is read after the selector is gone, and the cursor leaving
@@ -725,6 +1015,7 @@ static int guest_confirm_press(int player, uint16_t edges, unsigned prev, unsign
  * card with it. */
 static void guest_key_poll(void) {
     int player;
+    if (tmst_skins_on && tmst_skins_on()) return;
     if (!tekken3_outfits_selecting()) {
         s_key_pad[0] = s_key_pad[1] = 0xffff;
         s_key_state[0] = s_key_state[1] = 0xffffffffu;
@@ -742,9 +1033,19 @@ static void guest_key_poll(void) {
         uint16_t pad = sio_get_pad_buttons_slot(player);
         uint16_t edges = (uint16_t)(s_key_pad[player] & (uint16_t)~pad);
         unsigned state = guest_slot_state(player), prev = s_key_state[player];
+        int character = v.character, live = v.visible;
         s_key_pad[player] = pad;
         s_key_state[player] = state;
-        if (!v.visible || v.character < 23) continue;
+        /* On the VS grid the outfits layer does not name the fighter under the
+         * cursor: every guest holds the stock "guest" portrait, and a slot whose
+         * pad another pad plays (VS+ with no second pad: port 2 reads disconnected
+         * every frame) is not visible. The grid's own block names the fighter and
+         * its state says whether the slot is choosing or has chosen. */
+        if (guest_vs_grid()) {
+            character = guest_vs_cursor(player);
+            live = character >= 0;
+        }
+        if (!live || character < 23) continue;
         /* Nothing resets the pick here: it belongs to the fighter it was made
          * for (the model loader asks with that fighter's prefix), so the cursor
          * moving on - which it does the moment the slot chooses - cannot take
@@ -752,14 +1053,14 @@ static void guest_key_poll(void) {
          * The confirm press is the only press that is not a pick: everything else
          * picks whenever a guest is under the cursor, before or after choosing. */
         if (guest_confirm_press(player, edges, prev, state,
-                    s_key_row[player] >= 0 && s_key_character[player] == v.character))
+                    s_key_row[player] >= 0 && s_key_character[player] == character))
             continue;
         /* The gallery's card is the player's own choice and locks the fighter;
          * L1 is how a player picks by name. */
         if (v.locked || v.menu || tekken3_outfits_card_chosen(player) || !edges) continue;
-        if (!guest_key_take(player, v.character, edges) && (edges & 0xF808))
+        if (!guest_key_take(player, character, edges) && (edges & 0xF808))
             jarkins_log("jarkins skins: P%d key edge %04X on guest %d took no card (state %u)\n",
-                    player + 1, (unsigned)edges, v.character, state);
+                    player + 1, (unsigned)edges, character, state);
     }
 }
 
@@ -1008,12 +1309,19 @@ static void jarkins_skins_tick(void) {
             want = s_want[slot];
             /* A selection that never took one of this slot's cards names no pack
              * (pack_for_player has already dropped a latch the player replaced),
-             * so the stock costume is drawn and no pack dresses it. */
+             * so the stock costume is drawn and no pack dresses it. In a fresh
+             * selection for another fighter, a pack from the last fight must not
+             * stay in this slot either. */
+            int selecting = 0, this_fighter = 0;
             for (int p = 0; p < 2; p++) {
                 Tekken3OutfitView v = tekken3_outfits_view(p);
-                if (v.visible && v.character == skin_characters[slot] &&
-                        !tekken3_outfits_card_chosen(p) && !v.locked) { want = -1; break; }
+                if (!v.visible) continue;
+                selecting = 1;
+                if (v.character != skin_characters[slot]) continue;
+                this_fighter = 1;
+                if (!tekken3_outfits_card_chosen(p) && !v.locked) { want = -1; break; }
             }
+            if (selecting && !this_fighter) want = -1;
         } else {
             want = first >= 0 ? first : second;
         }
@@ -1089,7 +1397,7 @@ int jarkins_skins_pack_card(int player, int character) {
         asked = pack_for_player(slot, player) >= 0;
         /* The card the gallery showed is gone by the time the fight loads its model (its
          * view reads ORIGINAL then): the pack the slot was last given stands for it. */
-        if (!asked) asked = s_want[slot] >= 0;
+        if (!asked) asked = s_want[slot] >= 0 && (s_forced[slot] & (1 << (player & 1))) != 0;
         {
             static int said[2] = {-1, -1};
             if (said[player & 1] != asked) {
@@ -1109,15 +1417,43 @@ int jarkins_skins_pack_card(int player, int character) {
  * word alone draws. The engine gives the fight that key so it builds the model the pack's
  * mapping.bin was cut for (src/tekken3_native_moves.c, pack_card_costume); -1 keeps the
  * game's own choice. */
+/* The pack index for a slot's card this player chose, or the pack the slot was last given when
+ * the gallery's card is already gone (the fight loads after the selection ends). */
+static int card_pack(int slot, int player) {
+    int want = pack_for_player(slot, player);
+    if (want < 0 && (s_forced[slot] & (1 << (player & 1)))) want = s_want[slot];
+    return want;
+}
+
 int jarkins_skins_pack_model(int player, int character) {
     int slot, want;
     for (slot = 0; slot < SKIN_SLOTS; slot++) {
         if (skin_characters[slot] != character) continue;
-        want = pack_for_player(slot, player);
-        if (want < 0) want = s_want[slot];
+        want = card_pack(slot, player);
         return want >= 0 ? s_pack[want].model : -1;
     }
     return -1;
+}
+
+/* The sword glow colours a pack names (skin.txt `glow <dim> <bright>`, 0xRRGGBB), for the
+ * card this player chose on that fighter: 1 and the two colours (r, g, b) when the pack
+ * names a glow, 0 when it names none and the engine keeps its own. The engine's sword
+ * glow reads it (src/tekken3_ttt1_mod.c, sword_glow_costume_colour). */
+int jarkins_skins_pack_glow(int player, int character, uint8_t dim[3], uint8_t bright[3]) {
+    int slot, want;
+    for (slot = 0; slot < SKIN_SLOTS; slot++) {
+        if (skin_characters[slot] != character) continue;
+        want = card_pack(slot, player);
+        if (want < 0 || !s_pack[want].glow) return 0;
+        dim[0] = (uint8_t)(s_pack[want].glow_dim >> 16);
+        dim[1] = (uint8_t)(s_pack[want].glow_dim >> 8);
+        dim[2] = (uint8_t)s_pack[want].glow_dim;
+        bright[0] = (uint8_t)(s_pack[want].glow_bright >> 16);
+        bright[1] = (uint8_t)(s_pack[want].glow_bright >> 8);
+        bright[2] = (uint8_t)s_pack[want].glow_bright;
+        return 1;
+    }
+    return 0;
 }
 
 /* Whether a pack's card is in the gallery for that fighter at all, enabled or not: the
@@ -1142,8 +1478,6 @@ static void trim(char *text) {
         text[--n] = '\0';
 }
 
-/* Reads one pack's skin.txt and remembers it. Called by the activation plugin
- * addon.cmake generates for that folder, so only an enabled pack runs. */
 /* Called once at launch by the generated registration (addon.cmake), before
  * anything the packs do: the guest models are needed as soon as a guest is
  * drawn and the tick only runs once a fight is under way. */
@@ -1151,6 +1485,8 @@ void jarkins_skins_launch(void) {
     ensure_guest_models();
 }
 
+/* Reads one pack's skin.txt and remembers it. Called by the activation plugin
+ * addon.cmake generates for that folder, so only an enabled pack runs. */
 void jarkins_skins_activate(const char *folder) {
     char path[1200], text[512];
     SkinPack *k;
@@ -1191,6 +1527,16 @@ void jarkins_skins_activate(const char *folder) {
             character = iv;
         } else if (!strcmp(key, "model") && sscanf(text, " model %i", &iv) == 1) {
             k->model = iv;
+        } else if (!strcmp(key, "glow")) {
+            unsigned d, b;
+            if (sscanf(text, " glow %x %x", &d, &b) == 2) {
+                k->glow = 1;
+                k->glow_dim = d & 0xFFFFFFu;
+                k->glow_bright = b & 0xFFFFFFu;
+            } else {
+                jarkins_log("jarkins skins: %s: line %d: glow wants two hex colours (dim bright)\n",
+                        folder, line);
+            }
         } else {
             jarkins_log("jarkins skins: %s: line %d: \"%s\" is not a skin setting\n", folder, line,
                     key);
@@ -1209,6 +1555,9 @@ void jarkins_skins_activate(const char *folder) {
         jarkins_log("jarkins skins: %s: no card line, so the gallery cannot choose it\n", folder);
     if (k->model >= 0)
         jarkins_log("jarkins skins: %s: its tiles are the cabinet's key %d model\n", folder, k->model);
+    if (k->glow)
+        jarkins_log("jarkins skins: %s: sword glow dim %06X bright %06X\n", folder, k->glow_dim,
+                k->glow_bright);
     k->slot = slot;
     s_packs++;
     s_installed[slot] = 1;
@@ -1239,7 +1588,8 @@ void jarkins_skins_activate(const char *folder) {
             slot == T3_SKIN_EDDY ? "Eddy/Tiger" :
             slot == T3_SKIN_JULIA ? "Julia" :
             slot == T3_SKIN_JIN ? "Jin" :
-            slot == T3_SKIN_KING ? "King" : "Heihachi");
+            slot == T3_SKIN_KING ? "King" :
+            slot == T3_SKIN_YOSHIMITSU ? "Yoshimitsu" : "Heihachi");
     /* The card is chosen every vblank: this pack's own plugin id ticks it. */
     (void)psx_mod_register_vblank_plugin(folder, jarkins_skins_tick);
 }

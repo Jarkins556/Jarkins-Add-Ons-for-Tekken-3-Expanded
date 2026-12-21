@@ -3,7 +3,7 @@ id = "jarkins.guest.kazuya-devil-black-p3"
 version = "0.1.0"
 name = "BLACK DEVIL"
 author = "Jarkins"
-description = "BLACK DEVIL for Kazuya: its P3 costume. Pick its L1 gallery card to wear it; restart after toggling."
+description = "BLACK DEVIL is Kazuya's P3 costume, with its own model and textures. Charcoal-black skin with red eyes and a red chest mark, red studded gloves, and red karate trousers with a black belt. Pick its L1 gallery card to wear it. Another pack also fills Kazuya's P3 costume: the card you pick decides which one he wears. It is on by default; switch it under Jarkins > Skin Mods, in the Kazuya section, and restart after toggling."
 resolver = "declarative"
 save_compatibility = "shared"
 
@@ -13,7 +13,7 @@ game_id = "SLUS-00402"
 [[feature]]
 id = "skin"
 name = "BLACK DEVIL"
-description = "BLACK DEVIL, Kazuya's P3 costume model and textures."
+description = "Kazuya's P3 costume: charcoal-black skin with red eyes and a red chest mark, red studded gloves and red karate trousers with a black belt. Picked with its L1 gallery card."
 group = "Jarkins / Skin Mods / 24 Kazuya"
 default_enabled = true
 

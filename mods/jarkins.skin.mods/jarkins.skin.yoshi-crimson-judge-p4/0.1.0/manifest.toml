@@ -1,0 +1,22 @@
+format_version = 5
+id = "jarkins.skin.yoshi-crimson-judge-p4"
+version = "0.1.0"
+name = "CRIMSON JUDGE"
+author = "Jarkins"
+description = "A skin pack for Yoshimitsu: his P4 knight armor as the Crimson Judge. Deep red plate armor, a black tabard with a crimson cross and a crimson sun emblem, black-and-crimson brocade guards, a white hair plume with red tips, a red mask and a crimson sword with a dark iron hilt and a matching glow. Pick its L1 gallery card to wear it. It is on by default; switch it under Jarkins > Skin Mods, in the Yoshimitsu section, and restart after toggling."
+resolver = "declarative"
+save_compatibility = "shared"
+
+[[target]]
+game_id = "SLUS-00402"
+
+[[feature]]
+id = "skin"
+name = "CRIMSON JUDGE"
+description = "A skin pack for Yoshimitsu: his P4 knight armor as the Crimson Judge. Deep red plate armor, a black tabard with a crimson cross and a crimson sun emblem, black-and-crimson brocade guards, a white hair plume with red tips, a red mask and a crimson sword with a dark iron hilt and a matching glow. Pick its L1 gallery card to wear it. It is on by default; switch it under Jarkins > Skin Mods, in the Yoshimitsu section, and restart after toggling."
+group = "Jarkins / Skin Mods / 05 Yoshimitsu"
+default_enabled = true
+
+[[plugin]]
+feature = "skin"
+id = "jarkins.skin.yoshi-crimson-judge-p4"

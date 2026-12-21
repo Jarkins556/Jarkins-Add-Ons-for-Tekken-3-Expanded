@@ -1,0 +1,22 @@
+format_version = 5
+id = "jarkins.skin.yoshi-hierophant-green-p4"
+version = "0.1.0"
+name = "HIEROPHANT GREEN"
+author = "Jarkins"
+description = "A skin pack for Yoshimitsu: his P4 knight armor in the look of Hierophant Green. Every tile mixes emerald green and silver: silver armor plates with emerald recesses, an emerald suit with silver marble veins, a green tabard with a silver cross and a silver-and-emerald sun emblem, emerald sleeves with silver filigree, silver brocade guards with emerald filigree, an emerald-green hair plume with a silver tie, a silver-and-emerald mask with yellow eyes and an emerald sword with a silver ridge and a matching glow. Pick its L1 gallery card to wear it. It is on by default; switch it under Jarkins > Skin Mods, in the Yoshimitsu section, and restart after toggling."
+resolver = "declarative"
+save_compatibility = "shared"
+
+[[target]]
+game_id = "SLUS-00402"
+
+[[feature]]
+id = "skin"
+name = "HIEROPHANT GREEN"
+description = "A skin pack for Yoshimitsu: his P4 knight armor in the look of Hierophant Green. Every tile mixes emerald green and silver: silver armor plates with emerald recesses, an emerald suit with silver marble veins, a green tabard with a silver cross and a silver-and-emerald sun emblem, emerald sleeves with silver filigree, silver brocade guards with emerald filigree, an emerald-green hair plume with a silver tie, a silver-and-emerald mask with yellow eyes and an emerald sword with a silver ridge and a matching glow. Pick its L1 gallery card to wear it. It is on by default; switch it under Jarkins > Skin Mods, in the Yoshimitsu section, and restart after toggling."
+group = "Jarkins / Skin Mods / 05 Yoshimitsu"
+default_enabled = true
+
+[[plugin]]
+feature = "skin"
+id = "jarkins.skin.yoshi-hierophant-green-p4"

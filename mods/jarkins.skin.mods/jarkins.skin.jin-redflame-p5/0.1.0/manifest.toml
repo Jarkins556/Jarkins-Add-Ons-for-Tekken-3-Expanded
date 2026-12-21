@@ -1,0 +1,22 @@
+format_version = 5
+id = "jarkins.skin.jin-redflame-p5"
+version = "0.1.0"
+name = "RED FLAME STORM"
+author = "Jarkins"
+description = "A skin pack for Jin: his P5 school uniform as Red Flame Storm, a Devil Jin look. A black sweater with red flames rising from the hem, black sleeves with red flame cuffs, a collar that blends into the shirt, the school badge recoloured red on the chest, black gloves with red studs, black trousers with red flames running up from the cuffs, and black shoes with red-orange soles. Pick its L1 gallery card to wear it. It is on by default; switch it under Jarkins > Skin Mods, in the Jin section, and restart after toggling."
+resolver = "declarative"
+save_compatibility = "shared"
+
+[[target]]
+game_id = "SLUS-00402"
+
+[[feature]]
+id = "skin"
+name = "RED FLAME STORM"
+description = "Jin's P5 school uniform as Red Flame Storm: black sweater with red flames, black sleeves with red flame cuffs, black collar with a red edge, red school badge, black gloves with red studs, black trousers with red flames up from the cuffs, and black shoes with red-orange soles. Picked with its L1 gallery card."
+group = "Jarkins / Skin Mods / 10 Jin"
+default_enabled = true
+
+[[plugin]]
+feature = "skin"
+id = "jarkins.skin.jin-redflame-p5"

@@ -3,7 +3,7 @@ id = "jarkins.guest.angel-sapphire-p2"
 version = "0.1.0"
 name = "SAPPHIRE & SILVER"
 author = "Jarkins"
-description = "SAPPHIRE & SILVER for Angel: its P2 costume. Pick its L1 gallery card to wear it; restart after toggling."
+description = "SAPPHIRE & SILVER is Angel's P2 costume, with its own model and textures. A sapphire blue sleeveless jumpsuit with silver wings and a silver laurel headband. Pick its L1 gallery card to wear it. Another pack also fills Angel's P2 costume: the card you pick decides which one she wears. It is on by default; switch it under Jarkins > Skin Mods, in the Angel section, and restart after toggling."
 resolver = "declarative"
 save_compatibility = "shared"
 
@@ -13,7 +13,7 @@ game_id = "SLUS-00402"
 [[feature]]
 id = "skin"
 name = "SAPPHIRE & SILVER"
-description = "SAPPHIRE & SILVER, Angel's P2 costume model and textures."
+description = "Angel's P2 costume: a sapphire blue sleeveless jumpsuit with silver wings and a silver laurel headband. Picked with its L1 gallery card."
 group = "Jarkins / Skin Mods / 35 Angel"
 default_enabled = true
 

@@ -3,7 +3,7 @@ id = "jarkins.guest.devil-blue-p2"
 version = "0.1.0"
 name = "BLUE DEMON"
 author = "Jarkins"
-description = "BLUE DEMON for Devil: its P2 costume. Pick its L1 gallery card to wear it; restart after toggling."
+description = "BLUE DEMON is Devil's P2 costume, with its own model and textures. Blue skin with curved horns, bat wings, red eyes and a red chest mark. Pick its L1 gallery card to wear it. It is on by default; switch it under Jarkins > Skin Mods, in the Devil section, and restart after toggling."
 resolver = "declarative"
 save_compatibility = "shared"
 
@@ -13,7 +13,7 @@ game_id = "SLUS-00402"
 [[feature]]
 id = "skin"
 name = "BLUE DEMON"
-description = "BLUE DEMON, Devil's P2 costume model and textures."
+description = "Devil's P2 costume: blue skin with curved horns, bat wings, red eyes and a red chest mark. Picked with its L1 gallery card."
 group = "Jarkins / Skin Mods / 34 Devil"
 default_enabled = true
 

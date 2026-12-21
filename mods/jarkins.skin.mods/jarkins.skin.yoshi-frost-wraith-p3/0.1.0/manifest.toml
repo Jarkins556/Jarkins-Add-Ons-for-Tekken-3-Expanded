@@ -1,0 +1,22 @@
+format_version = 5
+id = "jarkins.skin.yoshi-frost-wraith-p3"
+version = "0.1.0"
+name = "FROST WRAITH"
+author = "Jarkins"
+description = "A skin pack for Yoshimitsu: his P3 armor as the Frost Wraith. Mostly white ice armor with blue shadows and accents, pale blue-grey cloth with dark blue emblems, a white hair plume with blue strand shading, a glowing blue visor and an ice-blue sword with a matching blue glow, all in one ice-blue hue. Pick its L1 gallery card to wear it. It is on by default; switch it under Jarkins > Skin Mods, in the Yoshimitsu section, and restart after toggling."
+resolver = "declarative"
+save_compatibility = "shared"
+
+[[target]]
+game_id = "SLUS-00402"
+
+[[feature]]
+id = "skin"
+name = "FROST WRAITH"
+description = "A skin pack for Yoshimitsu: his P3 armor as the Frost Wraith. Mostly white ice armor with blue shadows and accents, pale blue-grey cloth with dark blue emblems, a white hair plume with blue strand shading, a glowing blue visor and an ice-blue sword with a matching blue glow, all in one ice-blue hue. Pick its L1 gallery card to wear it. It is on by default; switch it under Jarkins > Skin Mods, in the Yoshimitsu section, and restart after toggling."
+group = "Jarkins / Skin Mods / 05 Yoshimitsu"
+default_enabled = true
+
+[[plugin]]
+feature = "skin"
+id = "jarkins.skin.yoshi-frost-wraith-p3"

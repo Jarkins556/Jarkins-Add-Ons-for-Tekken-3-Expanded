@@ -1,0 +1,1164 @@
+{
+  "source": "",
+  "source_sha256": "",
+  "atlas_size": [
+    2304,
+    2592
+  ],
+  "guarded_tiles": 36,
+  "entries": 72,
+  "tiles": [
+    {
+      "player": 1,
+      "rect": [
+        384,
+        0,
+        16,
+        64
+      ],
+      "clut": [
+        0,
+        504
+      ],
+      "depth": 1,
+      "pixels": "264f9ddace4247c1",
+      "palette": "b3a3634228be61d6"
+    },
+    {
+      "player": 2,
+      "rect": [
+        384,
+        256,
+        16,
+        64
+      ],
+      "clut": [
+        0,
+        508
+      ],
+      "depth": 1,
+      "pixels": "264f9ddace4247c1",
+      "palette": "b3a3634228be61d6"
+    },
+    {
+      "player": 1,
+      "rect": [
+        384,
+        208,
+        8,
+        32
+      ],
+      "clut": [
+        0,
+        505
+      ],
+      "depth": 0,
+      "pixels": "b579b1995cb5e7d4",
+      "palette": "3a0b50284c0fb065"
+    },
+    {
+      "player": 2,
+      "rect": [
+        384,
+        464,
+        8,
+        32
+      ],
+      "clut": [
+        0,
+        509
+      ],
+      "depth": 0,
+      "pixels": "b579b1995cb5e7d4",
+      "palette": "3a0b50284c0fb065"
+    },
+    {
+      "player": 1,
+      "rect": [
+        384,
+        128,
+        12,
+        48
+      ],
+      "clut": [
+        16,
+        505
+      ],
+      "depth": 0,
+      "pixels": "a39811c763b53df4",
+      "palette": "b6153107f407286a"
+    },
+    {
+      "player": 2,
+      "rect": [
+        384,
+        384,
+        12,
+        48
+      ],
+      "clut": [
+        16,
+        509
+      ],
+      "depth": 0,
+      "pixels": "a39811c763b53df4",
+      "palette": "b6153107f407286a"
+    },
+    {
+      "player": 1,
+      "rect": [
+        392,
+        208,
+        8,
+        32
+      ],
+      "clut": [
+        32,
+        505
+      ],
+      "depth": 0,
+      "pixels": "3826956876aef336",
+      "palette": "800d41244ba87450"
+    },
+    {
+      "player": 2,
+      "rect": [
+        392,
+        464,
+        8,
+        32
+      ],
+      "clut": [
+        32,
+        509
+      ],
+      "depth": 0,
+      "pixels": "3826956876aef336",
+      "palette": "800d41244ba87450"
+    },
+    {
+      "player": 1,
+      "rect": [
+        384,
+        64,
+        16,
+        64
+      ],
+      "clut": [
+        48,
+        505
+      ],
+      "depth": 0,
+      "pixels": "263235991af6bafc",
+      "palette": "83fda47a988a602d"
+    },
+    {
+      "player": 2,
+      "rect": [
+        384,
+        320,
+        16,
+        64
+      ],
+      "clut": [
+        48,
+        509
+      ],
+      "depth": 0,
+      "pixels": "263235991af6bafc",
+      "palette": "83fda47a988a602d"
+    },
+    {
+      "player": 1,
+      "rect": [
+        396,
+        128,
+        8,
+        32
+      ],
+      "clut": [
+        64,
+        505
+      ],
+      "depth": 0,
+      "pixels": "275dbb382100e949",
+      "palette": "13a952d3c85e738e"
+    },
+    {
+      "player": 2,
+      "rect": [
+        396,
+        384,
+        8,
+        32
+      ],
+      "clut": [
+        64,
+        509
+      ],
+      "depth": 0,
+      "pixels": "275dbb382100e949",
+      "palette": "13a952d3c85e738e"
+    },
+    {
+      "player": 1,
+      "rect": [
+        396,
+        160,
+        8,
+        32
+      ],
+      "clut": [
+        80,
+        505
+      ],
+      "depth": 0,
+      "pixels": "32ca9ad78d2fc6f6",
+      "palette": "d19d0abb72490f3e"
+    },
+    {
+      "player": 2,
+      "rect": [
+        396,
+        416,
+        8,
+        32
+      ],
+      "clut": [
+        80,
+        509
+      ],
+      "depth": 0,
+      "pixels": "32ca9ad78d2fc6f6",
+      "palette": "d19d0abb72490f3e"
+    },
+    {
+      "player": 1,
+      "rect": [
+        428,
+        128,
+        8,
+        32
+      ],
+      "clut": [
+        96,
+        505
+      ],
+      "depth": 0,
+      "pixels": "9ccc04e3b43a55b2",
+      "palette": "5649e11592728eef"
+    },
+    {
+      "player": 2,
+      "rect": [
+        428,
+        384,
+        8,
+        32
+      ],
+      "clut": [
+        96,
+        509
+      ],
+      "depth": 0,
+      "pixels": "9ccc04e3b43a55b2",
+      "palette": "5649e11592728eef"
+    },
+    {
+      "player": 1,
+      "rect": [
+        400,
+        192,
+        8,
+        32
+      ],
+      "clut": [
+        96,
+        505
+      ],
+      "depth": 0,
+      "pixels": "9ccc04e3b43a55b2",
+      "palette": "5649e11592728eef"
+    },
+    {
+      "player": 2,
+      "rect": [
+        400,
+        448,
+        8,
+        32
+      ],
+      "clut": [
+        96,
+        509
+      ],
+      "depth": 0,
+      "pixels": "9ccc04e3b43a55b2",
+      "palette": "5649e11592728eef"
+    },
+    {
+      "player": 1,
+      "rect": [
+        428,
+        160,
+        8,
+        32
+      ],
+      "clut": [
+        112,
+        505
+      ],
+      "depth": 0,
+      "pixels": "c762dc5d72ac02a5",
+      "palette": "106300502213b2db"
+    },
+    {
+      "player": 2,
+      "rect": [
+        428,
+        416,
+        8,
+        32
+      ],
+      "clut": [
+        112,
+        509
+      ],
+      "depth": 0,
+      "pixels": "c762dc5d72ac02a5",
+      "palette": "106300502213b2db"
+    },
+    {
+      "player": 1,
+      "rect": [
+        400,
+        224,
+        8,
+        32
+      ],
+      "clut": [
+        112,
+        505
+      ],
+      "depth": 0,
+      "pixels": "c762dc5d72ac02a5",
+      "palette": "106300502213b2db"
+    },
+    {
+      "player": 2,
+      "rect": [
+        400,
+        480,
+        8,
+        32
+      ],
+      "clut": [
+        112,
+        509
+      ],
+      "depth": 0,
+      "pixels": "c762dc5d72ac02a5",
+      "palette": "106300502213b2db"
+    },
+    {
+      "player": 1,
+      "rect": [
+        400,
+        0,
+        16,
+        64
+      ],
+      "clut": [
+        128,
+        505
+      ],
+      "depth": 0,
+      "pixels": "eaaa0b27cb0b9291",
+      "palette": "2a3faddca8f154c0"
+    },
+    {
+      "player": 2,
+      "rect": [
+        400,
+        256,
+        16,
+        64
+      ],
+      "clut": [
+        128,
+        509
+      ],
+      "depth": 0,
+      "pixels": "eaaa0b27cb0b9291",
+      "palette": "2a3faddca8f154c0"
+    },
+    {
+      "player": 1,
+      "rect": [
+        400,
+        64,
+        16,
+        64
+      ],
+      "clut": [
+        144,
+        505
+      ],
+      "depth": 0,
+      "pixels": "12fc617b7bd23ab6",
+      "palette": "a46532a88d697b62"
+    },
+    {
+      "player": 2,
+      "rect": [
+        400,
+        320,
+        16,
+        64
+      ],
+      "clut": [
+        144,
+        509
+      ],
+      "depth": 0,
+      "pixels": "12fc617b7bd23ab6",
+      "palette": "a46532a88d697b62"
+    },
+    {
+      "player": 1,
+      "rect": [
+        404,
+        128,
+        8,
+        32
+      ],
+      "clut": [
+        160,
+        505
+      ],
+      "depth": 0,
+      "pixels": "59016836460a8533",
+      "palette": "3685fdfd481faf02"
+    },
+    {
+      "player": 2,
+      "rect": [
+        404,
+        384,
+        8,
+        32
+      ],
+      "clut": [
+        160,
+        509
+      ],
+      "depth": 0,
+      "pixels": "59016836460a8533",
+      "palette": "3685fdfd481faf02"
+    },
+    {
+      "player": 1,
+      "rect": [
+        404,
+        160,
+        8,
+        32
+      ],
+      "clut": [
+        176,
+        505
+      ],
+      "depth": 0,
+      "pixels": "25b2978f51b7ed07",
+      "palette": "892d42488743589e"
+    },
+    {
+      "player": 2,
+      "rect": [
+        404,
+        416,
+        8,
+        32
+      ],
+      "clut": [
+        176,
+        509
+      ],
+      "depth": 0,
+      "pixels": "25b2978f51b7ed07",
+      "palette": "892d42488743589e"
+    },
+    {
+      "player": 1,
+      "rect": [
+        392,
+        240,
+        4,
+        16
+      ],
+      "clut": [
+        192,
+        505
+      ],
+      "depth": 0,
+      "pixels": "77aef9c73ee10c09",
+      "palette": "86ed9cc8eba04d61"
+    },
+    {
+      "player": 2,
+      "rect": [
+        392,
+        496,
+        4,
+        16
+      ],
+      "clut": [
+        192,
+        509
+      ],
+      "depth": 0,
+      "pixels": "77aef9c73ee10c09",
+      "palette": "86ed9cc8eba04d61"
+    },
+    {
+      "player": 1,
+      "rect": [
+        408,
+        192,
+        8,
+        32
+      ],
+      "clut": [
+        208,
+        505
+      ],
+      "depth": 0,
+      "pixels": "f4b3d6efc83ee3fa",
+      "palette": "0f347d7c224813fd"
+    },
+    {
+      "player": 2,
+      "rect": [
+        408,
+        448,
+        8,
+        32
+      ],
+      "clut": [
+        208,
+        509
+      ],
+      "depth": 0,
+      "pixels": "f4b3d6efc83ee3fa",
+      "palette": "0f347d7c224813fd"
+    },
+    {
+      "player": 1,
+      "rect": [
+        416,
+        0,
+        16,
+        64
+      ],
+      "clut": [
+        224,
+        505
+      ],
+      "depth": 0,
+      "pixels": "4aa6923301727249",
+      "palette": "dc466585f14a1c0a"
+    },
+    {
+      "player": 2,
+      "rect": [
+        416,
+        256,
+        16,
+        64
+      ],
+      "clut": [
+        224,
+        509
+      ],
+      "depth": 0,
+      "pixels": "4aa6923301727249",
+      "palette": "dc466585f14a1c0a"
+    },
+    {
+      "player": 1,
+      "rect": [
+        416,
+        64,
+        16,
+        64
+      ],
+      "clut": [
+        240,
+        505
+      ],
+      "depth": 0,
+      "pixels": "eaaa711d81434364",
+      "palette": "46f8f0bc6cb1107f"
+    },
+    {
+      "player": 2,
+      "rect": [
+        416,
+        320,
+        16,
+        64
+      ],
+      "clut": [
+        240,
+        509
+      ],
+      "depth": 0,
+      "pixels": "eaaa711d81434364",
+      "palette": "46f8f0bc6cb1107f"
+    },
+    {
+      "player": 1,
+      "rect": [
+        408,
+        224,
+        8,
+        32
+      ],
+      "clut": [
+        0,
+        506
+      ],
+      "depth": 0,
+      "pixels": "180e9a9347f9ce0b",
+      "palette": "aef9f6e10a895f24"
+    },
+    {
+      "player": 2,
+      "rect": [
+        408,
+        480,
+        8,
+        32
+      ],
+      "clut": [
+        0,
+        510
+      ],
+      "depth": 0,
+      "pixels": "180e9a9347f9ce0b",
+      "palette": "aef9f6e10a895f24"
+    },
+    {
+      "player": 1,
+      "rect": [
+        412,
+        128,
+        8,
+        32
+      ],
+      "clut": [
+        16,
+        506
+      ],
+      "depth": 0,
+      "pixels": "9c5382e8ad884f48",
+      "palette": "baef1e032065011d"
+    },
+    {
+      "player": 2,
+      "rect": [
+        412,
+        384,
+        8,
+        32
+      ],
+      "clut": [
+        16,
+        510
+      ],
+      "depth": 0,
+      "pixels": "9c5382e8ad884f48",
+      "palette": "baef1e032065011d"
+    },
+    {
+      "player": 1,
+      "rect": [
+        436,
+        128,
+        8,
+        32
+      ],
+      "clut": [
+        32,
+        506
+      ],
+      "depth": 0,
+      "pixels": "aa3978da6feb3e3d",
+      "palette": "79e554d096e2f3ec"
+    },
+    {
+      "player": 2,
+      "rect": [
+        436,
+        384,
+        8,
+        32
+      ],
+      "clut": [
+        32,
+        510
+      ],
+      "depth": 0,
+      "pixels": "aa3978da6feb3e3d",
+      "palette": "79e554d096e2f3ec"
+    },
+    {
+      "player": 1,
+      "rect": [
+        412,
+        160,
+        8,
+        32
+      ],
+      "clut": [
+        32,
+        506
+      ],
+      "depth": 0,
+      "pixels": "aa3978da6feb3e3d",
+      "palette": "79e554d096e2f3ec"
+    },
+    {
+      "player": 2,
+      "rect": [
+        412,
+        416,
+        8,
+        32
+      ],
+      "clut": [
+        32,
+        510
+      ],
+      "depth": 0,
+      "pixels": "aa3978da6feb3e3d",
+      "palette": "79e554d096e2f3ec"
+    },
+    {
+      "player": 1,
+      "rect": [
+        396,
+        192,
+        4,
+        16
+      ],
+      "clut": [
+        64,
+        505
+      ],
+      "depth": 0,
+      "pixels": "13245b7b548a41a5",
+      "palette": "13a952d3c85e738e"
+    },
+    {
+      "player": 2,
+      "rect": [
+        396,
+        448,
+        4,
+        16
+      ],
+      "clut": [
+        64,
+        509
+      ],
+      "depth": 0,
+      "pixels": "13245b7b548a41a5",
+      "palette": "13a952d3c85e738e"
+    },
+    {
+      "player": 1,
+      "rect": [
+        432,
+        0,
+        16,
+        64
+      ],
+      "clut": [
+        48,
+        506
+      ],
+      "depth": 0,
+      "pixels": "4934d5fd8b6123ea",
+      "palette": "521cb8bb5d445a0d"
+    },
+    {
+      "player": 2,
+      "rect": [
+        432,
+        256,
+        16,
+        64
+      ],
+      "clut": [
+        48,
+        510
+      ],
+      "depth": 0,
+      "pixels": "4934d5fd8b6123ea",
+      "palette": "521cb8bb5d445a0d"
+    },
+    {
+      "player": 1,
+      "rect": [
+        436,
+        160,
+        8,
+        32
+      ],
+      "clut": [
+        64,
+        506
+      ],
+      "depth": 0,
+      "pixels": "d9427a600cafe8bd",
+      "palette": "b6ae9f5f211d4cb7"
+    },
+    {
+      "player": 2,
+      "rect": [
+        436,
+        416,
+        8,
+        32
+      ],
+      "clut": [
+        64,
+        510
+      ],
+      "depth": 0,
+      "pixels": "d9427a600cafe8bd",
+      "palette": "b6ae9f5f211d4cb7"
+    },
+    {
+      "player": 1,
+      "rect": [
+        416,
+        192,
+        8,
+        32
+      ],
+      "clut": [
+        64,
+        506
+      ],
+      "depth": 0,
+      "pixels": "d9427a600cafe8bd",
+      "palette": "b6ae9f5f211d4cb7"
+    },
+    {
+      "player": 2,
+      "rect": [
+        416,
+        448,
+        8,
+        32
+      ],
+      "clut": [
+        64,
+        510
+      ],
+      "depth": 0,
+      "pixels": "d9427a600cafe8bd",
+      "palette": "b6ae9f5f211d4cb7"
+    },
+    {
+      "player": 1,
+      "rect": [
+        384,
+        176,
+        12,
+        32
+      ],
+      "clut": [
+        80,
+        506
+      ],
+      "depth": 0,
+      "pixels": "b99a0c7bfb05d286",
+      "palette": "7d0319d70bbee5c5"
+    },
+    {
+      "player": 2,
+      "rect": [
+        384,
+        432,
+        12,
+        32
+      ],
+      "clut": [
+        80,
+        510
+      ],
+      "depth": 0,
+      "pixels": "b99a0c7bfb05d286",
+      "palette": "7d0319d70bbee5c5"
+    },
+    {
+      "player": 1,
+      "rect": [
+        436,
+        192,
+        8,
+        32
+      ],
+      "clut": [
+        96,
+        506
+      ],
+      "depth": 0,
+      "pixels": "10b210b217fd568e",
+      "palette": "14c18a086d3b4422"
+    },
+    {
+      "player": 2,
+      "rect": [
+        436,
+        448,
+        8,
+        32
+      ],
+      "clut": [
+        96,
+        510
+      ],
+      "depth": 0,
+      "pixels": "10b210b217fd568e",
+      "palette": "14c18a086d3b4422"
+    },
+    {
+      "player": 1,
+      "rect": [
+        416,
+        224,
+        8,
+        32
+      ],
+      "clut": [
+        96,
+        506
+      ],
+      "depth": 0,
+      "pixels": "10b210b217fd568e",
+      "palette": "14c18a086d3b4422"
+    },
+    {
+      "player": 2,
+      "rect": [
+        416,
+        480,
+        8,
+        32
+      ],
+      "clut": [
+        96,
+        510
+      ],
+      "depth": 0,
+      "pixels": "10b210b217fd568e",
+      "palette": "14c18a086d3b4422"
+    },
+    {
+      "player": 1,
+      "rect": [
+        420,
+        128,
+        8,
+        32
+      ],
+      "clut": [
+        112,
+        506
+      ],
+      "depth": 0,
+      "pixels": "02ca9f233cf0c441",
+      "palette": "c23ccf359b7356ac"
+    },
+    {
+      "player": 2,
+      "rect": [
+        420,
+        384,
+        8,
+        32
+      ],
+      "clut": [
+        112,
+        510
+      ],
+      "depth": 0,
+      "pixels": "02ca9f233cf0c441",
+      "palette": "c23ccf359b7356ac"
+    },
+    {
+      "player": 1,
+      "rect": [
+        420,
+        160,
+        8,
+        32
+      ],
+      "clut": [
+        128,
+        506
+      ],
+      "depth": 0,
+      "pixels": "f8bd7070ae1babe2",
+      "palette": "88ba659a0cac285c"
+    },
+    {
+      "player": 2,
+      "rect": [
+        420,
+        416,
+        8,
+        32
+      ],
+      "clut": [
+        128,
+        510
+      ],
+      "depth": 0,
+      "pixels": "f8bd7070ae1babe2",
+      "palette": "88ba659a0cac285c"
+    },
+    {
+      "player": 1,
+      "rect": [
+        424,
+        224,
+        4,
+        32
+      ],
+      "clut": [
+        144,
+        506
+      ],
+      "depth": 0,
+      "pixels": "d7c27c12a6000c51",
+      "palette": "613ad3797748075b"
+    },
+    {
+      "player": 2,
+      "rect": [
+        424,
+        480,
+        4,
+        32
+      ],
+      "clut": [
+        144,
+        510
+      ],
+      "depth": 0,
+      "pixels": "d7c27c12a6000c51",
+      "palette": "613ad3797748075b"
+    },
+    {
+      "player": 1,
+      "rect": [
+        424,
+        192,
+        8,
+        32
+      ],
+      "clut": [
+        160,
+        506
+      ],
+      "depth": 0,
+      "pixels": "3597df4a533dbc96",
+      "palette": "ee3b84b03b8fb1ad"
+    },
+    {
+      "player": 2,
+      "rect": [
+        424,
+        448,
+        8,
+        32
+      ],
+      "clut": [
+        160,
+        510
+      ],
+      "depth": 0,
+      "pixels": "3597df4a533dbc96",
+      "palette": "ee3b84b03b8fb1ad"
+    },
+    {
+      "player": 1,
+      "rect": [
+        384,
+        240,
+        8,
+        16
+      ],
+      "clut": [
+        176,
+        506
+      ],
+      "depth": 0,
+      "pixels": "facf416ad26392b7",
+      "palette": "38667a6f6440bf78"
+    },
+    {
+      "player": 2,
+      "rect": [
+        384,
+        496,
+        8,
+        16
+      ],
+      "clut": [
+        176,
+        510
+      ],
+      "depth": 0,
+      "pixels": "facf416ad26392b7",
+      "palette": "38667a6f6440bf78"
+    },
+    {
+      "player": 1,
+      "rect": [
+        432,
+        64,
+        16,
+        64
+      ],
+      "clut": [
+        192,
+        506
+      ],
+      "depth": 0,
+      "pixels": "78335916c1e78dc4",
+      "palette": "d5a23bf1d9763339"
+    },
+    {
+      "player": 2,
+      "rect": [
+        432,
+        320,
+        16,
+        64
+      ],
+      "clut": [
+        192,
+        510
+      ],
+      "depth": 0,
+      "pixels": "78335916c1e78dc4",
+      "palette": "d5a23bf1d9763339"
+    }
+  ]
+}

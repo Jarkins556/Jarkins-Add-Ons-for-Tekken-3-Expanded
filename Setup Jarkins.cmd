@@ -1,5 +1,5 @@
 @echo off
-rem Jarkins for Tekken 3 Expanded - alpha 0.3.1
+rem Jarkins for Tekken 3 Expanded - alpha 0.4.0
 rem Lives inside the add-on: <Tekken 3 Expanded>\addons\jarkins\.
 rem Drag the whole "jarkins" folder into Tekken 3 Expanded's own "addons"
 rem folder, so it sits at addons\jarkins. This add-on builds on its own - TMST
@@ -22,11 +22,15 @@ cd /d "%~dp0"
 title Jarkins for Tekken 3 Expanded - setup
 set "HERE=%~dp0"
 for %%i in ("%~dp0..\..") do set "ROOT=%%~fi"
-set "PY=%ROOT%\.setup\venv\Scripts\python.exe"
-set "PYW=%ROOT%\.setup\venv\Scripts\pythonw.exe"
+rem 1.6.5 brings its own Python in runtime\python (with Tk, Pillow, numpy);
+rem an older Expanded keeps the setup venv. Try runtime\python first.
+set "PY=%ROOT%\runtime\python\python.exe"
+set "PYW=%ROOT%\runtime\python\pythonw.exe"
+if not exist "%PY%" set "PY=%ROOT%\.setup\venv\Scripts\python.exe"
+if not exist "%PYW%" set "PYW=%ROOT%\.setup\venv\Scripts\pythonw.exe"
 
 echo.
-echo   Jarkins for Tekken 3 Expanded - alpha 0.3.1
+echo   Jarkins for Tekken 3 Expanded - alpha 0.4.0
 echo.
 
 rem Dropped inside another add-on's folder instead of the addons folder?

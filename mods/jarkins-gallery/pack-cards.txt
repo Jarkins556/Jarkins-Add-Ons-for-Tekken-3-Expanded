@@ -45,6 +45,12 @@ julia-wildfire-camo-p3|10|WILDFIRE CAMO|0x8000|-1|julia-wildfire-camo-p3|1
 # were never filled - the emulator freezes. On kick the game builds a costume it
 # has, and start_model still draws his P3 model, which is the one his tiles describe.
 jin-blue-black|9|BLUE & BLACK|0x4000|-1|jin-blue-black|1
+jin-devil-p3|9|DEVIL JIN|0x8000|-1|jin-devil-p3|1
+jin-school-p5|9|TIGER SCHOOL|0x0008|-1|jin-school-p5|1
+jin-redflame-p5|9|RED FLAME STORM|0x0008|-1|jin-redflame-p5|1
+# Xiaoyu (7)
+xiaoyu-tiger-p5|7|TIGER SCHOOL|0x0008|-1|xiaoyu-tiger-p5|1
+xiaoyu-redflame-p5|7|RED FLAME STORM|0x0008|-1|xiaoyu-redflame-p5|1
 king-black-red|3|BLACK & RED|0x4000|-1|king-black-red|1
 # Kazuya (guest 0 = 23)
 kazuya-checker-p2|23|CHECKERED SUIT|0x4000|-1|kazuya-checker-p2|1
@@ -74,3 +80,23 @@ tetsujin-rainbow-p2|37|RAINBOW P2|0x4000|-1|tetsujin-rainbow-p2|1
 # its own pack (mods/jarkins-data/guest-cards.txt, written by install_packs.py).
 # kazuya-joker-p2 and kazuya-checker-p2 are both Kazuya's P2, for one: picking
 # one of their cards is what tells them apart.
+
+# Yoshimitsu (4)
+# His P4 armor as the Sunburst Champion; the card asks for the P4 model
+# (skin.txt `model 3`), so it is confirmed with kick.
+yoshi-sunburst-p4|4|SUNBURST CHAMPION|0x4000|-1|yoshi-sunburst-p4|1
+
+# Yoshimitsu P3 skins (TTT1 P3 model, skin.txt `model 2`)
+yoshi-crimson-oni-p3|4|CRIMSON ONI|0x4000|-1|yoshi-crimson-oni-p3|1
+yoshi-frost-wraith-p3|4|FROST WRAITH|0x4000|-1|yoshi-frost-wraith-p3|1
+yoshi-sakura-duelist-p3|4|SAKURA DUELIST|0x4000|-1|yoshi-sakura-duelist-p3|1
+
+# Yoshimitsu P4 knight skins (TTT1 P4 model, skin.txt `model 3`)
+yoshi-midnight-templar-p4|4|MIDNIGHT TEMPLAR|0x4000|-1|yoshi-midnight-templar-p4|1
+yoshi-glacier-paladin-p4|4|GLACIER PALADIN|0x4000|-1|yoshi-glacier-paladin-p4|1
+yoshi-crimson-judge-p4|4|CRIMSON JUDGE|0x4000|-1|yoshi-crimson-judge-p4|1
+yoshi-imperial-dragon-p4|4|IMPERIAL DRAGON|0x4000|-1|yoshi-imperial-dragon-p4|1
+yoshi-amethyst-regent-p4|4|AMETHYST REGENT|0x4000|-1|yoshi-amethyst-regent-p4|1
+yoshi-royal-paladin-p4|4|ROYAL PALADIN|0x4000|-1|yoshi-royal-paladin-p4|1
+yoshi-hierophant-green-p4|4|HIEROPHANT GREEN|0x4000|-1|yoshi-hierophant-green-p4|1
+yoshi-ivory-crusader-p4|4|IVORY CRUSADER|0x4000|-1|yoshi-ivory-crusader-p4|1

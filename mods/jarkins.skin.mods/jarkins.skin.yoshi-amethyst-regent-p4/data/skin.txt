@@ -1,0 +1,4 @@
+card AMETHYST REGENT
+character 4
+model 3
+glow 0x28103C 0x5C2C88

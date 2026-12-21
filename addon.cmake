@@ -16,13 +16,13 @@
 # ordering table (1, below): it needs none of the game's texture space and no
 # other add-on's overlay.
 
-set(JARKINS_VERSION "0.3.1")
+set(JARKINS_VERSION "0.4.0")
 
 if(NOT DEFINED TEKKEN3_ADDON_API)
     message(FATAL_ERROR
         "Jarkins ${JARKINS_VERSION}: this Tekken 3 Expanded has no add-on hook.\n"
         "\n"
-        "  Jarkins needs Tekken 3 Expanded 1.6.0 or newer. Update the Expanded\n"
+        "  Jarkins needs Tekken 3 Expanded 1.6.5 or newer. Update the Expanded\n"
         "  (download the current release and set it up once), then run\n"
         "  Setup Jarkins.cmd in addons\\jarkins of that copy.")
 endif()
@@ -64,6 +64,7 @@ function(jarkins_need_api _file)
             "Jarkins ${JARKINS_VERSION} needs a newer Tekken 3 Expanded.\n"
             "This Expanded's ${_file} does not have: ${_list}\n"
             "Those are the skin, outfit and texture-pack API the add-on is built on.\n"
+            "Jarkins ${JARKINS_VERSION} needs Tekken 3 Expanded 1.6.5 or newer.\n"
             "Without them it does not compile, and the Expanded drops it from the game\n"
             "with nothing in the game to say why.\n"
             "Update Tekken 3 Expanded, then build the add-on again:\n"
@@ -80,7 +81,8 @@ jarkins_need_api("${CMAKE_SOURCE_DIR}/psxrecomp/runtime/include/tekken3_outfits.
     tekken3_outfits_set_mod_slot
     tekken3_outfits_set_mod_cards
     T3_SKIN_JIN
-    T3_SKIN_KING)
+    T3_SKIN_KING
+    T3_SKIN_YOSHIMITSU)
 jarkins_need_api("${CMAKE_SOURCE_DIR}/psxrecomp/runtime/include/gpu_gl_renderer.h"
     gl_renderer_character_texture_pack
     gl_renderer_reload_character_texture_pack
@@ -90,7 +92,7 @@ jarkins_need_api("${CMAKE_SOURCE_DIR}/psxrecomp/runtime/include/gpu_gl_renderer.
 # Mods page's drop-down with a custom entry) were 1.5.1's: Expanded 1.6.0 dropped
 # them, and an integer option is a box again, so the two scale rows read as one.
 # The manifest may still name presets; the launcher ignores the key.
-jarkins_need_api("${CMAKE_SOURCE_DIR}/src/tekken3_ttt1_roster.c"
+jarkins_need_api("${CMAKE_SOURCE_DIR}/src/tekken3_ttt1_catalog.c"
     tekken3_guest_costume_files_changed)
 
 # 1. C sources linked into psx-runtime: the plugins the manifests select.
@@ -100,6 +102,7 @@ set(JARKINS_SOURCES
     src/jarkins_input.c
     src/jarkins_damage.c
     src/jarkins_toggles.c
+    src/jarkins_hudcolours.c
     src/jarkins_skins.c
 )
 set(_sources "")
@@ -220,10 +223,11 @@ target_sources(psx-runtime PRIVATE "${CMAKE_CURRENT_BINARY_DIR}/jarkins_skins_ge
 # 2a. Guest character packs: one folder per pack under mods/guest-mods/, its
 #     data/ holding the costume's TTT1 model files under the names the guest looks
 #     its costume up by (src/tekken3_ttt1_roster.c): <Guest>-TTT1-arcade-P<n>.3dm
-#     with its .tim/.acc/.face/.relocs. Staged as mods/ttt1 beside the files the
-#     setup's own import steps generate - a pack replaces that costume's model or
-#     adds one the guest did not have (P2, P3), and its L1 gallery card, whose
-#     mask is the costume's button, is what puts a fighter in it.
+#     with its .tim/.acc/.face/.relocs. Staged as mods/jarkins-guests;
+#     src/jarkins_skins.c copies a pack's files into mods/ttt1 at launch
+#     (ensure_guest_models). A pack replaces that costume's model or adds one the
+#     guest did not have (P2, P3), and its L1 gallery card, whose mask is the
+#     costume's button, is what puts a fighter in it.
 file(GLOB _jarkins_guests LIST_DIRECTORIES true CONFIGURE_DEPENDS
      "${TEKKEN3_ADDON_DIR}/mods/guest-mods/*")
 set(_jarkins_guest_names "")
@@ -307,29 +311,133 @@ endif()
 #       chosen L1 card installs one, but until a card is chosen the selector
 #       should show the guest as the import has it (src/jarkins_skins.c reads
 #       mods/jarkins-stock in ensure_guest_models).
+#
+#       A lasting copy lives in the add-on's own workspace (guest-stock): the
+#       Expanded's "free up disk space" deletes the Expanded's workspace/ but not
+#       addons/jarkins/workspace/. It is filled from the disc import when the
+#       import is there, without overwriting a file it already holds, and a file
+#       that matches a pack's .3dm and .tim of its costume is never taken as an
+#       original (JOKER 2019 and CHECKERED SUIT share one .3dm). The build's
+#       jarkins-stock is filled from it, so a rebuild without the import still
+#       stages the originals instead of wiping them.
+#
+#       Copied at the end of a link with a copy that keeps files the folder
+#       already holds, not staged: the runtime saves a costume's own file there
+#       before a pack can replace it (jarkins_skins.c, guest_save_stock), and a
+#       stage empties its destination before it copies.
 set(_jarkins_stock_src "${CMAKE_SOURCE_DIR}/workspace/ttt1-import/roster")
+set(_jarkins_stock_addon "${TEKKEN3_ADDON_DIR}/workspace/guest-stock")
 set(_jarkins_stock_dir "${CMAKE_BINARY_DIR}/jarkins-stock")
-file(REMOVE_RECURSE "${_jarkins_stock_dir}")
-file(MAKE_DIRECTORY "${_jarkins_stock_dir}")
-set(_jarkins_stock_count 0)
-set(_jarkins_stock_seen "")
+
+# The files the guest packs name, once each: only these are guest costume stock files.
+set(_jarkins_pack_names "")
 foreach(_jarkins_guest IN LISTS _jarkins_guests)
     if(IS_DIRECTORY "${_jarkins_guest}/data")
-        file(GLOB _jarkins_pack_files LIST_DIRECTORIES false "${_jarkins_guest}/data/*")
-        foreach(_jarkins_pack_file IN LISTS _jarkins_pack_files)
-            get_filename_component(_jarkins_pack_file "${_jarkins_pack_file}" NAME)
-            if(EXISTS "${_jarkins_stock_src}/${_jarkins_pack_file}"
-               AND NOT _jarkins_pack_file IN_LIST _jarkins_stock_seen)
-                file(COPY "${_jarkins_stock_src}/${_jarkins_pack_file}"
-                     DESTINATION "${_jarkins_stock_dir}")
-                list(APPEND _jarkins_stock_seen "${_jarkins_pack_file}")
-                math(EXPR _jarkins_stock_count "${_jarkins_stock_count} + 1")
+        file(GLOB _jarkins_pack_entries LIST_DIRECTORIES false "${_jarkins_guest}/data/*")
+        foreach(_jarkins_pack_entry IN LISTS _jarkins_pack_entries)
+            get_filename_component(_jarkins_pack_name "${_jarkins_pack_entry}" NAME)
+            list(FIND _jarkins_pack_names "${_jarkins_pack_name}" _jarkins_pack_seen)
+            if(_jarkins_pack_seen EQUAL -1)
+                list(APPEND _jarkins_pack_names "${_jarkins_pack_name}")
             endif()
         endforeach()
     endif()
 endforeach()
-tekken3_addon_stage(FROM "${_jarkins_stock_dir}" TO "mods/jarkins-stock")
-message(STATUS "Jarkins: ${_jarkins_stock_count} stock guest costume files staged")
+
+# 1. Seed the add-on's lasting copy from the build's previous copy or from the game's
+#    mods/jarkins-stock (an install that had stock copies before this version).
+file(MAKE_DIRECTORY "${_jarkins_stock_addon}")
+foreach(_jarkins_seed_dir "${CMAKE_BINARY_DIR}/jarkins-stock" "${CMAKE_BINARY_DIR}/mods/jarkins-stock")
+    if(IS_DIRECTORY "${_jarkins_seed_dir}")
+        foreach(_jarkins_pack_name IN LISTS _jarkins_pack_names)
+            if(EXISTS "${_jarkins_seed_dir}/${_jarkins_pack_name}"
+               AND NOT EXISTS "${_jarkins_stock_addon}/${_jarkins_pack_name}")
+                file(COPY "${_jarkins_seed_dir}/${_jarkins_pack_name}" DESTINATION "${_jarkins_stock_addon}")
+            endif()
+        endforeach()
+    endif()
+endforeach()
+
+# 2. Refresh it from the disc import when the import is there. A costume is taken
+#    as a pack's (not an original) when its .3dm and .tim in the import both match
+#    one pack of that costume.
+if(IS_DIRECTORY "${_jarkins_stock_src}")
+    set(_jarkins_roster_packs "")
+    foreach(_jarkins_pack_name IN LISTS _jarkins_pack_names)
+        get_filename_component(_jarkins_pack_ext "${_jarkins_pack_name}" EXT)
+        if(_jarkins_pack_ext STREQUAL ".3dm" AND EXISTS "${_jarkins_stock_src}/${_jarkins_pack_name}")
+            string(REGEX REPLACE "\.3dm$" "" _jarkins_stem "${_jarkins_pack_name}")
+            file(SHA256 "${_jarkins_stock_src}/${_jarkins_pack_name}" _jarkins_3dm_hash)
+            if(EXISTS "${_jarkins_stock_src}/${_jarkins_stem}.tim")
+                file(SHA256 "${_jarkins_stock_src}/${_jarkins_stem}.tim" _jarkins_tim_hash)
+                foreach(_jarkins_guest IN LISTS _jarkins_guests)
+                    if(EXISTS "${_jarkins_guest}/data/${_jarkins_pack_name}"
+                       AND EXISTS "${_jarkins_guest}/data/${_jarkins_stem}.tim")
+                        file(SHA256 "${_jarkins_guest}/data/${_jarkins_pack_name}" _jarkins_pack_3dm)
+                        file(SHA256 "${_jarkins_guest}/data/${_jarkins_stem}.tim" _jarkins_pack_tim)
+                        if(_jarkins_pack_3dm STREQUAL _jarkins_3dm_hash
+                           AND _jarkins_pack_tim STREQUAL _jarkins_tim_hash)
+                            list(APPEND _jarkins_roster_packs "${_jarkins_stem}")
+                        endif()
+                    endif()
+                endforeach()
+            endif()
+        endif()
+    endforeach()
+    foreach(_jarkins_pack_name IN LISTS _jarkins_pack_names)
+        if(EXISTS "${_jarkins_stock_src}/${_jarkins_pack_name}"
+           AND NOT EXISTS "${_jarkins_stock_addon}/${_jarkins_pack_name}")
+            string(REGEX REPLACE "\.[^.]*$" "" _jarkins_stem "${_jarkins_pack_name}")
+            list(FIND _jarkins_roster_packs "${_jarkins_stem}" _jarkins_is_pack)
+            if(_jarkins_is_pack EQUAL -1)
+                file(COPY "${_jarkins_stock_src}/${_jarkins_pack_name}" DESTINATION "${_jarkins_stock_addon}")
+            endif()
+        endif()
+    endforeach()
+    list(LENGTH _jarkins_roster_packs _jarkins_pack_count)
+    if(_jarkins_pack_count GREATER 0)
+        list(REMOVE_DUPLICATES _jarkins_roster_packs)
+        list(LENGTH _jarkins_roster_packs _jarkins_pack_count)
+        message(STATUS "Jarkins: ${_jarkins_pack_count} pack costume(s) in the import are not kept as stock")
+    endif()
+else()
+    message(STATUS "Jarkins: no stock guest costume import at ${_jarkins_stock_src}; the add-on's own copy is used")
+endif()
+
+# 3. The build's jarkins-stock, filled from the add-on's lasting copy and copied
+#    over the game's mods/jarkins-stock after the link.
+set(_jarkins_stock_count 0)
+foreach(_jarkins_pack_name IN LISTS _jarkins_pack_names)
+    if(EXISTS "${_jarkins_stock_addon}/${_jarkins_pack_name}")
+        math(EXPR _jarkins_stock_count "${_jarkins_stock_count} + 1")
+    endif()
+endforeach()
+if(_jarkins_stock_count GREATER 0)
+    file(REMOVE_RECURSE "${_jarkins_stock_dir}")
+    file(MAKE_DIRECTORY "${_jarkins_stock_dir}")
+    foreach(_jarkins_pack_name IN LISTS _jarkins_pack_names)
+        if(EXISTS "${_jarkins_stock_addon}/${_jarkins_pack_name}")
+            file(COPY "${_jarkins_stock_addon}/${_jarkins_pack_name}" DESTINATION "${_jarkins_stock_dir}")
+        endif()
+    endforeach()
+    # A deferred call reads its arguments in the directory's scope: the paths
+    # below are built from CMAKE_BINARY_DIR, not from a variable of this file.
+    cmake_language(DEFER CALL add_custom_command TARGET psx-runtime POST_BUILD
+        COMMAND ${CMAKE_COMMAND} -E make_directory "$<TARGET_FILE_DIR:psx-runtime>/mods/jarkins-stock"
+        COMMAND ${CMAKE_COMMAND} -E copy_directory
+            "${CMAKE_BINARY_DIR}/jarkins-stock"
+            "$<TARGET_FILE_DIR:psx-runtime>/mods/jarkins-stock"
+        COMMENT "Staging the stock guest costume files"
+        VERBATIM)
+    message(STATUS "Jarkins: ${_jarkins_stock_count} stock guest costume files staged from the add-on's copy")
+else()
+    message(WARNING
+        "Jarkins: no stock guest costume copy at ${_jarkins_stock_addon}.
+"
+        "mods/jarkins-stock is left as it is: not wiped, and no stock copy is
+"
+        "written. Run the Expanded's setup with the disc import to fill it.")
+endif()
 
 # 2b. L1 gallery cards: one card per skin pack. The game reads its gallery from
 #     mods/outfit-menu/catalog.txt and <art>.rgba beside it, so the pack entries
@@ -401,4 +509,4 @@ message(STATUS "Jarkins ${JARKINS_VERSION} (add-on hook ${TEKKEN3_ADDON_API}): $
 # The files this add-on ships, hashed together. The Expanded rebuilds when the digest
 # of this file changes, so this line is what makes a new copy of the add-on build:
 # without it, a fixed source file would leave the old compiled code in place.
-# jarkins-release-fingerprint: 8262626d4a69962fc21c97ffb51b073d71d86beb049005dc107ae910e466132e
+# jarkins-release-fingerprint: 650cf2cc3ac6e3ce2f2a0aa2f7e96ac21aec237fca366e7c9e5a7e69cff1d5b2

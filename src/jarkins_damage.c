@@ -11,7 +11,7 @@
  *       line ("8 COMBO"), the string's total on the second ("60 DAMAGE"), and
  *       the newest hits on a third ("12+9+7") so a juggle's scaling is visible
  *       while the count is what makes the string read as one combo. All three
- *       lines one colour. It pops up on the hit that makes a combo and goes away
+ *       lines in the combo colour. It pops up on the hit that makes a combo and goes away
  *       when the string stops, like the game's own popup.
  *     - The health number under each health bar: the exact life left, as a
  *       number. The "Health number" setting puts it at the bar's left end, its
@@ -124,12 +124,13 @@ enum {
 };
 
 #define COLOR(r, g, b) ((uint32_t)(r) | ((uint32_t)(g) << 8) | ((uint32_t)(b) << 16))
-/* One colour for the whole combo block, the game's popup orange. Each piece of
- * the overlay keeps its own constant so a per-piece colour setting can take them
- * over one at a time. */
-#define C_COMBO COLOR(0xff, 0xac, 0x00)   /* the combo block's default (the popup's orange) */
-#define C_P1    COLOR(0x60, 0xa8, 0xff)   /* the first player's health number */
-#define C_P2    COLOR(0xff, 0x70, 0x60)   /* the second's */
+/* The colour a readout starts at: Orange - Neutral, the manifest default. The
+ * combo blocks and each side's health number each take their own setting. */
+#define C_READOUT COLOR(0xdb, 0x6d, 0x00)
+/* Each health number starts on its own side's shade: player one Blue - Light,
+ * player two Red - Neutral, matching the manifest defaults. */
+#define C_HEALTH_P1 COLOR(0x60, 0xa8, 0xff)
+#define C_HEALTH_P2 COLOR(0xe0, 0x30, 0x30)
 /* The shades themselves, and the edge rule that keeps dark ink readable, are the
  * overlay's own table (jarkins_osd_colour_of / jarkins_osd_edge_of): one list for
  * every feature in the pack that colours something. */
@@ -160,7 +161,7 @@ static int option_flag(const char *id, int fallback) {
 
 /* A colour setting, by the name the manifest lists. */
 static uint32_t option_colour(const char *id, uint32_t fallback) {
-    char text[16] = "";
+    char text[24] = "";
     if (!psx_mod_option_value(PACKAGE, FEATURE, id, text, sizeof text))
         return fallback;
     return jarkins_osd_colour_of(text, fallback);
@@ -176,16 +177,6 @@ static int option_health_orientation(void) {
     return HEALTH_MIDDLE;
 }
 
-/* "Number style": where the colour goes on each glyph. */
-static int option_glyph_fill(void) {
-    char text[16] = "";
-    if (!psx_mod_option_value(PACKAGE, FEATURE, "glyph_fill", text, sizeof text))
-        return JARKINS_OSD_FILL_OUTER;
-    if (strcmp(text, "whole") == 0) return JARKINS_OSD_FILL_WHOLE;
-    if (strcmp(text, "inner") == 0) return JARKINS_OSD_FILL_INNER;
-    return JARKINS_OSD_FILL_OUTER;
-}
-
 /* --- state ---------------------------------------------------------------- */
 
 static int armed;
@@ -194,10 +185,8 @@ static int combo_min = 2;              /* hits before the popup shows */
 static int health_pos = HEALTH_MIDDLE;     /* orientation along the bar */
 static int show_combo = 1;             /* the combo counters are drawn */
 static int show_health = 1;            /* the health numbers are drawn */
-static uint32_t colour_combo = C_COMBO;
-static uint32_t colour_p1 = C_P1;
-static uint32_t colour_p2 = C_P2;
-static int glyph_fill = JARKINS_OSD_FILL_OUTER;
+static uint32_t combo_colour = C_READOUT;                    /* the blocks */
+static uint32_t health_colour[2] = { C_HEALTH_P1, C_HEALTH_P2 };  /* each side's number */
 static unsigned frame;
 
 /* The round, and where it stands. Both fighters' rounds won is read every frame
@@ -408,8 +397,7 @@ static void draw_health(int player) {
         x = 0;
 
     const int y = HEALTH_Y;
-    const uint32_t ink = player == 0 ? colour_p1 : colour_p2;
-    jarkins_osd_text_fill(x, y, text, ink, TEXT_SCALE, glyph_fill);
+    jarkins_osd_text(x, y, text, health_colour[player], TEXT_SCALE);
     /* Once per player per run: which number went where. */
     static int told[2];
     if (!told[player]) {
@@ -464,13 +452,13 @@ static void block_line(int y, const char *text, int owner) {
      * the picture is shown at, not the canvas' - so the last line of a long
      * string is drawn rather than clipped. */
     const int x = owner == 0 ? COMBO_X : (JARKINS_OSD_DRAW_W - COMBO_X) - w;
-    jarkins_osd_text_fill(x, y, text, colour_combo, COMBO_SCALE, glyph_fill);
+    jarkins_osd_text(x, y, text, combo_colour, COMBO_SCALE);
 }
 
 /* Each fighter's counter on his own side of the frame, mirrored about the middle
  * like the health bars: player one's at the popup's left edge, player two's the
  * same distance in from the right edge. Each block is three lines - "8 COMBO",
- * "60 DAMAGE", then the newest hits - in one orange: text over
+ * "60 DAMAGE", then the newest hits - in the combo colour: text over
  * the fight, no panel. Both blocks sit in the popup band, centred on COMBO_Y, so
  * they appear at the same height on opposite sides instead of stacking. */
 static void draw_combos(void) {
@@ -526,10 +514,9 @@ static void damage_activate(void) {
     health_pos = option_health_orientation();
     show_combo = option_flag("show_combo", 1);
     show_health = option_flag("show_health", 1);
-    colour_combo = option_colour("combo_color", C_COMBO);
-    colour_p1 = option_colour("health_p1_color", C_P1);
-    colour_p2 = option_colour("health_p2_color", C_P2);
-    glyph_fill = option_glyph_fill();
+    combo_colour = option_colour("combo_color", C_READOUT);
+    health_colour[0] = option_colour("health_p1_color", C_HEALTH_P1);
+    health_colour[1] = option_colour("health_p2_color", C_HEALTH_P2);
     forget_all();
     armed = 1;
     jarkins_log( "jarkins: damage readouts armed (health numbers %s at %s; "
@@ -538,10 +525,6 @@ static void damage_activate(void) {
             show_health ? "on" : "off",
             health_pos == HEALTH_LEFT ? "Outer end" : health_pos == HEALTH_RIGHT ? "Inner end" : "Middle",
             show_combo ? "on" : "off", combo_min, recent);
-    jarkins_log( "jarkins: number style %s\n",
-            glyph_fill == JARKINS_OSD_FILL_WHOLE ? "whole glyph"
-          : glyph_fill == JARKINS_OSD_FILL_INNER ? "inner (colour inside, white rim)"
-          : "outer (colour on the rim, white inside)");
 }
 
 /* The pack's table of which button picked each fighter; absent on a stock copy,

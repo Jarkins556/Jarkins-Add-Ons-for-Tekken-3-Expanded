@@ -65,12 +65,10 @@ void jarkins_osd_quad_half(int x, int y, int w, int h, uint32_t gp0);
  * Anything else draws as a blank. */
 void jarkins_osd_text(int x, int y, const char *text, uint32_t gp0, int scale);
 
-/* How the two parts of a glyph are coloured: the setting's colour on the rim
- * with a white body (the plates' look, and what jarkins_osd_text draws), on the
- * whole glyph, or on the body with the rim white. As above, a body under white
- * ink goes black instead, so the glyph keeps an edge either way. */
-enum { JARKINS_OSD_FILL_OUTER, JARKINS_OSD_FILL_WHOLE, JARKINS_OSD_FILL_INNER };
-void jarkins_osd_text_fill(int x, int y, const char *text, uint32_t gp0, int scale, int fill);
+/* A glyph is drawn the way the game draws its own lettering: the sheet's edge
+ * (palette index 8 and up) is the outline: black, or grey under the black
+ * colour, which has no edge of its own. The rest of the stroke is the colour,
+ * flat. A counter the cell leaves open shows the stage through it. */
 int jarkins_osd_text_width(const char *text, int scale);
 
 /* The blank texels before the first drawn column and after the last: text placed
@@ -79,16 +77,16 @@ int jarkins_osd_text_width(const char *text, int scale);
  * left end do not look alike). */
 void jarkins_osd_text_ink_edges(const char *text, int scale, int *lead, int *trail);
 
-/* The colours a colour setting may name, in the order the menus list them: the
- * rainbow as the game's own text uses it, then pink, brown, and black and white.
+/* The colours a colour setting may name: ten families (red, orange, gold,
+ * yellow, green, blue, purple, pink, brown and grey), each with a light, neutral
+ * and dark state, 30 states in all. The grey states are labelled White, Silver
+ * and Black (values grey_light, grey_neutral, grey_dark). Old one-word names
+ * are not accepted.
  *
  * One table for the whole pack. A setting's stored value is one of these names,
- * so "pink" means the same pink in every feature that colours something - the
- * damage readouts today, the HUD colour customizer and the rest as they land -
+ * so "pink_light" means the same pink in every feature that colours something -
+ * the damage readouts today, the HUD colour customizer and the rest as they land -
  * and a new shade only ever has to be added here. */
-enum { JARKINS_OSD_COLOUR_COUNT = 10 };
-const char *jarkins_osd_colour_name(int index);   /* the stored value, NULL past the end */
-uint32_t jarkins_osd_colour(int index);           /* GP0, 0x00BBGGRR */
 /* The colour a setting names; `fallback` if the value is empty or not a colour. */
 uint32_t jarkins_osd_colour_of(const char *name, uint32_t fallback);
 /* The edge drawn behind text in gp0: dark, or light behind dark ink, so black

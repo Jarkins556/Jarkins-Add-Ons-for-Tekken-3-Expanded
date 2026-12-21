@@ -3,7 +3,7 @@ id = "jarkins.lab"
 version = "0.1.0"
 name = "Jarkins Lab"
 author = "Jarkins"
-description = "Training tools that show you what you are actually pressing, and four switches that change the fight itself. The tools draw what the game does not say: the Input Display's strip in Practice, the combo counter and the exact health left in a real match. The four toggles are the fight's own rules, each off until you turn it on: 1-hit K.O., a damage multiplier, a health multiplier, turbo. Every one of them is off by default, writes nothing while it is off, and only acts while a fight is being drawn - menus, movies and the results screen are the game's own. Restart after toggling."
+description = "Jarkins Lab is a set of tools that show what the game does not tell you, plus four switches that change the fight. Input Display shows your last inputs in Practice. Damage Readouts shows each combo's hits and damage, and the exact health left, in a real match. HUD Colours repaints the fight's own HUD in colours you pick. The four Fun Toggles are off until you turn them on: 1-Hit K.O., Damage Multiplier, Health Multiplier and Turbo. Each switch acts only while a fight is drawn, so menus, movies and the results screen stay the game's own. Restart the game after you change a switch."
 resolver = "declarative"
 save_compatibility = "shared"
 
@@ -13,7 +13,7 @@ game_id = "SLUS-00402"
 [[feature]]
 id = "input-display"
 name = "Input Display"
-description = "In Practice, draws the last few inputs along the bottom of the screen, in the notation the move list uses: a direction arrow, then the attack buttons held with it (square 1, triangle 2, cross 3, circle 4), in their own colours. One group per change, newest on the right, a single dot where nothing was held — so a dropped input shows as a missing icon and a late one arrives with the next. Nothing is drawn in any other mode. Restart after toggling."
+description = "Practice only. Shows your last inputs along the bottom of the screen, in the move list's own notation: a direction arrow, then the attack buttons held with it (square 1, triangle 2, cross 3, circle 4), each in its own colour. One group is added at each new press, the newest on the right. A press of buttons with no direction shows as a dot, and a dropped input shows as a missing icon. The frames between two presses make no group, so a quick string stays together. Nothing is drawn in any other mode. Restart after toggling."
 group = "Jarkins / Lab"
 default_enabled = true
 
@@ -21,7 +21,7 @@ default_enabled = true
 feature = "input-display"
 id = "entries"
 label = "Inputs shown"
-description = "How many inputs the strip remembers. 4 to 16. The newest are kept when the strip would run off the screen."
+description = "How many inputs the strip keeps, from 4 to 16. When it is full, the oldest input drops off the end."
 group = "Jarkins / Lab"
 type = "integer"
 min = 4
@@ -45,7 +45,7 @@ default = 1
 feature = "input-display"
 id = "corner"
 label = "Where it sits"
-description = "Where the strip sits: the bottom middle by default, or a corner if the game's own Practice panels get in the way."
+description = "Where the strip sits. It starts at the bottom middle; pick a corner if the game's own Practice panels are in the way."
 group = "Jarkins / Lab"
 type = "choice"
 default = "bottom-centre"
@@ -64,7 +64,7 @@ id = "jarkins.input"
 [[feature]]
 id = "damage-readouts"
 name = "Damage Readouts"
-description = "In a real match: the combo counter the game pops up when a string lands, repeated in its own style - orange text, three lines: the hit count and the word (\"8 COMBO\"), the combo's damage under it (\"60 DAMAGE\"), then the newest hits so a juggle's scaling is visible as it happens. Each fighter's block sits on his own side of the screen, mirrored like the health bars, and counts only his own hits. It pops up on the hit that makes a combo, clears when that string ends, and goes away the moment the round is decided - a K.O. or the clock running out - and comes back with the next round. Under each health bar, the exact health left as a number, which the Health alignment setting can put at the outer end, the middle or the inner end of the bar. The Number style setting picks where the colour sits on each glyph: on the rim with a white inside, on the whole glyph, or inside with a white rim. Damage is measured from life falling, so it counts what landed rather than what was meant to, for every character and every mode with a fight, and with a fun toggle scaling the fight it reads the damage the bar actually lost - 200% damage reads twice the hit, 200% health it reads the hit's own damage - so the combo's total matches the health number. Practice is left alone - it has no health bars, and its own popup already covers it. Nothing is drawn in a menu or on the pause screen. Restart after toggling."
+description = "Real matches only. Draws a combo counter in the game's own style: the hit count (\"8 COMBO\"), the combo's damage (\"60 DAMAGE\"), then the newest hits under them, so you can watch a juggle's damage drop as it goes. Each fighter's counter sits on his own side of the screen, like the health bars, and counts only his hits. It appears on the hit that starts a combo, clears when the string ends, and goes away when the round is decided (a K.O. or time up). Under each health bar, your exact health shows as a number; the Health alignment setting moves it along the bar. Three colour settings set the colours of the combo blocks and of each player's health number. Every colour comes in light, neutral and dark states. The numbers use the game's own digits, filled with the colour and outlined in black, or grey under a dark colour so it still reads. Damage is read from the health bar itself, so it counts what really landed, for every character and in every mode with a fight. It follows the Fun Toggles too: at 200% damage it reads twice the hit, and at 200% health it reads the hit's own damage, so the combo total matches the health number. Practice is left alone, since it has no health bars and has its own combo popup. Nothing is drawn in a menu or on the pause screen. Restart after toggling."
 group = "Jarkins / Lab"
 default_enabled = true
 
@@ -72,7 +72,7 @@ default_enabled = true
 feature = "damage-readouts"
 id = "show_combo"
 label = "Combo counter"
-description = "Draws each fighter's combo counter on his own side of the screen: the hit count, the combo's damage, and the newest hits under them. Turn off to keep only the health numbers."
+description = "Draws each fighter's combo counter on his own side: the hit count, the damage and the newest hits. Turn it off to keep only the health numbers."
 group = "Jarkins / Lab"
 type = "boolean"
 default = "true"
@@ -81,7 +81,7 @@ default = "true"
 feature = "damage-readouts"
 id = "show_health"
 label = "Health numbers"
-description = "Draws the exact health left as a number under each health bar, placed by the Health alignment setting. Turn off to keep only the combo counters."
+description = "Draws the exact health left as a number under each health bar. The Health alignment setting places it. Turn it off to keep only the combo counters."
 group = "Jarkins / Lab"
 type = "boolean"
 default = "true"
@@ -90,7 +90,7 @@ default = "true"
 feature = "damage-readouts"
 id = "health_pos"
 label = "Health alignment"
-description = "Which of the three places along the bar the health number takes: Outer end (the bar's end away from the middle of the screen), Middle, or Inner end (the end toward the round timer). Player two's bar is mirrored, so the setting mirrors with it: both fighters get the same end of their own bar."
+description = "Where the health number sits along the bar: Outer end (the end away from the middle of the screen), Middle, or Inner end (the end toward the timer). Player two's bar is mirrored, so both fighters get the same end of their own bar."
 group = "Jarkins / Lab"
 type = "choice"
 default = "middle"
@@ -103,81 +103,131 @@ choice = [
 [[option]]
 feature = "damage-readouts"
 id = "combo_color"
-label = "Combo counter colour"
-description = "The colour of every line of the combo blocks: the hit count, the combo's damage and the newest hits. The dark edge behind it stays."
+label = "Combo colour"
+description = "Colour of the combo blocks on both sides: the hit count, the damage and the hits line. It fills the inside of the digits; the outline stays black, or grey under a dark colour."
 group = "Jarkins / Lab"
 type = "choice"
-default = "orange"
+default = "orange_neutral"
 choice = [
-    { value = "red", label = "Red" },
-    { value = "orange", label = "Orange (default)" },
-    { value = "yellow", label = "Yellow" },
-    { value = "green", label = "Green" },
-    { value = "blue", label = "Blue" },
-    { value = "purple", label = "Purple" },
-    { value = "pink", label = "Pink" },
-    { value = "brown", label = "Brown" },
-    { value = "black", label = "Black" },
-    { value = "white", label = "White" },
+    { value = "red_light", label = "Red - Light" },
+    { value = "red_neutral", label = "Red - Neutral" },
+    { value = "red_dark", label = "Red - Dark" },
+    { value = "orange_light", label = "Orange - Light" },
+    { value = "orange_neutral", label = "Orange - Neutral (default)" },
+    { value = "orange_dark", label = "Orange - Dark" },
+    { value = "gold_light", label = "Gold - Light" },
+    { value = "gold_neutral", label = "Gold - Neutral" },
+    { value = "gold_dark", label = "Gold - Dark" },
+    { value = "yellow_light", label = "Yellow - Light" },
+    { value = "yellow_neutral", label = "Yellow - Neutral" },
+    { value = "yellow_dark", label = "Yellow - Dark" },
+    { value = "green_light", label = "Green - Light" },
+    { value = "green_neutral", label = "Green - Neutral" },
+    { value = "green_dark", label = "Green - Dark" },
+    { value = "blue_light", label = "Blue - Light" },
+    { value = "blue_neutral", label = "Blue - Neutral" },
+    { value = "blue_dark", label = "Blue - Dark" },
+    { value = "purple_light", label = "Purple - Light" },
+    { value = "purple_neutral", label = "Purple - Neutral" },
+    { value = "purple_dark", label = "Purple - Dark" },
+    { value = "pink_light", label = "Pink - Light" },
+    { value = "pink_neutral", label = "Pink - Neutral" },
+    { value = "pink_dark", label = "Pink - Dark" },
+    { value = "brown_light", label = "Brown - Light" },
+    { value = "brown_neutral", label = "Brown - Neutral" },
+    { value = "brown_dark", label = "Brown - Dark" },
+    { value = "grey_light", label = "White" },
+    { value = "grey_neutral", label = "Silver" },
+    { value = "grey_dark", label = "Black" },
 ]
+
 [[option]]
 feature = "damage-readouts"
 id = "health_p1_color"
-label = "Left health number colour"
-description = "The colour of the health number on player one's bar. The dark edge behind it stays."
+label = "Player 1 health colour"
+description = "Colour of player one's health number under his bar. It fills the inside of the digits; the outline stays black, or grey under a dark colour."
 group = "Jarkins / Lab"
 type = "choice"
-default = "blue"
+default = "blue_light"
 choice = [
-    { value = "red", label = "Red" },
-    { value = "orange", label = "Orange" },
-    { value = "yellow", label = "Yellow" },
-    { value = "green", label = "Green" },
-    { value = "blue", label = "Blue (default)" },
-    { value = "purple", label = "Purple" },
-    { value = "pink", label = "Pink" },
-    { value = "brown", label = "Brown" },
-    { value = "black", label = "Black" },
-    { value = "white", label = "White" },
+    { value = "red_light", label = "Red - Light" },
+    { value = "red_neutral", label = "Red - Neutral" },
+    { value = "red_dark", label = "Red - Dark" },
+    { value = "orange_light", label = "Orange - Light" },
+    { value = "orange_neutral", label = "Orange - Neutral" },
+    { value = "orange_dark", label = "Orange - Dark" },
+    { value = "gold_light", label = "Gold - Light" },
+    { value = "gold_neutral", label = "Gold - Neutral" },
+    { value = "gold_dark", label = "Gold - Dark" },
+    { value = "yellow_light", label = "Yellow - Light" },
+    { value = "yellow_neutral", label = "Yellow - Neutral" },
+    { value = "yellow_dark", label = "Yellow - Dark" },
+    { value = "green_light", label = "Green - Light" },
+    { value = "green_neutral", label = "Green - Neutral" },
+    { value = "green_dark", label = "Green - Dark" },
+    { value = "blue_light", label = "Blue - Light (default)" },
+    { value = "blue_neutral", label = "Blue - Neutral" },
+    { value = "blue_dark", label = "Blue - Dark" },
+    { value = "purple_light", label = "Purple - Light" },
+    { value = "purple_neutral", label = "Purple - Neutral" },
+    { value = "purple_dark", label = "Purple - Dark" },
+    { value = "pink_light", label = "Pink - Light" },
+    { value = "pink_neutral", label = "Pink - Neutral" },
+    { value = "pink_dark", label = "Pink - Dark" },
+    { value = "brown_light", label = "Brown - Light" },
+    { value = "brown_neutral", label = "Brown - Neutral" },
+    { value = "brown_dark", label = "Brown - Dark" },
+    { value = "grey_light", label = "White" },
+    { value = "grey_neutral", label = "Silver" },
+    { value = "grey_dark", label = "Black" },
 ]
+
 [[option]]
 feature = "damage-readouts"
 id = "health_p2_color"
-label = "Right health number colour"
-description = "The colour of the health number on player two's bar. The dark edge behind it stays."
+label = "Player 2 health colour"
+description = "Colour of player two's health number under his bar. It fills the inside of the digits; the outline stays black, or grey under a dark colour."
 group = "Jarkins / Lab"
 type = "choice"
-default = "red"
+default = "red_neutral"
 choice = [
-    { value = "red", label = "Red (default)" },
-    { value = "orange", label = "Orange" },
-    { value = "yellow", label = "Yellow" },
-    { value = "green", label = "Green" },
-    { value = "blue", label = "Blue" },
-    { value = "purple", label = "Purple" },
-    { value = "pink", label = "Pink" },
-    { value = "brown", label = "Brown" },
-    { value = "black", label = "Black" },
-    { value = "white", label = "White" },
+    { value = "red_light", label = "Red - Light" },
+    { value = "red_neutral", label = "Red - Neutral (default)" },
+    { value = "red_dark", label = "Red - Dark" },
+    { value = "orange_light", label = "Orange - Light" },
+    { value = "orange_neutral", label = "Orange - Neutral" },
+    { value = "orange_dark", label = "Orange - Dark" },
+    { value = "gold_light", label = "Gold - Light" },
+    { value = "gold_neutral", label = "Gold - Neutral" },
+    { value = "gold_dark", label = "Gold - Dark" },
+    { value = "yellow_light", label = "Yellow - Light" },
+    { value = "yellow_neutral", label = "Yellow - Neutral" },
+    { value = "yellow_dark", label = "Yellow - Dark" },
+    { value = "green_light", label = "Green - Light" },
+    { value = "green_neutral", label = "Green - Neutral" },
+    { value = "green_dark", label = "Green - Dark" },
+    { value = "blue_light", label = "Blue - Light" },
+    { value = "blue_neutral", label = "Blue - Neutral" },
+    { value = "blue_dark", label = "Blue - Dark" },
+    { value = "purple_light", label = "Purple - Light" },
+    { value = "purple_neutral", label = "Purple - Neutral" },
+    { value = "purple_dark", label = "Purple - Dark" },
+    { value = "pink_light", label = "Pink - Light" },
+    { value = "pink_neutral", label = "Pink - Neutral" },
+    { value = "pink_dark", label = "Pink - Dark" },
+    { value = "brown_light", label = "Brown - Light" },
+    { value = "brown_neutral", label = "Brown - Neutral" },
+    { value = "brown_dark", label = "Brown - Dark" },
+    { value = "grey_light", label = "White" },
+    { value = "grey_neutral", label = "Silver" },
+    { value = "grey_dark", label = "Black" },
 ]
-[[option]]
-feature = "damage-readouts"
-id = "glyph_fill"
-label = "Number style"
-description = "Where the colour goes on the numbers and letters. Outer: the colour is the rim of each glyph and the inside stays white, the way the name plates are set. Whole: the whole glyph is the colour. Inner: the inside is the colour and the rim stays white. It applies to the combo block and to the health numbers alike; under a white colour the inside goes black, so the glyph keeps an edge."
-group = "Jarkins / Lab"
-type = "choice"
-default = "outer"
-choice = [
-    { value = "outer", label = "Outer - colour rim, white inside" },
-    { value = "whole", label = "Whole - all colour" },
-    { value = "inner", label = "Inner - colour inside, white rim" },
-]
+
 [[option]]
 feature = "damage-readouts"
 id = "recent"
 label = "Hits listed"
-description = "How many of the combo's newest hits are listed under the count. 1 to 8."
+description = "How many of the newest hits the combo counter lists, from 1 to 8."
 group = "Jarkins / Lab"
 type = "integer"
 min = 1
@@ -189,7 +239,7 @@ default = 3
 feature = "damage-readouts"
 id = "combo_min"
 label = "Hits before it counts as a combo"
-description = "How many hits a string needs before it is shown as a combo count rather than a single hit's damage. 2 is what tells a poke apart from a combo; 1 counts every hit."
+description = "How many hits in a row count as a combo, from 1 to 10. 2 tells a combo from a single poke; 1 counts every hit."
 group = "Jarkins / Lab"
 type = "integer"
 min = 1
@@ -202,9 +252,693 @@ feature = "damage-readouts"
 id = "jarkins.damage"
 
 [[feature]]
+id = "hud-colors"
+name = "HUD Colours"
+description = "Repaints the fight's own HUD in colours you pick, instead of the game's. Fifteen settings cover the health bars (fill, drained part and frame), the round timer, the centred messages (READY?, K.O., PERFECT!, TIME UP, YOU WIN!, YOU LOSE, DRAW, the VS word, the mode banner and more), the round pips, the Team Battle figures, the name plates, the mode name, the stage line, the wins counter, the placement and credits, and the GAME OVER line. Each part can take its own colour in a light, neutral or dark state, or 'Every setting at once' gives the whole HUD one colour. Every shade keeps its brightness, so bars and letters keep their bevel. A setting on 'The game's own' leaves that part exactly as the game drew it. Restart after toggling."
+group = "Jarkins / HUD Colours"
+default_enabled = true
+
+[[option]]
+feature = "hud-colors"
+id = "all_colors"
+label = "Every setting at once"
+description = "Sets every colour that is still on the game's own. Each of the fifteen settings can then take its own colour. Set this back to 'The game's own' to clear it."
+group = "Jarkins / HUD Colours"
+type = "choice"
+default = "stock"
+preset = ["bar_color", "bar_red_color", "bar_frame_color", "timer_color", "message_color", "pip_color", "pip_frame_color", "pip_empty_color", "team_color", "plate_color", "mode_color", "stage_color", "wins_color", "credit_color", "gameover_color"]
+choice = [
+    { value = "stock", label = "The game's own (default)" },
+    { value = "red_light", label = "Red - Light" },
+    { value = "red_neutral", label = "Red - Neutral" },
+    { value = "red_dark", label = "Red - Dark" },
+    { value = "orange_light", label = "Orange - Light" },
+    { value = "orange_neutral", label = "Orange - Neutral" },
+    { value = "orange_dark", label = "Orange - Dark" },
+    { value = "gold_light", label = "Gold - Light" },
+    { value = "gold_neutral", label = "Gold - Neutral" },
+    { value = "gold_dark", label = "Gold - Dark" },
+    { value = "yellow_light", label = "Yellow - Light" },
+    { value = "yellow_neutral", label = "Yellow - Neutral" },
+    { value = "yellow_dark", label = "Yellow - Dark" },
+    { value = "green_light", label = "Green - Light" },
+    { value = "green_neutral", label = "Green - Neutral" },
+    { value = "green_dark", label = "Green - Dark" },
+    { value = "blue_light", label = "Blue - Light" },
+    { value = "blue_neutral", label = "Blue - Neutral" },
+    { value = "blue_dark", label = "Blue - Dark" },
+    { value = "purple_light", label = "Purple - Light" },
+    { value = "purple_neutral", label = "Purple - Neutral" },
+    { value = "purple_dark", label = "Purple - Dark" },
+    { value = "pink_light", label = "Pink - Light" },
+    { value = "pink_neutral", label = "Pink - Neutral" },
+    { value = "pink_dark", label = "Pink - Dark" },
+    { value = "brown_light", label = "Brown - Light" },
+    { value = "brown_neutral", label = "Brown - Neutral" },
+    { value = "brown_dark", label = "Brown - Dark" },
+    { value = "grey_light", label = "White" },
+    { value = "grey_neutral", label = "Silver" },
+    { value = "grey_dark", label = "Black" },
+]
+
+[[option]]
+feature = "hud-colors"
+id = "bar_color"
+label = "Health bar"
+description = "The bright part of each health bar, the part that drains away as a fighter takes damage. Its shades keep their brightness, so the bar still goes from bright to dark. The other HUD parts have their own settings."
+group = "Jarkins / HUD Colours"
+type = "choice"
+default = "stock"
+choice = [
+    { value = "stock", label = "The game's own (default)" },
+    { value = "red_light", label = "Red - Light" },
+    { value = "red_neutral", label = "Red - Neutral" },
+    { value = "red_dark", label = "Red - Dark" },
+    { value = "orange_light", label = "Orange - Light" },
+    { value = "orange_neutral", label = "Orange - Neutral" },
+    { value = "orange_dark", label = "Orange - Dark" },
+    { value = "gold_light", label = "Gold - Light" },
+    { value = "gold_neutral", label = "Gold - Neutral" },
+    { value = "gold_dark", label = "Gold - Dark" },
+    { value = "yellow_light", label = "Yellow - Light" },
+    { value = "yellow_neutral", label = "Yellow - Neutral" },
+    { value = "yellow_dark", label = "Yellow - Dark" },
+    { value = "green_light", label = "Green - Light" },
+    { value = "green_neutral", label = "Green - Neutral" },
+    { value = "green_dark", label = "Green - Dark" },
+    { value = "blue_light", label = "Blue - Light" },
+    { value = "blue_neutral", label = "Blue - Neutral" },
+    { value = "blue_dark", label = "Blue - Dark" },
+    { value = "purple_light", label = "Purple - Light" },
+    { value = "purple_neutral", label = "Purple - Neutral" },
+    { value = "purple_dark", label = "Purple - Dark" },
+    { value = "pink_light", label = "Pink - Light" },
+    { value = "pink_neutral", label = "Pink - Neutral" },
+    { value = "pink_dark", label = "Pink - Dark" },
+    { value = "brown_light", label = "Brown - Light" },
+    { value = "brown_neutral", label = "Brown - Neutral" },
+    { value = "brown_dark", label = "Brown - Dark" },
+    { value = "grey_light", label = "White" },
+    { value = "grey_neutral", label = "Silver" },
+    { value = "grey_dark", label = "Black" },
+]
+
+[[option]]
+feature = "hud-colors"
+id = "bar_red_color"
+label = "Health bar's drained part"
+description = "The lost part of each health bar: the dark bar the bright part uncovers, and the metal end caps at the bar's ends. Its shades are raised to 160% of their own brightness so the colour shows on a dark stage, since the game's own shades fade into the stage. The other HUD parts have their own settings."
+group = "Jarkins / HUD Colours"
+type = "choice"
+default = "stock"
+choice = [
+    { value = "stock", label = "The game's own (default)" },
+    { value = "red_light", label = "Red - Light" },
+    { value = "red_neutral", label = "Red - Neutral" },
+    { value = "red_dark", label = "Red - Dark" },
+    { value = "orange_light", label = "Orange - Light" },
+    { value = "orange_neutral", label = "Orange - Neutral" },
+    { value = "orange_dark", label = "Orange - Dark" },
+    { value = "gold_light", label = "Gold - Light" },
+    { value = "gold_neutral", label = "Gold - Neutral" },
+    { value = "gold_dark", label = "Gold - Dark" },
+    { value = "yellow_light", label = "Yellow - Light" },
+    { value = "yellow_neutral", label = "Yellow - Neutral" },
+    { value = "yellow_dark", label = "Yellow - Dark" },
+    { value = "green_light", label = "Green - Light" },
+    { value = "green_neutral", label = "Green - Neutral" },
+    { value = "green_dark", label = "Green - Dark" },
+    { value = "blue_light", label = "Blue - Light" },
+    { value = "blue_neutral", label = "Blue - Neutral" },
+    { value = "blue_dark", label = "Blue - Dark" },
+    { value = "purple_light", label = "Purple - Light" },
+    { value = "purple_neutral", label = "Purple - Neutral" },
+    { value = "purple_dark", label = "Purple - Dark" },
+    { value = "pink_light", label = "Pink - Light" },
+    { value = "pink_neutral", label = "Pink - Neutral" },
+    { value = "pink_dark", label = "Pink - Dark" },
+    { value = "brown_light", label = "Brown - Light" },
+    { value = "brown_neutral", label = "Brown - Neutral" },
+    { value = "brown_dark", label = "Brown - Dark" },
+    { value = "grey_light", label = "White" },
+    { value = "grey_neutral", label = "Silver" },
+    { value = "grey_dark", label = "Black" },
+]
+
+[[option]]
+feature = "hud-colors"
+id = "bar_frame_color"
+label = "Health bar frame"
+description = "The frame around both health bars: the top and bottom edges of each bar and the four metal end caps. It paints only the grey shades of the two bar rows, so it never changes the bar's fill. The shades keep their steps, so the frame still looks like metal."
+group = "Jarkins / HUD Colours"
+type = "choice"
+default = "stock"
+choice = [
+    { value = "stock", label = "The game's own (default)" },
+    { value = "red_light", label = "Red - Light" },
+    { value = "red_neutral", label = "Red - Neutral" },
+    { value = "red_dark", label = "Red - Dark" },
+    { value = "orange_light", label = "Orange - Light" },
+    { value = "orange_neutral", label = "Orange - Neutral" },
+    { value = "orange_dark", label = "Orange - Dark" },
+    { value = "gold_light", label = "Gold - Light" },
+    { value = "gold_neutral", label = "Gold - Neutral" },
+    { value = "gold_dark", label = "Gold - Dark" },
+    { value = "yellow_light", label = "Yellow - Light" },
+    { value = "yellow_neutral", label = "Yellow - Neutral" },
+    { value = "yellow_dark", label = "Yellow - Dark" },
+    { value = "green_light", label = "Green - Light" },
+    { value = "green_neutral", label = "Green - Neutral" },
+    { value = "green_dark", label = "Green - Dark" },
+    { value = "blue_light", label = "Blue - Light" },
+    { value = "blue_neutral", label = "Blue - Neutral" },
+    { value = "blue_dark", label = "Blue - Dark" },
+    { value = "purple_light", label = "Purple - Light" },
+    { value = "purple_neutral", label = "Purple - Neutral" },
+    { value = "purple_dark", label = "Purple - Dark" },
+    { value = "pink_light", label = "Pink - Light" },
+    { value = "pink_neutral", label = "Pink - Neutral" },
+    { value = "pink_dark", label = "Pink - Dark" },
+    { value = "brown_light", label = "Brown - Light" },
+    { value = "brown_neutral", label = "Brown - Neutral" },
+    { value = "brown_dark", label = "Brown - Dark" },
+    { value = "grey_light", label = "White" },
+    { value = "grey_neutral", label = "Silver" },
+    { value = "grey_dark", label = "Black" },
+]
+
+[[option]]
+feature = "hud-colors"
+id = "timer_color"
+label = "Round timer"
+description = "The round timer's two digits above the health bars. In Force mode the same row draws the countdown at the top of the screen, so it takes this colour too. The digits keep their brightness steps and their outline."
+group = "Jarkins / HUD Colours"
+type = "choice"
+default = "stock"
+choice = [
+    { value = "stock", label = "The game's own (default)" },
+    { value = "red_light", label = "Red - Light" },
+    { value = "red_neutral", label = "Red - Neutral" },
+    { value = "red_dark", label = "Red - Dark" },
+    { value = "orange_light", label = "Orange - Light" },
+    { value = "orange_neutral", label = "Orange - Neutral" },
+    { value = "orange_dark", label = "Orange - Dark" },
+    { value = "gold_light", label = "Gold - Light" },
+    { value = "gold_neutral", label = "Gold - Neutral" },
+    { value = "gold_dark", label = "Gold - Dark" },
+    { value = "yellow_light", label = "Yellow - Light" },
+    { value = "yellow_neutral", label = "Yellow - Neutral" },
+    { value = "yellow_dark", label = "Yellow - Dark" },
+    { value = "green_light", label = "Green - Light" },
+    { value = "green_neutral", label = "Green - Neutral" },
+    { value = "green_dark", label = "Green - Dark" },
+    { value = "blue_light", label = "Blue - Light" },
+    { value = "blue_neutral", label = "Blue - Neutral" },
+    { value = "blue_dark", label = "Blue - Dark" },
+    { value = "purple_light", label = "Purple - Light" },
+    { value = "purple_neutral", label = "Purple - Neutral" },
+    { value = "purple_dark", label = "Purple - Dark" },
+    { value = "pink_light", label = "Pink - Light" },
+    { value = "pink_neutral", label = "Pink - Neutral" },
+    { value = "pink_dark", label = "Pink - Dark" },
+    { value = "brown_light", label = "Brown - Light" },
+    { value = "brown_neutral", label = "Brown - Neutral" },
+    { value = "brown_dark", label = "Brown - Dark" },
+    { value = "grey_light", label = "White" },
+    { value = "grey_neutral", label = "Silver" },
+    { value = "grey_dark", label = "Black" },
+]
+
+[[option]]
+feature = "hud-colors"
+id = "message_color"
+label = "Centred messages"
+description = "The centred messages: READY?, the CONTINUE? countdown, K.O., the centre GAME OVER, PERFECT!, TIME UP, YOU WIN!, YOU LOSE, DRAW, the VS word on the pre-fight splash, the mode banner (ARCADE, SURVIVAL BATTLE, TEAM BATTLE) and the splash's big character names. The outline is painted too, black under any colour, so each word keeps a sharp edge."
+group = "Jarkins / HUD Colours"
+type = "choice"
+default = "stock"
+choice = [
+    { value = "stock", label = "The game's own (default)" },
+    { value = "red_light", label = "Red - Light" },
+    { value = "red_neutral", label = "Red - Neutral" },
+    { value = "red_dark", label = "Red - Dark" },
+    { value = "orange_light", label = "Orange - Light" },
+    { value = "orange_neutral", label = "Orange - Neutral" },
+    { value = "orange_dark", label = "Orange - Dark" },
+    { value = "gold_light", label = "Gold - Light" },
+    { value = "gold_neutral", label = "Gold - Neutral" },
+    { value = "gold_dark", label = "Gold - Dark" },
+    { value = "yellow_light", label = "Yellow - Light" },
+    { value = "yellow_neutral", label = "Yellow - Neutral" },
+    { value = "yellow_dark", label = "Yellow - Dark" },
+    { value = "green_light", label = "Green - Light" },
+    { value = "green_neutral", label = "Green - Neutral" },
+    { value = "green_dark", label = "Green - Dark" },
+    { value = "blue_light", label = "Blue - Light" },
+    { value = "blue_neutral", label = "Blue - Neutral" },
+    { value = "blue_dark", label = "Blue - Dark" },
+    { value = "purple_light", label = "Purple - Light" },
+    { value = "purple_neutral", label = "Purple - Neutral" },
+    { value = "purple_dark", label = "Purple - Dark" },
+    { value = "pink_light", label = "Pink - Light" },
+    { value = "pink_neutral", label = "Pink - Neutral" },
+    { value = "pink_dark", label = "Pink - Dark" },
+    { value = "brown_light", label = "Brown - Light" },
+    { value = "brown_neutral", label = "Brown - Neutral" },
+    { value = "brown_dark", label = "Brown - Dark" },
+    { value = "grey_light", label = "White" },
+    { value = "grey_neutral", label = "Silver" },
+    { value = "grey_dark", label = "Black" },
+]
+
+[[option]]
+feature = "hud-colors"
+id = "pip_color"
+label = "Filled round pip"
+description = "The lit round pips: the four small marks under each health bar that count the rounds won. It paints the bright shades of the lit pip only; the silver outline and the drained pip have their own settings."
+group = "Jarkins / HUD Colours"
+type = "choice"
+default = "stock"
+choice = [
+    { value = "stock", label = "The game's own (default)" },
+    { value = "red_light", label = "Red - Light" },
+    { value = "red_neutral", label = "Red - Neutral" },
+    { value = "red_dark", label = "Red - Dark" },
+    { value = "orange_light", label = "Orange - Light" },
+    { value = "orange_neutral", label = "Orange - Neutral" },
+    { value = "orange_dark", label = "Orange - Dark" },
+    { value = "gold_light", label = "Gold - Light" },
+    { value = "gold_neutral", label = "Gold - Neutral" },
+    { value = "gold_dark", label = "Gold - Dark" },
+    { value = "yellow_light", label = "Yellow - Light" },
+    { value = "yellow_neutral", label = "Yellow - Neutral" },
+    { value = "yellow_dark", label = "Yellow - Dark" },
+    { value = "green_light", label = "Green - Light" },
+    { value = "green_neutral", label = "Green - Neutral" },
+    { value = "green_dark", label = "Green - Dark" },
+    { value = "blue_light", label = "Blue - Light" },
+    { value = "blue_neutral", label = "Blue - Neutral" },
+    { value = "blue_dark", label = "Blue - Dark" },
+    { value = "purple_light", label = "Purple - Light" },
+    { value = "purple_neutral", label = "Purple - Neutral" },
+    { value = "purple_dark", label = "Purple - Dark" },
+    { value = "pink_light", label = "Pink - Light" },
+    { value = "pink_neutral", label = "Pink - Neutral" },
+    { value = "pink_dark", label = "Pink - Dark" },
+    { value = "brown_light", label = "Brown - Light" },
+    { value = "brown_neutral", label = "Brown - Neutral" },
+    { value = "brown_dark", label = "Brown - Dark" },
+    { value = "grey_light", label = "White" },
+    { value = "grey_neutral", label = "Silver" },
+    { value = "grey_dark", label = "Black" },
+]
+
+[[option]]
+feature = "hud-colors"
+id = "pip_frame_color"
+label = "Round pips' silver outline"
+description = "The silver outline around every round pip, lit or drained. The pip inside keeps its own colour."
+group = "Jarkins / HUD Colours"
+type = "choice"
+default = "stock"
+choice = [
+    { value = "stock", label = "The game's own (default)" },
+    { value = "red_light", label = "Red - Light" },
+    { value = "red_neutral", label = "Red - Neutral" },
+    { value = "red_dark", label = "Red - Dark" },
+    { value = "orange_light", label = "Orange - Light" },
+    { value = "orange_neutral", label = "Orange - Neutral" },
+    { value = "orange_dark", label = "Orange - Dark" },
+    { value = "gold_light", label = "Gold - Light" },
+    { value = "gold_neutral", label = "Gold - Neutral" },
+    { value = "gold_dark", label = "Gold - Dark" },
+    { value = "yellow_light", label = "Yellow - Light" },
+    { value = "yellow_neutral", label = "Yellow - Neutral" },
+    { value = "yellow_dark", label = "Yellow - Dark" },
+    { value = "green_light", label = "Green - Light" },
+    { value = "green_neutral", label = "Green - Neutral" },
+    { value = "green_dark", label = "Green - Dark" },
+    { value = "blue_light", label = "Blue - Light" },
+    { value = "blue_neutral", label = "Blue - Neutral" },
+    { value = "blue_dark", label = "Blue - Dark" },
+    { value = "purple_light", label = "Purple - Light" },
+    { value = "purple_neutral", label = "Purple - Neutral" },
+    { value = "purple_dark", label = "Purple - Dark" },
+    { value = "pink_light", label = "Pink - Light" },
+    { value = "pink_neutral", label = "Pink - Neutral" },
+    { value = "pink_dark", label = "Pink - Dark" },
+    { value = "brown_light", label = "Brown - Light" },
+    { value = "brown_neutral", label = "Brown - Neutral" },
+    { value = "brown_dark", label = "Brown - Dark" },
+    { value = "grey_light", label = "White" },
+    { value = "grey_neutral", label = "Silver" },
+    { value = "grey_dark", label = "Black" },
+]
+
+[[option]]
+feature = "hud-colors"
+id = "pip_empty_color"
+label = "Drained round pip"
+description = "The drained round pips: the four small marks under each health bar that have not been won yet. They stay darker than the lit pips."
+group = "Jarkins / HUD Colours"
+type = "choice"
+default = "stock"
+choice = [
+    { value = "stock", label = "The game's own (default)" },
+    { value = "red_light", label = "Red - Light" },
+    { value = "red_neutral", label = "Red - Neutral" },
+    { value = "red_dark", label = "Red - Dark" },
+    { value = "orange_light", label = "Orange - Light" },
+    { value = "orange_neutral", label = "Orange - Neutral" },
+    { value = "orange_dark", label = "Orange - Dark" },
+    { value = "gold_light", label = "Gold - Light" },
+    { value = "gold_neutral", label = "Gold - Neutral" },
+    { value = "gold_dark", label = "Gold - Dark" },
+    { value = "yellow_light", label = "Yellow - Light" },
+    { value = "yellow_neutral", label = "Yellow - Neutral" },
+    { value = "yellow_dark", label = "Yellow - Dark" },
+    { value = "green_light", label = "Green - Light" },
+    { value = "green_neutral", label = "Green - Neutral" },
+    { value = "green_dark", label = "Green - Dark" },
+    { value = "blue_light", label = "Blue - Light" },
+    { value = "blue_neutral", label = "Blue - Neutral" },
+    { value = "blue_dark", label = "Blue - Dark" },
+    { value = "purple_light", label = "Purple - Light" },
+    { value = "purple_neutral", label = "Purple - Neutral" },
+    { value = "purple_dark", label = "Purple - Dark" },
+    { value = "pink_light", label = "Pink - Light" },
+    { value = "pink_neutral", label = "Pink - Neutral" },
+    { value = "pink_dark", label = "Pink - Dark" },
+    { value = "brown_light", label = "Brown - Light" },
+    { value = "brown_neutral", label = "Brown - Neutral" },
+    { value = "brown_dark", label = "Brown - Dark" },
+    { value = "grey_light", label = "White" },
+    { value = "grey_neutral", label = "Silver" },
+    { value = "grey_dark", label = "Black" },
+]
+
+[[option]]
+feature = "hud-colors"
+id = "team_color"
+label = "Team Battle figures"
+description = "The eight small figures beside each health bar in Team Battle, one per team member. A member still in the fight and a knocked-out member take the same colour, and each keeps its brightness, so a fallen member stays darker."
+group = "Jarkins / HUD Colours"
+type = "choice"
+default = "stock"
+choice = [
+    { value = "stock", label = "The game's own (default)" },
+    { value = "red_light", label = "Red - Light" },
+    { value = "red_neutral", label = "Red - Neutral" },
+    { value = "red_dark", label = "Red - Dark" },
+    { value = "orange_light", label = "Orange - Light" },
+    { value = "orange_neutral", label = "Orange - Neutral" },
+    { value = "orange_dark", label = "Orange - Dark" },
+    { value = "gold_light", label = "Gold - Light" },
+    { value = "gold_neutral", label = "Gold - Neutral" },
+    { value = "gold_dark", label = "Gold - Dark" },
+    { value = "yellow_light", label = "Yellow - Light" },
+    { value = "yellow_neutral", label = "Yellow - Neutral" },
+    { value = "yellow_dark", label = "Yellow - Dark" },
+    { value = "green_light", label = "Green - Light" },
+    { value = "green_neutral", label = "Green - Neutral" },
+    { value = "green_dark", label = "Green - Dark" },
+    { value = "blue_light", label = "Blue - Light" },
+    { value = "blue_neutral", label = "Blue - Neutral" },
+    { value = "blue_dark", label = "Blue - Dark" },
+    { value = "purple_light", label = "Purple - Light" },
+    { value = "purple_neutral", label = "Purple - Neutral" },
+    { value = "purple_dark", label = "Purple - Dark" },
+    { value = "pink_light", label = "Pink - Light" },
+    { value = "pink_neutral", label = "Pink - Neutral" },
+    { value = "pink_dark", label = "Pink - Dark" },
+    { value = "brown_light", label = "Brown - Light" },
+    { value = "brown_neutral", label = "Brown - Neutral" },
+    { value = "brown_dark", label = "Brown - Dark" },
+    { value = "grey_light", label = "White" },
+    { value = "grey_neutral", label = "Silver" },
+    { value = "grey_dark", label = "Black" },
+]
+
+[[option]]
+feature = "hud-colors"
+id = "plate_color"
+label = "Name plates"
+description = "The name plates: the character name under each health bar and the band under it. A plate takes the colour picked and its own brightness steps; Black and White each keep a grey ladder instead. No other HUD piece is painted."
+group = "Jarkins / HUD Colours"
+type = "choice"
+default = "stock"
+choice = [
+    { value = "stock", label = "The game's own (default)" },
+    { value = "red_light", label = "Red - Light" },
+    { value = "red_neutral", label = "Red - Neutral" },
+    { value = "red_dark", label = "Red - Dark" },
+    { value = "orange_light", label = "Orange - Light" },
+    { value = "orange_neutral", label = "Orange - Neutral" },
+    { value = "orange_dark", label = "Orange - Dark" },
+    { value = "gold_light", label = "Gold - Light" },
+    { value = "gold_neutral", label = "Gold - Neutral" },
+    { value = "gold_dark", label = "Gold - Dark" },
+    { value = "yellow_light", label = "Yellow - Light" },
+    { value = "yellow_neutral", label = "Yellow - Neutral" },
+    { value = "yellow_dark", label = "Yellow - Dark" },
+    { value = "green_light", label = "Green - Light" },
+    { value = "green_neutral", label = "Green - Neutral" },
+    { value = "green_dark", label = "Green - Dark" },
+    { value = "blue_light", label = "Blue - Light" },
+    { value = "blue_neutral", label = "Blue - Neutral" },
+    { value = "blue_dark", label = "Blue - Dark" },
+    { value = "purple_light", label = "Purple - Light" },
+    { value = "purple_neutral", label = "Purple - Neutral" },
+    { value = "purple_dark", label = "Purple - Dark" },
+    { value = "pink_light", label = "Pink - Light" },
+    { value = "pink_neutral", label = "Pink - Neutral" },
+    { value = "pink_dark", label = "Pink - Dark" },
+    { value = "brown_light", label = "Brown - Light" },
+    { value = "brown_neutral", label = "Brown - Neutral" },
+    { value = "brown_dark", label = "Brown - Dark" },
+    { value = "grey_light", label = "White" },
+    { value = "grey_neutral", label = "Silver" },
+    { value = "grey_dark", label = "Black" },
+]
+
+[[option]]
+feature = "hud-colors"
+id = "mode_color"
+label = "Mode name"
+description = "The small mode name at the top of a fight (ARCADE, SURVIVAL) and the mode's other texts: Practice's damage line, Force mode's score, the use percentages, the Team Battle texts and the after-game table's names. It does not paint the big names on the versus splash; the centred messages' colour paints those."
+group = "Jarkins / HUD Colours"
+type = "choice"
+default = "stock"
+choice = [
+    { value = "stock", label = "The game's own (default)" },
+    { value = "red_light", label = "Red - Light" },
+    { value = "red_neutral", label = "Red - Neutral" },
+    { value = "red_dark", label = "Red - Dark" },
+    { value = "orange_light", label = "Orange - Light" },
+    { value = "orange_neutral", label = "Orange - Neutral" },
+    { value = "orange_dark", label = "Orange - Dark" },
+    { value = "gold_light", label = "Gold - Light" },
+    { value = "gold_neutral", label = "Gold - Neutral" },
+    { value = "gold_dark", label = "Gold - Dark" },
+    { value = "yellow_light", label = "Yellow - Light" },
+    { value = "yellow_neutral", label = "Yellow - Neutral" },
+    { value = "yellow_dark", label = "Yellow - Dark" },
+    { value = "green_light", label = "Green - Light" },
+    { value = "green_neutral", label = "Green - Neutral" },
+    { value = "green_dark", label = "Green - Dark" },
+    { value = "blue_light", label = "Blue - Light" },
+    { value = "blue_neutral", label = "Blue - Neutral" },
+    { value = "blue_dark", label = "Blue - Dark" },
+    { value = "purple_light", label = "Purple - Light" },
+    { value = "purple_neutral", label = "Purple - Neutral" },
+    { value = "purple_dark", label = "Purple - Dark" },
+    { value = "pink_light", label = "Pink - Light" },
+    { value = "pink_neutral", label = "Pink - Neutral" },
+    { value = "pink_dark", label = "Pink - Dark" },
+    { value = "brown_light", label = "Brown - Light" },
+    { value = "brown_neutral", label = "Brown - Neutral" },
+    { value = "brown_dark", label = "Brown - Dark" },
+    { value = "grey_light", label = "White" },
+    { value = "grey_neutral", label = "Silver" },
+    { value = "grey_dark", label = "Black" },
+]
+
+[[option]]
+feature = "hud-colors"
+id = "stage_color"
+label = "Stage line"
+description = "The STAGE line at the top left of a fight, player one's text on the result screen, and Practice's DAMAGE word. The rest of Practice's combo popup keeps the game's own colour."
+group = "Jarkins / HUD Colours"
+type = "choice"
+default = "stock"
+choice = [
+    { value = "stock", label = "The game's own (default)" },
+    { value = "red_light", label = "Red - Light" },
+    { value = "red_neutral", label = "Red - Neutral" },
+    { value = "red_dark", label = "Red - Dark" },
+    { value = "orange_light", label = "Orange - Light" },
+    { value = "orange_neutral", label = "Orange - Neutral" },
+    { value = "orange_dark", label = "Orange - Dark" },
+    { value = "gold_light", label = "Gold - Light" },
+    { value = "gold_neutral", label = "Gold - Neutral" },
+    { value = "gold_dark", label = "Gold - Dark" },
+    { value = "yellow_light", label = "Yellow - Light" },
+    { value = "yellow_neutral", label = "Yellow - Neutral" },
+    { value = "yellow_dark", label = "Yellow - Dark" },
+    { value = "green_light", label = "Green - Light" },
+    { value = "green_neutral", label = "Green - Neutral" },
+    { value = "green_dark", label = "Green - Dark" },
+    { value = "blue_light", label = "Blue - Light" },
+    { value = "blue_neutral", label = "Blue - Neutral" },
+    { value = "blue_dark", label = "Blue - Dark" },
+    { value = "purple_light", label = "Purple - Light" },
+    { value = "purple_neutral", label = "Purple - Neutral" },
+    { value = "purple_dark", label = "Purple - Dark" },
+    { value = "pink_light", label = "Pink - Light" },
+    { value = "pink_neutral", label = "Pink - Neutral" },
+    { value = "pink_dark", label = "Pink - Dark" },
+    { value = "brown_light", label = "Brown - Light" },
+    { value = "brown_neutral", label = "Brown - Neutral" },
+    { value = "brown_dark", label = "Brown - Dark" },
+    { value = "grey_light", label = "White" },
+    { value = "grey_neutral", label = "Silver" },
+    { value = "grey_dark", label = "Black" },
+]
+
+[[option]]
+feature = "hud-colors"
+id = "wins_color"
+label = "Wins counter"
+description = "The wins counter in Survival: WINS:n at the top left and WIN:n at the bottom left. The top row also paints Practice's TOTAL DMG labels. Outside a fight the game's own words come back, so menus keep the game's colour."
+group = "Jarkins / HUD Colours"
+type = "choice"
+default = "stock"
+choice = [
+    { value = "stock", label = "The game's own (default)" },
+    { value = "red_light", label = "Red - Light" },
+    { value = "red_neutral", label = "Red - Neutral" },
+    { value = "red_dark", label = "Red - Dark" },
+    { value = "orange_light", label = "Orange - Light" },
+    { value = "orange_neutral", label = "Orange - Neutral" },
+    { value = "orange_dark", label = "Orange - Dark" },
+    { value = "gold_light", label = "Gold - Light" },
+    { value = "gold_neutral", label = "Gold - Neutral" },
+    { value = "gold_dark", label = "Gold - Dark" },
+    { value = "yellow_light", label = "Yellow - Light" },
+    { value = "yellow_neutral", label = "Yellow - Neutral" },
+    { value = "yellow_dark", label = "Yellow - Dark" },
+    { value = "green_light", label = "Green - Light" },
+    { value = "green_neutral", label = "Green - Neutral" },
+    { value = "green_dark", label = "Green - Dark" },
+    { value = "blue_light", label = "Blue - Light" },
+    { value = "blue_neutral", label = "Blue - Neutral" },
+    { value = "blue_dark", label = "Blue - Dark" },
+    { value = "purple_light", label = "Purple - Light" },
+    { value = "purple_neutral", label = "Purple - Neutral" },
+    { value = "purple_dark", label = "Purple - Dark" },
+    { value = "pink_light", label = "Pink - Light" },
+    { value = "pink_neutral", label = "Pink - Neutral" },
+    { value = "pink_dark", label = "Pink - Dark" },
+    { value = "brown_light", label = "Brown - Light" },
+    { value = "brown_neutral", label = "Brown - Neutral" },
+    { value = "brown_dark", label = "Brown - Dark" },
+    { value = "grey_light", label = "White" },
+    { value = "grey_neutral", label = "Silver" },
+    { value = "grey_dark", label = "Black" },
+]
+
+[[option]]
+feature = "hud-colors"
+id = "credit_color"
+label = "Placement and credits"
+description = "The credit line and the placement rows: the placement (5TH), the top-right CREDIT n and INSERT COIN, FREE PLAY / PUSH P1 START, the stage-time counter, and the after-game placement and times. Outside a fight the game's own words come back."
+group = "Jarkins / HUD Colours"
+type = "choice"
+default = "stock"
+choice = [
+    { value = "stock", label = "The game's own (default)" },
+    { value = "red_light", label = "Red - Light" },
+    { value = "red_neutral", label = "Red - Neutral" },
+    { value = "red_dark", label = "Red - Dark" },
+    { value = "orange_light", label = "Orange - Light" },
+    { value = "orange_neutral", label = "Orange - Neutral" },
+    { value = "orange_dark", label = "Orange - Dark" },
+    { value = "gold_light", label = "Gold - Light" },
+    { value = "gold_neutral", label = "Gold - Neutral" },
+    { value = "gold_dark", label = "Gold - Dark" },
+    { value = "yellow_light", label = "Yellow - Light" },
+    { value = "yellow_neutral", label = "Yellow - Neutral" },
+    { value = "yellow_dark", label = "Yellow - Dark" },
+    { value = "green_light", label = "Green - Light" },
+    { value = "green_neutral", label = "Green - Neutral" },
+    { value = "green_dark", label = "Green - Dark" },
+    { value = "blue_light", label = "Blue - Light" },
+    { value = "blue_neutral", label = "Blue - Neutral" },
+    { value = "blue_dark", label = "Blue - Dark" },
+    { value = "purple_light", label = "Purple - Light" },
+    { value = "purple_neutral", label = "Purple - Neutral" },
+    { value = "purple_dark", label = "Purple - Dark" },
+    { value = "pink_light", label = "Pink - Light" },
+    { value = "pink_neutral", label = "Pink - Neutral" },
+    { value = "pink_dark", label = "Pink - Dark" },
+    { value = "brown_light", label = "Brown - Light" },
+    { value = "brown_neutral", label = "Brown - Neutral" },
+    { value = "brown_dark", label = "Brown - Dark" },
+    { value = "grey_light", label = "White" },
+    { value = "grey_neutral", label = "Silver" },
+    { value = "grey_dark", label = "Black" },
+]
+
+[[option]]
+feature = "hud-colors"
+id = "gameover_color"
+label = "GAME OVER and intro card"
+description = "The small GAME OVER at the top right, and HI-SCORE at the top of the screen in Force mode. The intro card's NAMCO shares the same row, but it keeps the game's own colour, because this mod paints only in a fight."
+group = "Jarkins / HUD Colours"
+type = "choice"
+default = "stock"
+choice = [
+    { value = "stock", label = "The game's own (default)" },
+    { value = "red_light", label = "Red - Light" },
+    { value = "red_neutral", label = "Red - Neutral" },
+    { value = "red_dark", label = "Red - Dark" },
+    { value = "orange_light", label = "Orange - Light" },
+    { value = "orange_neutral", label = "Orange - Neutral" },
+    { value = "orange_dark", label = "Orange - Dark" },
+    { value = "gold_light", label = "Gold - Light" },
+    { value = "gold_neutral", label = "Gold - Neutral" },
+    { value = "gold_dark", label = "Gold - Dark" },
+    { value = "yellow_light", label = "Yellow - Light" },
+    { value = "yellow_neutral", label = "Yellow - Neutral" },
+    { value = "yellow_dark", label = "Yellow - Dark" },
+    { value = "green_light", label = "Green - Light" },
+    { value = "green_neutral", label = "Green - Neutral" },
+    { value = "green_dark", label = "Green - Dark" },
+    { value = "blue_light", label = "Blue - Light" },
+    { value = "blue_neutral", label = "Blue - Neutral" },
+    { value = "blue_dark", label = "Blue - Dark" },
+    { value = "purple_light", label = "Purple - Light" },
+    { value = "purple_neutral", label = "Purple - Neutral" },
+    { value = "purple_dark", label = "Purple - Dark" },
+    { value = "pink_light", label = "Pink - Light" },
+    { value = "pink_neutral", label = "Pink - Neutral" },
+    { value = "pink_dark", label = "Pink - Dark" },
+    { value = "brown_light", label = "Brown - Light" },
+    { value = "brown_neutral", label = "Brown - Neutral" },
+    { value = "brown_dark", label = "Brown - Dark" },
+    { value = "grey_light", label = "White" },
+    { value = "grey_neutral", label = "Silver" },
+    { value = "grey_dark", label = "Black" },
+]
+
+[[plugin]]
+feature = "hud-colors"
+id = "jarkins.hud-colours"
+
+[[feature]]
 id = "toggle-one-hit-ko"
 name = "1-Hit K.O."
-description = "Every hit that lands ends the round. A life that falls is set to zero on the frame it falls, so the game runs its own K.O. - a jab, a throw or the first frame of a launcher all finish it from a full bar, and a multi-hit move cannot end the round twice because there is nothing left to take. It counts what landed from the health bar, so it works for every character and every mode with a fight. Only while a fight is drawn: menus, movies and the results screen are untouched. Off by default. Restart after toggling."
+description = "Every hit that lands ends the round. The bar drops to zero on the frame the hit lands, so the game plays its own K.O. A jab, a throw or the first frame of a launcher all finish it from a full bar. Works for every character and every mode with a fight; menus, movies and the results screen are untouched. Off by default. Restart after toggling."
 group = "Jarkins / Fun Toggles"
 default_enabled = false
 
@@ -215,7 +949,7 @@ id = "tekken3.toggle-ohko"
 [[feature]]
 id = "toggle-damage"
 name = "Damage Multiplier"
-description = "Scales the damage a hit actually takes: 200% takes the hit's own damage again out of what is left, 50% gives half of it back. Measured from the health bar - the fall a hit makes - so it counts what landed rather than what was meant to, for every character and every move, and it never touches a hit that was blocked because nothing falls. Application order: if the multiplier reaches zero, the round ends as the game's own K.O. The side setting leaves one player's hits unscaled, which is how the training side is kept honest. Only while a fight is drawn. Off by default. Restart after toggling."
+description = "Multiplies the damage each hit takes: at 200% a hit takes twice its damage, at 50% half. It reads the fall of the health bar, so it works for every character and move, and a blocked hit is untouched. If a scaled hit comes to zero damage, the round ends as the game's own K.O. The side setting leaves one player's hits at the game's own damage. Only while a fight is drawn. Off by default. Restart after toggling."
 group = "Jarkins / Fun Toggles"
 default_enabled = false
 
@@ -223,7 +957,7 @@ default_enabled = false
 feature = "toggle-damage"
 id = "percent"
 label = "Damage"
-description = "The share of a hit's damage that is taken, 1% to 300%. Below 100% the difference is given back to the bar (capped at full). At 100% the game is untouched. Any number from 1 to 300 can be typed."
+description = "How much of a hit's damage is taken, 1% to 300%. Below 100% the missing part is given back to the bar, up to full health. At 100% the game is untouched. Any number from 1 to 300 can be typed."
 group = "Jarkins / Fun Toggles"
 type = "integer"
 min = 1
@@ -236,7 +970,7 @@ presets = [25, 50, 75, 100, 150, 200, 300]
 feature = "toggle-damage"
 id = "side"
 label = "Whose hits"
-description = "Which player's hits the multiplier applies to. Both is the default; one side keeps the game's own damage, which is what a training setup wants."
+description = "Whose hits the multiplier applies to. Both is the default; leave one side alone to keep that side's damage at the game's own, which is what a training setup wants."
 group = "Jarkins / Fun Toggles"
 type = "choice"
 default = "both"
@@ -253,7 +987,7 @@ id = "tekken3.toggle-damage"
 [[feature]]
 id = "toggle-turbo"
 name = "Turbo"
-description = "Runs the fight faster than the game's own 60 frames a second. The chosen rate is requested from the runtime while a fight is being drawn and the game's own pace comes back the moment one is not, so menus, movies, the VS screen and the results screen all run at 60 as they always did. Audio follows the machine, so at speed the voices and the music run fast with it; this is a speed change, not a presentation effect. Off by default. Restart after toggling."
+description = "Runs the fight faster than the game's normal 60 frames a second. The faster pace is used only while a fight is drawn; menus, movies, the VS screen and the results screen keep the normal pace. Sound follows the machine, so voices and music run fast with it. Off by default. Restart after toggling."
 group = "Jarkins / Fun Toggles"
 default_enabled = false
 
@@ -261,7 +995,7 @@ default_enabled = false
 feature = "toggle-turbo"
 id = "speed"
 label = "Speed"
-description = "How many native frames a second the fight runs at: 90 is one and a half times the game's pace, 120 is double, 180 is triple."
+description = "How many frames a second the fight runs at: 90 is 1.5 times the normal pace, 120 is double, 180 is triple."
 group = "Jarkins / Fun Toggles"
 type = "choice"
 default = "120"
@@ -274,7 +1008,7 @@ choice = [
 [[feature]]
 id = "toggle-health"
 name = "Health Multiplier"
-description = "Makes a fighter's health last longer than the game's own: at 200% a hit takes half of what it took, at 300% a third, and below 100% the hit is dealt again in proportion. It is measured from the health bar's own fall, so it covers every character and every move, a blocked hit is untouched because nothing falls, and the game's own K.O. is still what ends the round. The side setting names whose health is scaled, so a training setup can leave one side at the game's own life. A hit that empties the bar is the game's own K.O. and is never healed back, so every round can still end. The health numbers read the scaled total - 200 at 200% - and a hit still costs its own damage in the number. Works alongside the damage multiplier - both are applied to the same hit - and only while a fight is drawn. Off by default. Restart after toggling."
+description = "Makes health last longer than the game's own: at 200% a hit takes half its damage, at 300% a third, and below 100% a hit takes more. It reads the fall of the health bar, so it covers every character and move, and a blocked hit is untouched. The game's own K.O. still ends the round: a hit that empties the bar ends it and is never healed back. The side setting leaves one side at the game's own health. The health numbers show the scaled total (200 at 200%), and each hit still takes its own damage from it. Works together with the Damage Multiplier. Only while a fight is drawn. Off by default. Restart after toggling."
 group = "Jarkins / Fun Toggles"
 default_enabled = false
 
@@ -282,7 +1016,7 @@ default_enabled = false
 feature = "toggle-health"
 id = "percent"
 label = "Health"
-description = "How much a full bar is worth, 1% to 300%. 200% takes half the damage, 300% a third; below 100% a hit takes more than it dealt. At 100% the game is untouched. Any number from 1 to 300 can be typed."
+description = "How much a full bar is worth, 1% to 300%. 200% takes half the damage, 300% a third; below 100% a hit takes more. At 100% the game is untouched. Any number from 1 to 300 can be typed."
 group = "Jarkins / Fun Toggles"
 type = "integer"
 min = 1
@@ -295,7 +1029,7 @@ presets = [25, 50, 75, 100, 150, 200, 300]
 feature = "toggle-health"
 id = "side"
 label = "Whose health"
-description = "Which player's health the multiplier applies to. Both is the default; one side keeps the game's own health, which is what a training setup wants."
+description = "Whose health the multiplier applies to. Both is the default; leave one side alone to keep that side's health at the game's own, which is what a training setup wants."
 group = "Jarkins / Fun Toggles"
 type = "choice"
 default = "both"

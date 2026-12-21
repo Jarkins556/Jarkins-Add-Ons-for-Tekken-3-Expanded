@@ -1,0 +1,4 @@
+card HIEROPHANT GREEN
+character 4
+model 3
+glow 0x082A14 0x1C9E56

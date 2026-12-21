@@ -3,7 +3,7 @@ id = "jarkins.guest.devil-red-p1"
 version = "0.1.0"
 name = "RED DEMON"
 author = "Jarkins"
-description = "RED DEMON for Devil: its P1 costume. Pick its L1 gallery card to wear it; restart after toggling."
+description = "RED DEMON is Devil's P1 costume, with its own model and textures. Red skin with curved horns, bat wings, red eyes and a red chest mark. Pick its L1 gallery card to wear it. It is on by default; switch it under Jarkins > Skin Mods, in the Devil section, and restart after toggling."
 resolver = "declarative"
 save_compatibility = "shared"
 
@@ -13,7 +13,7 @@ game_id = "SLUS-00402"
 [[feature]]
 id = "skin"
 name = "RED DEMON"
-description = "RED DEMON, Devil's P1 costume model and textures."
+description = "Devil's P1 costume: red skin with curved horns, bat wings, red eyes and a red chest mark. Picked with its L1 gallery card."
 group = "Jarkins / Skin Mods / 34 Devil"
 default_enabled = true
 

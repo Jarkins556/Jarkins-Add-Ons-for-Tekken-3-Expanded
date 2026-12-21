@@ -1,0 +1,22 @@
+format_version = 5
+id = "jarkins.skin.yoshi-sunburst-p4"
+version = "0.1.0"
+name = "SUNBURST CHAMPION"
+author = "Jarkins"
+description = "A skin pack for Yoshimitsu: his P4 armor as the Sunburst Champion. Polished gold plate armor, crimson and gold ornate guards, an ivory white tabard with a red-gold sun emblem on the front and back, a hair plume that fades from red at the head to white at the tips, a golden mask and a white-hot gold sword with a matching gold glow. Pick its L1 gallery card to wear it. It is on by default; switch it under Jarkins > Skin Mods, in the Yoshimitsu section, and restart after toggling."
+resolver = "declarative"
+save_compatibility = "shared"
+
+[[target]]
+game_id = "SLUS-00402"
+
+[[feature]]
+id = "skin"
+name = "SUNBURST CHAMPION"
+description = "Yoshimitsu's P4 armor as the Sunburst Champion: gold plate armor, crimson and gold guards, an ivory white tabard with a red-gold sun emblem, a red-to-white hair plume, a golden mask and a white-hot gold sword. Picked with its L1 gallery card."
+group = "Jarkins / Skin Mods / 05 Yoshimitsu"
+default_enabled = true
+
+[[plugin]]
+feature = "skin"
+id = "jarkins.skin.yoshi-sunburst-p4"

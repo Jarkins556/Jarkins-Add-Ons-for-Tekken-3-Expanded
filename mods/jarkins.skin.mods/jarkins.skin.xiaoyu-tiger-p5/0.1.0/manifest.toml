@@ -1,0 +1,22 @@
+format_version = 5
+id = "jarkins.skin.xiaoyu-tiger-p5"
+version = "0.1.0"
+name = "TIGER SCHOOL"
+author = "Jarkins"
+description = "A skin pack for Xiaoyu: her P5 school uniform as Tiger School. Tiger-orange with black stripes on the shirt body and puffy sleeves, a black sailor collar with a tiger-orange outline, a black chest bow, a black plaid skirt, tiger-striped knee socks, orange-and-black hair scrunchies, and black shoes with tiger-orange soles. Her face, hair and skin stay as they are. Pick its L1 gallery card to wear it. It is on by default; switch it under Jarkins > Skin Mods, in the Xiaoyu section, and restart after toggling."
+resolver = "declarative"
+save_compatibility = "shared"
+
+[[target]]
+game_id = "SLUS-00402"
+
+[[feature]]
+id = "skin"
+name = "TIGER SCHOOL"
+description = "Xiaoyu's P5 school uniform as Tiger School: tiger-orange shirt body and puffy sleeves with black stripes, black sailor collar with a tiger-orange outline, black chest bow, black plaid skirt, tiger-striped knee socks, and black shoes with tiger-orange soles. Picked with its L1 gallery card."
+group = "Jarkins / Skin Mods / 08 Xiaoyu"
+default_enabled = true
+
+[[plugin]]
+feature = "skin"
+id = "jarkins.skin.xiaoyu-tiger-p5"

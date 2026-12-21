@@ -1,0 +1,4 @@
+card MIDNIGHT TEMPLAR
+character 4
+model 3
+glow 0x1C2C3C 0x486890

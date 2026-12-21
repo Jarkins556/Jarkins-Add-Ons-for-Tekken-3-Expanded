@@ -1,11 +1,11 @@
-JARKINS for Tekken 3 Expanded - ALPHA 0.3.1
+JARKINS for Tekken 3 Expanded - ALPHA 0.4.0
 ==========================================
 
 An add-on for Tekken 3 Expanded. This alpha ships two finished mods and nothing
-else: Jarkins Lab (the Input Display and the Damage Readouts, plus four switches
-that change the fight itself) and Skin Mods (costume packs for the stock fighters
-and for the guest characters, each listed in the select screen's costume
-gallery). It installs the same way TMST does - drag its folder into the
+else: Jarkins Lab (the Input Display, the Damage Readouts and HUD Colours, plus
+four switches that change the fight itself) and Skin Mods (costume packs for the
+stock fighters and for the guest characters, each listed in the select screen's
+costume gallery). It installs the same way TMST does - drag its folder into the
 Expanded's own addons folder - and sits beside TMST (or any other add-on)
 without touching it.
 
@@ -61,6 +61,19 @@ WHAT IS IN IT (only what is finished)
                                 bottom of Practice, in the move list's notation.
                                 Damage Readouts - the combo counter, its damage
                                 and the exact health left, in real matches.
+
+               Jarkins / HUD    HUD Colours - the fight's own HUD repainted in
+               Colours          colours you pick: the health bars (fill, drained
+                                part and frame), the round timer, the centred
+                                messages, the round pips, the Team Battle
+                                figures, the name plates, the mode name, the
+                                stage line, the wins counter, the placement and
+                                credits, and the GAME OVER line. Fifteen
+                                settings, each its own colour, or "Every setting
+                                at once" for the whole HUD in one pick. A
+                                setting on "The game's own" stays exactly as
+                                the game drew it.
+
                Jarkins / Fun    Four switches, each off until you turn it on:
                Toggles          1-hit K.O., damage multiplier, health multiplier
                                 and turbo. They act only while a fight is being
@@ -71,10 +84,18 @@ WHAT IS IN IT (only what is finished)
                 Mods             and the guest characters alike.
 
                                Stock fighters:
-                                 Jin        BLUE & BLACK
+                                 Jin        BLUE & BLACK, DEVIL JIN,
+                                            RED FLAME STORM, TIGER SCHOOL
                                  Julia      CHEIF'S CHEIF, PINK & BLACK,
                                             ARTIC CAMO, WILDFIRE CAMO
                                  King       BLACK & RED
+                                 Xiaoyu     RED FLAME STORM, TIGER SCHOOL
+                                 Yoshimitsu CRIMSON ONI, FROST WRAITH,
+                                            SAKURA DUELIST, AMETHYST REGENT,
+                                            CRIMSON JUDGE, GLACIER PALADIN,
+                                            HIEROPHANT GREEN, IMPERIAL DRAGON,
+                                            IVORY CRUSADER, MIDNIGHT TEMPLAR,
+                                            ROYAL PALADIN, SUNBURST CHAMPION
 
                                Guest characters:
                                  Kazuya     CHECKERED SUIT, DEVIL KAZUYA,
@@ -88,15 +109,15 @@ WHAT IS IN IT (only what is finished)
                                  Tetsujin   RAINBOW P2
 
                                Every pack ships switched on, and so do the two
-                               readouts; the four Fun Toggles start off. Two
-                               packs of one costume cannot both be worn, so for
-                               the five costumes two packs share the add-on names
-                               the one the launch shows: Angel P2 SAPPHIRE &
-                               SILVER, Angel P3 UNKNOWN P3, Kazuya P2 JOKER
-                               2019, Kazuya P3 DEVIL KAZUYA, Devil P3 HUMAN P3.
-                               Where the game already has its own copy of that
-                               costume (Kazuya's P2 import) the imported one is
-                               what you see.
+                               readouts and HUD Colours; the four Fun Toggles
+                               start off. Two packs of one costume cannot both
+                               be worn, so for the five costumes two packs share
+                               the add-on names the one the launch shows: Angel
+                               P2 SAPPHIRE & SILVER, Angel P3 UNKNOWN P3, Kazuya
+                               P2 JOKER 2019, Kazuya P3 DEVIL KAZUYA, Devil P3
+                               HUMAN P3. Where the game already has its own copy
+                               of that costume (Kazuya's P2 import) the imported
+                               one is what you see.
 
                                A stock pack repaints one costume of one fighter; a
                                guest pack supplies the costume's model, so a guest
@@ -131,40 +152,40 @@ WHAT IS IN IT (only what is finished)
   cannot be written stops that step, and the add-on is left out of that build:
   the setup log says why.
 
-WHAT CHANGED SINCE 0.2.0
+WHAT CHANGED SINCE 0.3.1
 ------------------------
-  - Skin Mods are new: six stock-fighter packs and sixteen guest-character
-    costume packs, all of their gallery cards, and the switches that turn each
-    one on and off on its own.
-  - Four Fun Toggles are new in Jarkins Lab.
-  - The 6 Costume Slots Mod is gone: no name plate colouring and no sixth
-    costume, and the select screen's colours are the game's own again. A pack is
-    picked in the costume gallery (hold L1 there) or with a guest's key.
-  - Upgrading from 0.2.0 needs Tekken 3 Expanded 1.6.0 first: a source that
-    still carries 0.2.0's change is left as it is, and the window says so.
-  - Every pack ships switched on, and so do the two readouts; the four Fun
-    Toggles start off.
-  - Two packs that share a costume: the add-on now writes down which one the
-    launch shows, instead of taking the last one by folder name.
-  - The readouts' 0 and O: the white line inside the glyphs is twice as thick,
-    grown outwards, so the digits read at a glance. Nothing else in the font or
-    the layout moved.
-  - Every card the gallery lists from this add-on now reads EXTRA COSTUME.
-  - The card you pick in the costume gallery is the pack that loads: the
-    chosen pack is named to the model loader when the card is chosen, so
-    Kazuya's CHECKERED SUIT no longer comes out as JOKER 2019.
-  - Julia's WILDFIRE CAMO face keeps her eyes. Every face piece carries the
-    game's own open or shut expression, and the rule sits in the pack's
-    build, so a rebuilt pack keeps them too.
+  - HUD Colours is new in Jarkins Lab: fifteen colour settings for the fight's
+    own HUD, and "Every setting at once" to colour the whole HUD in one pick.
+  - Seventeen new skin packs for the stock fighters: three for Jin (DEVIL JIN,
+    RED FLAME STORM, TIGER SCHOOL), two for Xiaoyu (RED FLAME STORM, TIGER
+    SCHOOL) and twelve for Yoshimitsu (CRIMSON ONI, FROST WRAITH and SAKURA
+    DUELIST on P3; AMETHYST REGENT, CRIMSON JUDGE, GLACIER PALADIN, HIEROPHANT
+    GREEN, IMPERIAL DRAGON, IVORY CRUSADER, MIDNIGHT TEMPLAR, ROYAL PALADIN and
+    SUNBURST CHAMPION on P4).
+  - A guest pack's switch is now obeyed: switched off, the pack puts nothing in
+    mods\ttt1, and its card or guest key installs nothing, so a costume the game
+    imported shows the imported one again. Switched on, the pack supplies its
+    costume as before.
+  - A guest costume's own file is saved to mods\jarkins-stock before a pack can
+    replace it, so the game's imported costume is kept.
+  - The guest keys stay quiet while TMST's Skin Selector is on, so a press the
+    selector uses is not read as a guest key.
+  - The Damage Readouts draw in the game's own HUD lettering, the font of the
+    STAGE line and the timer.
+  - With TMST's next release, extra skin packs work in VS+ and Practice too.
+    That fix is in TMST, not in this add-on.
+  - With TMST's next release, TMST's Skin Selector no longer lists a costume
+    twice when a pack already supplies it (Tetsujin P2, Devil P3, Angel P2 and
+    the rest). That fix is in TMST too.
 
 NOT IN THIS ALPHA
 -----------------
   Unfinished work is kept out of the download, so nothing half-wired shows up in
   the Mods page: the training tools (dummy, combo trials, frame data), replays,
-  the HUD colour customizer, party modifiers, Theater, the modes packages, the
-  announcer, the jukebox package and the boot banner all come later. What is in the download is the whole add-on: the
-  two mods above, the C sources they run, and the window that builds them into
-  the game.
+  party modifiers, Theater, the modes packages, the announcer, the jukebox
+  package and the boot banner all come later. What is in the download is the
+  whole add-on: the two mods above, the C sources they run, and the window that
+  builds them into the game.
 
 WHAT YOU NEED
 -------------
@@ -239,8 +260,8 @@ WHAT IS IN THE FOLDER
   addon.cmake           read by the Expanded's build: links the C sources into
                         the game and stages the packages beside it.
   cmake\                the gallery catalogue step addon.cmake runs.
-  src\                  the C sources (overlay, input display, damage, the fun
-                        toggles, skin packs).
+  src\                  the C sources (overlay, input display, damage, HUD
+                        colours, the fun toggles, skin packs).
   core-src\             the game's own src\ the hooks are written into, with
                         shape.txt: the two src\ generations setup may write it
                         over (the base, and this release's).

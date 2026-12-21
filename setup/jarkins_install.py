@@ -59,16 +59,21 @@ sys.path.insert(0, str(root / 'addons' / mine / 'setup'))
 try:
     import jarkins_install as page
     page.ensure_hud_hook(root, backend)
+    print(page.ensure_core_sources(root), flush=True)
     print(page.ensure_runtime(root), flush=True)
     print(page.ensure_r1_bind(root), flush=True)
     print(page.ensure_guest_costumes(root), flush=True)
     print(page.ensure_guest_cards(root), flush=True)
-    print(page.ensure_core_sources(root), flush=True)
     print(page.ensure_pack_files(), flush=True)
     backend.update_install()
 except Exception as error:
     import traceback
     backend.log_line(traceback.format_exc())
+    try:
+        page.restore_game_backups(root)
+        print('Jarkins: the game files it changed were put back as they were before.', flush=True)
+    except OSError:
+        pass
     backend.emit('error', message=str(error) if isinstance(error, backend.SetupError)
                  else 'Setup stopped unexpectedly. See ' + str(backend.STATE / 'setup.log') + '.')
     sys.exit(1)
@@ -148,8 +153,10 @@ def ensure_hud_hook(root: Path, backend) -> None:
         return
     print('Checking the HUD hook  The readouts and the plate colours need the game to call it.', flush=True)
     try:
-        if write_hud_hook(toml):
-            print('Added the HUD hook to game.toml  The game is generated again with it.', flush=True)
+        if not hud_hook_in_toml(toml):
+            backup_game_file(root, 'game.toml')
+            if write_hud_hook(toml):
+                print('Added the HUD hook to game.toml  The game is generated again with it.', flush=True)
     except OSError as error:
         raise RuntimeError(f'game.toml could not be written ({error})') from error
     if hud_hook_present(root):
@@ -198,8 +205,9 @@ def ensure_hud_hook(root: Path, backend) -> None:
 #
 # Expanded 1.6.0 rewrote this file - headers split out, raw addresses replaced by
 # its named constants, the DR content reworked, the French comments translated -
-# and this add-on's patch is written against that text: PATCH_EDITS is generated
-# from a stock 1.6.0 file and from the patched file this build is played with, so
+# and 1.6.5 keeps that layout. This add-on's patch is written against it:
+# PATCH_EDITS is generated
+# from a stock 1.6.5 file and from the patched file this build is played with, so
 # applying it to a stock file reproduces that file byte for byte.
 #
 # There is no ladder of lanes any more, and nothing to lift. 0.3.0's patch had a
@@ -211,7 +219,7 @@ def ensure_hud_hook(root: Path, backend) -> None:
 # real problem. A file carrying one is recognised (R1_OLDER) and left untouched.
 CORE_SOURCE = 'src/tekken3_native_moves.c'
 # A stock file this patch was written against: R1's third costume and the five
-# bindings, as 1.6.0 has them.
+# bindings, as 1.6.5 has them.
 R1_STOCK = ('enum { THIRD_COSTUME_KEYS=PAD_R1 };', 'pick==PAD_CIRCLE?3:4)')
 # 1.6.0's own names for two of the select words the patch reads. Only 1.6.0 has
 # them, which is how a stock file of an older Expanded is told apart from one
@@ -227,7 +235,7 @@ R1_OLDER = ('jarkins_sixth_slot_enabled', 'PAD_R3?5:4', 'pick==PAD_R1?5:4',
             'tekken3_native_moves_injecting')
 
 # The patch this add-on writes now: no R3, no sixth costume. Generated from the
-# stock 1.6.0 file and from the patched one this build is played with, so
+# stock 1.6.5 file and from the patched one this build is played with, so
 # applying the set to a stock file reproduces that file byte for byte.
 PATCH_EDITS = (
     (
@@ -381,14 +389,14 @@ int tekken3_native_model_variant(unsigned slot,unsigned id,unsigned costume) {
 """,
     ),
     (
-        r"""        fprintf(stderr,"Native models: Anna's third costume given back\n");
+        r"""        LOG_AS(INFO, "Native models", "Anna's third costume given back");
     }
 }
 uint16_t tekken3_native_moves_input(int player,uint16_t buttons) {
     static uint16_t previous[2]={0xffff,0xffff},raw_previous[2]={0xffff,0xffff};
     if(player<0 || player>1)return buttons;
 """,
-        r"""        fprintf(stderr,"Native models: Anna's third costume given back\n");
+        r"""        LOG_AS(INFO, "Native models", "Anna's third costume given back");
     }
 }
 /* Whether the word handed to the game is one this card injected (the outfit
@@ -427,7 +435,7 @@ uint16_t tekken3_native_moves_input(int player,uint16_t buttons) {
     }
     if(card[slot] && confirmed(slot)) {            /* the clock picked for it */
         unsigned id=cursor_character(slot);
-        fprintf(stderr,"Native moves: P%u picked by the clock, %s moves\n",slot+1,moves_name(id,wants(slot)));
+        LOG_INFO("P%u picked by the clock, %s moves",slot+1,moves_name(id,wants(slot)));
 """,
         r"""        inject[slot]--;
         return (uint16_t)~injecting[slot];
@@ -435,7 +443,7 @@ uint16_t tekken3_native_moves_input(int player,uint16_t buttons) {
     if(bench()>=0 || !active() || !selector_open()){close_cards();hold[p]=0;return buttons;}
     if(card[slot] && confirmed(slot)) {            /* the clock picked for it */
         unsigned id=cursor_character(slot);
-        fprintf(stderr,"Native moves: P%u picked by the clock, %s moves\n",slot+1,moves_name(id,wants(slot)));
+        LOG_INFO("P%u picked by the clock, %s moves",slot+1,moves_name(id,wants(slot)));
 """,
     ),
     (
@@ -460,15 +468,10 @@ uint16_t tekken3_native_moves_input(int player,uint16_t buttons) {
 """,
     ),
     (
-        r"""    return tekken3_native_moves_set(p,TEKKEN3_T3_MOKUJIN,pool[k].key,pool[k].moveset,pool[k].source);
-}
-int tekken3_mokujin_kin(unsigned p){return p<2 && mokujin_dr[p]?mokujin_kin[p]:-1;}
-static void choose(unsigned p,unsigned id) {
+        r"""static void choose(unsigned p,unsigned id) {
+    read_natives();                         /* before any card opened: the CPU's draw, a bench */
 """,
-        r"""    return tekken3_native_moves_set(p,TEKKEN3_T3_MOKUJIN,pool[k].key,pool[k].moveset,pool[k].source);
-}
-int tekken3_mokujin_kin(unsigned p){return p<2 && mokujin_dr[p]?mokujin_kin[p]:-1;}
-/* A skin pack's card names a skin, not a costume, but the game still builds the
+        r"""/* A skin pack's card names a skin, not a costume, but the game still builds the
  * fighter's model from TEKKEN3_FIGHTER_COSTUMES. On a native with no TTT1 model for
  * that costume (King's Start, costume 2) the header it builds is empty (parts 0):
  * the actor then animates through pointers that were never filled, and the
@@ -511,6 +514,7 @@ static void pack_card_costume(unsigned p,unsigned id) {
      * tekken3_native_model_variant), which needs no change to the word. */
 }
 static void choose(unsigned p,unsigned id) {
+    read_natives();                         /* before any card opened: the CPU's draw, a bench */
 """,
     ),
     (
@@ -562,9 +566,9 @@ GUEST_EDITS = (
 """,
     ),
     (
-        r"""    portraits_tick(state);
+        r"""    tekken3_roster_portraits_tick(state);
 """,
-        r"""    portraits_tick(state);
+        r"""    tekken3_roster_portraits_tick(state);
     gallery_character(state);
 """,
     ),
@@ -593,9 +597,45 @@ void tekken3_ttt1_roster_tick(void) {
     ),
 )
 
+# The game files this add-on changes are copied here first, so a failed build or a
+# removal can put them back (the Expanded's "free up disk space" deletes the Expanded's
+# own workspace/, not the add-on's). restore_game_backups() puts them all back; the
+# window runs it when its build fails, and `jarkins_install.py --restore` does the same.
+BACKUP_DIR = ADDON / 'workspace' / 'game-backup'
+
+
+def backup_game_file(root: Path, relative: str) -> None:
+    """Keep the first copy of a game file before the add-on changes it."""
+    target = BACKUP_DIR / relative
+    if target.is_file():
+        return
+    try:
+        data = (root / relative).read_bytes()
+    except OSError:
+        return
+    target.parent.mkdir(parents=True, exist_ok=True)
+    target.write_bytes(data)
+
+
+def restore_game_backups(root: Path) -> str:
+    """Put every game file this add-on changed back as it was before."""
+    if not BACKUP_DIR.is_dir():
+        return 'Backups  there is no copy of the game files to put back.'
+    restored = 0
+    for backup in sorted(BACKUP_DIR.rglob('*')):
+        if not backup.is_file():
+            continue
+        relative = backup.relative_to(BACKUP_DIR)
+        target = root / relative
+        target.parent.mkdir(parents=True, exist_ok=True)
+        target.write_bytes(backup.read_bytes())
+        restored += 1
+    return f'Backups  {restored} game file(s) put back as they were before the add-on changed them.'
+
+
 def r1_state(text: str) -> str:
-    """'patched' (this add-on's whole patch, on 1.6.0's source), 'stock' (a stock
-    1.6.0 file this patch was written against), 'older' (a file carrying an older
+    """'patched' (this add-on's whole patch, on 1.6.5's source), 'stock' (a stock
+    1.6.5 file this patch was written against), 'older' (a file carrying an older
     install of this add-on, or the stock source of an older Expanded: neither can
     be patched from here) or 'unknown' (not one this add-on knows)."""
     if all(marker in text for marker in R1_PATCHED + R1_EXPANDED) and 'PAD_R3' not in text:
@@ -628,7 +668,7 @@ def r1_source(text: str) -> str:
 def ensure_r1_bind(root: Path) -> str:
     """The add-on's patch of <Expanded>/src/tekken3_native_moves.c: the key that
     picked each fighter and the model rules the skin packs need. Returns the line
-    for the window and the log; the file is written only when it is a stock 1.6.0
+    for the window and the log; the file is written only when it is a stock 1.6.5
     file every edit applies to, and its line endings are kept as they are."""
     path = root / CORE_SOURCE
     try:
@@ -642,7 +682,7 @@ def ensure_r1_bind(root: Path) -> str:
         return 'Native moves  the source already carries the add-on\'s patch: nothing to do.'
     if state == 'older':
         return ('Native moves  this Expanded is older than this add-on needs (its '
-                + CORE_SOURCE + ' is not 1.6.0\'s): run "Setup Tekken 3.cmd" to update '
+                + CORE_SOURCE + ' is not 1.6.5\'s): run "Setup Tekken 3.cmd" to update '
                 'Tekken 3 Expanded, then open this again. The source is left as it is.')
     if state == 'unknown':
         return ('Native moves  this Expanded\'s ' + CORE_SOURCE + ' is not one this add-on knows: '
@@ -651,6 +691,7 @@ def ensure_r1_bind(root: Path) -> str:
         patched = r1_source(text)
     except ValueError as error:
         return f'Native moves  not added ({error}): the source is left as it is.'
+    backup_game_file(root, CORE_SOURCE)
     with open(path, 'w', encoding='utf-8', newline='') as f:
         f.write(patched.replace('\n', eol))
     return 'Native moves  the add-on\'s patch written into the game\'s own source: the build compiles it in.'
@@ -688,19 +729,20 @@ def ensure_guest_cards(root: Path) -> str:
         patched = _edits(text, GUEST_EDITS, 'the guest cards')
     except ValueError as error:
         return f'Guest cards  not added ({error}): the roster is left as it is.'
+    backup_game_file(root, GUEST_SOURCE)
     with open(path, 'w', encoding='utf-8', newline='') as f:
         f.write(patched.replace('\n', eol))
     return 'Guest cards  the roster names each cursor\'s guest to the L1 gallery: the build compiles it in.'
 
 
 # The runtime pieces the add-on builds on, which an older Expanded does not have: the
-# gallery API the roster's guest wiring and the sixth costume slot call, the Jin and King
-# slots its packs use, and the renderer's skin-pack readers. The add-on's own src/ and its
-# patch of src/tekken3_native_moves.c call them, so an older tree does not compile past
-# them. <addon>/runtime/ holds the four files, and they go in only over the one stock
-# shape they were taken forward from - a tree that already carries them, or that is
-# newer, is left alone. The setup step runs after the Expanded's update has extracted its
-# own files again.
+# ten-slot gallery API the roster's guest cards and the skin packs call (stock's seven
+# slots plus Jin, King and Yoshimitsu), and the renderer's skin-pack readers. The add-on's
+# own src/ and its patch of src/tekken3_native_moves.c call them, so an older tree does
+# not compile past them. <addon>/runtime/ holds the four files, and they go in only over
+# the one stock shape they were taken forward from - a tree that already carries them, or
+# that is newer, is left alone. The setup step runs after the Expanded's update has
+# extracted its own files again.
 RUNTIME_DIR = 'runtime'
 RUNTIME_FILES = (
     'psxrecomp/runtime/include/tekken3_outfits.h',
@@ -708,11 +750,19 @@ RUNTIME_FILES = (
     'psxrecomp/runtime/include/gpu_gl_renderer.h',
     'psxrecomp/runtime/src/gpu_gl_renderer.c',
 )
-# The seven-slot gallery of the Expanded these copies were taken forward from. Anything
-# else is not something they can be dropped into: the slots after Heihachi are what the
-# add-on's packs index, and they have to sit in the enum the renderer's shader kinds use.
+# The ten-slot gallery these copies were taken forward from (1.6.5's stock seven plus
+# Jin, King and Yoshimitsu). Anything else is not something they can be dropped into:
+# the slots after Heihachi are what the add-on's packs index, and they have to sit in
+# the enum the renderer's shader kinds use.
 RUNTIME_HEADER = 'psxrecomp/runtime/include/tekken3_outfits.h'
-RUNTIME_SHAPE = 'T3_SKIN_HEIHACHI, T3_SKIN_COUNT }'
+# The stock 1.6.5 copies of the four files. All four must match before any one is
+# written: a tree that has changed one of them is left as it is.
+RUNTIME_STOCK = {
+    'psxrecomp/runtime/include/tekken3_outfits.h': '4440d17fafb9ad19ed074c0eaf58320992e421b62e440f2788015337e6a83c8c',
+    'psxrecomp/runtime/src/tekken3_outfits.c': '9b0ea90feceac37cc5e74d85b7beee44a7991ea160e029b8dca9a143a717604e',
+    'psxrecomp/runtime/include/gpu_gl_renderer.h': 'fffdd59f767950e15bea26492c015292d883adc6ccbb1e44906be51a42df6348',
+    'psxrecomp/runtime/src/gpu_gl_renderer.c': 'a30e6b0efb3e4add2a6d7cfc3afeab886d7dfe3b611039188c29857435fdc5eb',
+}
 
 # The Expanded's own src/, as this release was built from. The add-on's hooks live
 # in the game's core source - the guest costume keys are read in
@@ -722,23 +772,29 @@ RUNTIME_SHAPE = 'T3_SKIN_HEIHACHI, T3_SKIN_COUNT }'
 # differ into src/ before the build.
 CORE_DIR = 'core-src'
 
-# A skin card replaced a player's guest costume files in mods/ttt1: the roster reads them
-# again, the way a change of guest does. Its only caller is the add-on's own
-# jarkins_skins.c, which declares it itself, so the roster's definition is all it needs.
-COSTUME_SOURCE = 'src/tekken3_ttt1_roster.c'
+# A skin card replaced a player's guest costume files in mods/ttt1: the catalog reads them
+# again, the way a change of guest does (1.6.5 keeps select_guest() and bump() there).
+# Its only caller is the add-on's own jarkins_skins.c, which declares it itself, so the
+# catalog's definition is all it needs.
+COSTUME_SOURCE = 'src/tekken3_ttt1_catalog.c'
 COSTUME_MARK = 'tekken3_guest_costume_files_changed'
 COSTUME_EDITS = (
     (
-        r"""void tekken3_ttt1_roster_tick(void) {""",
-        r"""/* A skin card replaced this player's guest costume files in mods/ttt1: the
+        r"""    for(unsigned i=0;i<3;i++){all[i]->generation=generation+1;all[i]->moves_generation=moves+1;}
+}
+/* source: the natives.txt column, "ttt1" (or NULL) for <Name>-TTT1-*, any""",
+        r"""    for(unsigned i=0;i<3;i++){all[i]->generation=generation+1;all[i]->moves_generation=moves+1;}
+}
+/* A skin card replaced this player's guest costume files in mods/ttt1: the
  * roster reads them again, the same path a change of guest takes. */
 void tekken3_guest_costume_files_changed(unsigned player) {
     if(player>1)return;
-    select_guest();
+    tekken3_roster_select_guest();
     bump(player);
-    fprintf(stderr,"TTT1 characters: P%u costume files changed, reading them again\n",player+1);
+    tekken3_ttt1_guest_files_changed(player);
+    LOG_INFO("P%u costume files changed, reading them again",player+1);
 }
-void tekken3_ttt1_roster_tick(void) {""",
+/* source: the natives.txt column, "ttt1" (or NULL) for <Name>-TTT1-*, any""",
     ),
 )
 
@@ -749,8 +805,8 @@ void tekken3_ttt1_roster_tick(void) {""",
 # model (King) has his fight built on a model with no parts, so the emulator jumps
 # through pointers that were never filled and the game freezes. The card data no longer
 # binds one to Start, and this keeps a later card from doing it. The whole file is
-# written over 1.5.x (ensure_runtime); 1.6.0 already carries the gallery, so the one
-# change is written into it, once, the way the roster's hook is.
+# written over an older runtime (ensure_runtime); 1.6.5's stock gallery does not carry
+# it, so the one change is written into it, once, the way the roster's hook is.
 GALLERY_SOURCE = 'psxrecomp/runtime/src/tekken3_outfits.c'
 GALLERY_MARK = 'static uint16_t card_button(const Tekken3OutfitEntry *e) {'
 # The edits are held as they were written; a file reads them with LF line endings
@@ -816,6 +872,7 @@ def ensure_gallery_guard(root: Path) -> str:
         patched = _edits(text, _gallery_edits(), 'the gallery')
     except ValueError as error:
         return f'Gallery  not added ({error}): the gallery is left as it is.'
+    backup_game_file(root, GALLERY_SOURCE)
     with open(path, 'w', encoding='utf-8', newline='') as f:
         f.write(patched.replace(chr(10), eol))
     return ('Gallery  a pack card of a stock fighter can no longer confirm with Start: '
@@ -823,50 +880,61 @@ def ensure_gallery_guard(root: Path) -> str:
 
 def ensure_runtime(root: Path) -> str:
     """The gallery, skin-pack and costume-hook pieces this add-on builds on, in the
-    Expanded they were taken forward from. Returns the line for the window and the log;
-    the four files are written whole, and only over that shape's header."""
-    try:
-        header = (root / RUNTIME_HEADER).read_text(encoding='utf-8', errors='replace')
-    except OSError:
-        return 'Runtime  the game\'s own gallery header is not in this folder: skipped.'
-    if RUNTIME_SHAPE not in header:
-        if 'tekken3_outfits_set_character' in header:
-            return 'Runtime  this Expanded already has the gallery and skin-pack pieces: nothing to do.'
-        return ('Runtime  this Expanded\'s gallery is not one these pieces fit: run '
-                '"Setup Tekken 3.cmd" to update Tekken 3 Expanded. The files are left as '
-                'they are.')
-    for relative in RUNTIME_FILES:
-        source = ADDON / RUNTIME_DIR / Path(relative).name
+    Expanded they were taken forward from (1.6.5). Returns the line for the window
+    and the log. All four files are checked first; they are written whole only when
+    all four are stock 1.6.5 copies, so half a patch is never left behind."""
+    targets = {relative: root / relative for relative in RUNTIME_FILES}
+    digests = {}
+    for relative, target in targets.items():
+        try:
+            digests[relative] = hashlib.sha256(target.read_bytes()).hexdigest()
+        except OSError:
+            return 'Runtime  the game\'s own gallery files are not in this folder: skipped.'
+    sources = {relative: ADDON / RUNTIME_DIR / Path(relative).name for relative in RUNTIME_FILES}
+    for source in sources.values():
         if not source.is_file():
             return f'Runtime  {source.name} is missing from this download: the build cannot link.'
-        target = root / relative
+    if not all(digests[relative] == RUNTIME_STOCK[relative] for relative in RUNTIME_FILES):
+        try:
+            header = targets[RUNTIME_HEADER].read_text(encoding='utf-8', errors='replace')
+            renderer_h = targets[RUNTIME_FILES[2]].read_text(encoding='utf-8', errors='replace')
+        except OSError:
+            return 'Runtime  the game\'s own gallery header is not in this folder: skipped.'
+        if 'tekken3_outfits_set_character' in header and 'gl_renderer_reload_character_texture_pack' in renderer_h:
+            return 'Runtime  this Expanded already has the gallery and skin-pack pieces: nothing to do.'
+        return ('Runtime  this Expanded\'s gallery and renderer files are not the stock 1.6.5 copies '
+                'these pieces fit: the files are left as they are. Run "Setup Tekken 3.cmd" to '
+                'update Tekken 3 Expanded, or use the add-on built for this version.')
+    for relative in RUNTIME_FILES:
+        backup_game_file(root, relative)
+        target = targets[relative]
         target.parent.mkdir(parents=True, exist_ok=True)
-        target.write_bytes(source.read_bytes())
+        target.write_bytes(sources[relative].read_bytes())
     return ('Runtime  the add-on\'s gallery and skin-pack pieces written ('
             + ', '.join(Path(name).name for name in RUNTIME_FILES)
             + '): the build compiles them in.')
 
-
 def ensure_guest_costumes(root: Path) -> str:
-    """The roster's costume-files hook, which the skin cards call when they replace a
-    guest's costume. Returns the line for the window and the log; the roster is written
+    """The catalog's costume-files hook, which the skin cards call when they replace a
+    guest's costume. Returns the line for the window and the log; the catalog is written
     only when the edit applies to it once."""
     path = root / COSTUME_SOURCE
     try:
         raw = path.read_bytes()
     except OSError:
-        return 'Guest costumes  the game\'s own roster is not in this folder: skipped.'
+        return 'Guest costumes  the game\'s own catalog is not in this folder: skipped.'
     eol = '\r\n' if b'\r\n' in raw else '\n'
     text = raw.decode('utf-8', 'replace').replace('\r\n', '\n')
     if COSTUME_MARK in text:
-        return 'Guest costumes  the roster already reads them again: nothing to do.'
+        return 'Guest costumes  the catalog already reads them again: nothing to do.'
     try:
         patched = _edits(text, COSTUME_EDITS, 'the guest costumes')
     except ValueError as error:
-        return f'Guest costumes  not added ({error}): the roster is left as it is.'
+        return f'Guest costumes  not added ({error}): the catalog is left as it is.'
+    backup_game_file(root, COSTUME_SOURCE)
     with open(path, 'w', encoding='utf-8', newline='') as f:
         f.write(patched.replace('\n', eol))
-    return ('Guest costumes  the roster reads a guest\'s costume files again when a skin '
+    return ('Guest costumes  the catalog reads a guest\'s costume files again when a skin '
             'card replaces them: the build compiles it in.')
 
 
@@ -896,9 +964,10 @@ def ensure_core_sources(root: Path) -> str:
     """The Expanded's own src/, written only over the generation they came from.
 
     The add-on's hooks are in the game's core source (the guest costume keys in
-    src/tekken3_ttt1_mod.c among them), so an Expanded whose src/ predates them
-    compiles the pick away: the key is logged and the fight draws the launch
-    files. <addon>/core-src carries this release's src/ and shape.txt, the digests
+    src/tekken3_ttt1_model_files.c and src/tekken3_ttt1_mod.c, the gallery wiring
+    in src/tekken3_ttt1_roster.c and src/tekken3_ttt1_catalog.c), so an Expanded
+    whose src/ predates them compiles the pick away. <addon>/core-src carries this
+    release's src/ and shape.txt, the digests
     of this release and of the base tree the hook files were taken forward from.
 
     The step writes only when the install's src is one of those two: the base (an
@@ -944,6 +1013,7 @@ def ensure_core_sources(root: Path) -> str:
     written = []
     for name, data in shipped.items():
         if installed[name] != data:
+            backup_game_file(root, 'src/' + name)
             (target_dir / name).write_bytes(data)
             written.append(name)
     if not written:
@@ -1331,6 +1401,12 @@ def gui(test_hook=None) -> None:
 
 
 def main() -> None:
+    if '--restore' in sys.argv:
+        try:
+            print(restore_game_backups(ROOT))
+        except OSError as error:
+            print(f'The game files could not be put back: {error}')
+        return
     if WINDOWS:
         try:
             ctypes.windll.shcore.SetProcessDpiAwareness(1)

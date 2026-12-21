@@ -3,7 +3,7 @@ id = "jarkins.guest.kazuya-devil-p3"
 version = "0.1.0"
 name = "DEVIL KAZUYA"
 author = "Jarkins"
-description = "DEVIL KAZUYA for Kazuya: its P3 costume. Start on the select screen, or its L1 gallery card; restart after toggling."
+description = "DEVIL KAZUYA is Kazuya's P3 costume, with its own model and textures. Purple skin with a red chest mark, red studded gloves, and white karate trousers with a black belt. Press Start on the select screen, or pick its L1 gallery card, to wear it. Another pack also fills Kazuya's P3 costume: the card you pick decides which one he wears. It is on by default; switch it under Jarkins > Skin Mods, in the Kazuya section, and restart after toggling."
 resolver = "declarative"
 save_compatibility = "shared"
 
@@ -13,7 +13,7 @@ game_id = "SLUS-00402"
 [[feature]]
 id = "skin"
 name = "DEVIL KAZUYA"
-description = "DEVIL KAZUYA, Kazuya's P3 costume model and textures."
+description = "Kazuya's P3 costume: purple skin with a red chest mark, red studded gloves and white karate trousers with a black belt. Press Start on the select screen, or pick its L1 gallery card."
 group = "Jarkins / Skin Mods / 24 Kazuya"
 default_enabled = true
 

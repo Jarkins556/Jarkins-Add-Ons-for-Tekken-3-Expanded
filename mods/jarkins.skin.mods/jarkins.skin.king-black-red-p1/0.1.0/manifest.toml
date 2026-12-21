@@ -3,7 +3,7 @@ id = "jarkins.skin.king-black-red-p1"
 version = "0.1.0"
 name = "BLACK & RED"
 author = "Jarkins"
-description = "BLACK & RED for King: enable it under Jarkins > Skin Mods, restart after toggling."
+description = "A skin pack for King: his costume in black and red. His jaguar mask is painted black and grey instead of its native gold. He has a bare chest with black wraps on his forearms and elbows, black trousers with red flames on the thighs, and red boots. Pick its L1 gallery card to wear it. It is on by default; switch it under Jarkins > Skin Mods, in the King section, and restart after toggling."
 resolver = "declarative"
 save_compatibility = "shared"
 
@@ -13,7 +13,7 @@ game_id = "SLUS-00402"
 [[feature]]
 id = "skin"
 name = "BLACK & RED"
-description = "BLACK & RED for King."
+description = "King's costume in black and red: his jaguar mask painted black and grey instead of its native gold, black wraps on his forearms and elbows, black trousers with red flames on the thighs and red boots. Picked with its L1 gallery card."
 group = "Jarkins / Skin Mods / 04 King"
 default_enabled = true
 

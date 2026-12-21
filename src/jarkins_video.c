@@ -30,16 +30,21 @@
  *     way TMST's overlay lays its picture (tmst_overlay.c: prims_begin, then
  *     every quad, then prims_finish). A node per tile - which is what a chain
  *     of them was - lost every quad after the first in practice.
- *   - It keeps every texel it draws inside ONE texture page (find_pieces).
- *     The half's free run is a single 256-texel page wide: the page this
- *     overlay's text has always been drawn from. The page alongside it is not
- *     ours - another add-on's overlay keeps its font sheet and atlas there and
- *     uploads them after this one does, so texels placed in it are overwritten
- *     before the frame is drawn and never appear. The readouts are spread over
- *     more than a page across the screen, but most of that is the empty middle:
- *     each side is a piece of its own, and the pieces are packed side by side
- *     into the one page. A wide picture is therefore still one page of texels,
- *     one quad per piece, all in the one node.
+ *   - It packs the picture into free cells of the upper half (build_tiles,
+ *     place_tiles): the ink is cut at the empty columns and rows between
+ *     readouts, then into tiles no wider than 16 texels and no taller than 60
+ *     rows. Each tile goes into a free 16 x 64 cell the pack itself reports
+ *     free (its stage, hit-effect, wolf, PS2-weapon, laser, arcade-HUD,
+ *     roster-card and cinematic-prop reservations), never a blind block over
+ *     the half. The old layout needed one free rectangle as tall as the whole
+ *     picture: with the health numbers and a combo block together that was a
+ *     161 x 145 block, and a combo in the middle of a round found no place for
+ *     it and made every readout disappear. Cells are 16 x 64, so tall layouts
+ *     fit wherever scattered free cells remain. It tries one 256-wide window
+ *     of the lower band first (clear of TMST's overlay band at y 768..1023),
+ *     then free cells anywhere in the lower band, then the upper band. Adjacent
+ *     tiles that land in adjacent cells share one quad, so the 27 quads one
+ *     node holds still cover every layout the add-on draws.
  */
 #include "jarkins_video.h"
 #include "jarkins_osd.h"
@@ -56,25 +61,27 @@
 #include <unistd.h>
 #endif
 
-/* A 15-bit texture page holds 256x256 texels and a packet's U/V are 8 bits, so
- * no piece may be wider than one page, and a whole screen's worth still fits in
- * one block of packet memory (16 quads x 9 words, under one tag). */
-enum { TILE = 256 };
 /* The upper half starts here: 512 lines, as on Namco System 12. */
 enum { HALF_Y = 512 };
 /* Below this line the half is TMST's: its match pictures sit in 768..1023, and
  * its selector pictures, which this add-on never draws under, start at 512. The
- * pack's own ink is placed under it (see place). */
+ * pack's own ink is placed under it (see place_tiles). */
 enum { TMST_BAND_Y = 768 };
 /* The chain is one node: its tag, then nine words a quad, and the two pairs of
  * drawing-area words (E3/E4) that widen the clip for those quads and give the
- * game's own back after them. */
-enum { MAX_TILES = 16, AREA_WORDS = 4,
-       NODE_WORDS = 1 + AREA_WORDS + MAX_TILES * 9, BUF_BYTES = NODE_WORDS * 4 };
-/* Empty picture columns up to this wide stay inside one piece (letters of one
+ * game's own back after them. The tag's word count is one byte, so 4 area words
+ * and 9 words a quad leave room for 27 quads. The tile list is longer than the
+ * quad list because adjacent cell tiles merge into one quad. */
+enum { MAX_QUADS = 27, AREA_WORDS = 4,
+       NODE_WORDS = 1 + AREA_WORDS + MAX_QUADS * 9, BUF_BYTES = NODE_WORDS * 4,
+       MAX_TILES = 128 };
+/* Empty picture columns up to this wide stay in one run (letters of one
  * readout are two columns apart); the gap between player one's readouts and
- * player two's is over a hundred, so the two sides are two pieces. */
-enum { PIECE_GAP = 16, MAX_PIECES = 8 };
+ * player two's is over a hundred. Empty row stretches wider than ROW_GAP (the
+ * space between the health line and a combo block) are separate runs. Each run
+ * is cut into tiles no wider than one 16-texel cell and no taller than TILE_H
+ * rows, and every tile goes into a free 16 x 64 cell of the upper half. */
+enum { TILE_W = 16, TILE_H = 60, CELL_H = 64, ROW_GAP = 8, PIECE_GAP = 16 };
 
 static uint32_t packet;                 /* our chain's first order-table node */
 static int prepared;
@@ -86,19 +93,16 @@ static int want;                        /* there is something to show */
 static int linked;                      /* our chain is in this frame's list */
 
 static int box_x, box_y, box_w, box_h;  /* the ink box, in picture coordinates */
-static int home_x = -1, home_y;         /* where that ink lives in the half */
-static int home_w, home_h;
-static int need_w, need_h;              /* what this frame's ink needs of the half */
 
-/* The pieces of the picture: the ink box cut at the empty columns between
- * readouts, each a rectangle of the picture that is uploaded and drawn on its
- * own. Side by side in the order they appear, so player one's comes first. */
+/* One tile of the picture: a rectangle of ink (at most TILE_W wide and TILE_H
+ * tall) and the free 16 x 64 cell of the upper half it is uploaded to. */
 typedef struct {
-    int x, y, w, h;
-} piece_t;
-static piece_t pieces[MAX_PIECES];
-static int piece_count;
-static int piece_hx[MAX_PIECES];        /* where each piece's texels start, from the home */
+    int x, y, w, h;                     /* its place in the picture */
+    int cx, cy;                         /* its cell in the half */
+} tile_t;
+static tile_t tiles[MAX_TILES];
+static int tile_count;
+static int tile_overflow;                /* ink past the tile list's end */
 
 /* --- the drawing area the game draws with ----------------------------------
  *
@@ -119,7 +123,7 @@ static int piece_hx[MAX_PIECES];        /* where each piece's texels start, from
 static uint32_t area_e3 = 0xE3000000u;
 static uint32_t area_e4 = 0xE4000000u | 479u << 10 | 367u;
 
-static uint16_t row_texels[TILE + 1];   /* one row of a piece, uploaded at a time */
+static uint16_t row_texels[TILE_W + 1];  /* one row of a tile, uploaded at a time */
 static uint32_t at;                     /* where the next packet word goes */
 static int quads;                       /* the quads laid in this frame's node */
 
@@ -255,55 +259,25 @@ static int taken(int x, int y, int w, int h) {
     return 0;
 }
 
-/* A home for the frame's ink: the lowest free place below y 768 first - TMST's
- * overlay keeps its match pictures in y 768..1023 and its selector pictures
- * start at y 512, where this add-on draws nothing - so the two overlays stay out
- * of each other's way without either knowing where the other put its picture. If
- * the lower band has no room at all (a stage's own pictures can claim it), the
- * rest of the half is tried rather than losing the overlay. One home is kept for
- * as long as it stays free; the stage changing under it moves it. 0 when the half
- * has no room - the picture is then not shown at all, rather than written over
- * something of the game's. */
-static int home_in(int limit, int w, int h) {
-    /* Small steps first, so a home that only just stopped fitting is moved a
-     * little rather than being thrown across the half. */
-    for (int y = HALF_Y; y + h <= limit; y += 8)
-        for (int x = 0; x + w <= 1024; x += 64) {
-            if (taken(x, y, w, h)) continue;
-            home_x = x; home_y = y; home_w = w; home_h = h;
-            return 1;
-        }
-    return 0;
+/* Is one 16 x 64 cell of the half free for this add-on? */
+static int cell_free(int cx, int cy) {
+    return !taken(cx, cy, TILE_W, CELL_H);
 }
 
-static int place(void) {
-    /* The home only ever grows. The ink box changes size as the picture does
-     * (one entry in the strip, then two; a combo line appearing), and a home
-     * that moved with it would re-upload the picture into a different place
-     * every few frames - stale texels left behind and a picture that shivers.
-     * A slot big enough for the largest box seen is kept until the stage claims
-     * it, and smaller boxes reuse it where they are. */
-    if (home_x >= 0 && home_w >= need_w && home_h >= need_h &&
-        !taken(home_x, home_y, home_w, home_h))
-        return 1;
-    const int near_w = need_w > home_w ? need_w : home_w;
-    const int near_h = need_h > home_h ? need_h : home_h;
-    if (home_in(TMST_BAND_Y, near_w, near_h))
-        return 1;
-    /* The lower band is full: draw above it rather than not at all, and say so
-     * once, because that is the one case where the two overlays can meet. */
-    if (home_in(1024, near_w, near_h)) {
-        static int told;
-        if (!told) {
-            told = 1;
-            jarkins_log( "jarkins: no room below y %d - the overlay is above TMST's band\n",
-                            TMST_BAND_Y);
-        }
-        return 1;
-    }
-    home_x = -1;
-    home_w = home_h = 0;
-    return 0;
+/* The widest picture, up to `limit`, that the lower band has free cells for at
+ * `h` pixels tall. A picture is cut into 16-wide columns and TILE_H-tall bands,
+ * so a column `h` tall takes ceil(h / TILE_H) cells; any free cells in the
+ * lower band can hold them. 0 when none fits. */
+int jarkins_video_room(int h, int limit) {
+    if (!usable || limit <= 0 || h <= 0)
+        return 0;
+    const int rows = (h + TILE_H - 1) / TILE_H;
+    int cells = 0;
+    for (int cy = HALF_Y; cy < TMST_BAND_Y; cy += CELL_H)
+        for (int cx = 0; cx < 1024; cx += TILE_W)
+            if (cell_free(cx, cy)) cells++;
+    const int room = (cells / rows) * TILE_W;
+    return room > limit ? limit : room;
 }
 
 /* --- start-up -------------------------------------------------------------- */
@@ -358,11 +332,10 @@ static void word(uint32_t w) {
     at += 4;
 }
 
-/* --- the pieces of the picture -------------------------------------------- */
+/* --- the tiles of the picture --------------------------------------------- */
 
-/* Does this picture column hold any ink? The pieces are cut where there is
- * none, so a readout is never split across two pieces (and so never across two
- * texture pages). */
+/* Does this picture column hold any ink? The runs are cut where there is none
+ * for a wide enough stretch, so a readout is not split across two runs. */
 static int ink_in_column(int x) {
     for (int y = box_y; y < box_y + box_h; y++)
         if ((picture[(size_t)y * (size_t)pic_w + (size_t)x] >> 24) >= 128)
@@ -370,28 +343,81 @@ static int ink_in_column(int x) {
     return 0;
 }
 
-/* One piece of ink, cut into page-wide chunks: a rectangle of the picture that
- * is uploaded on its own and drawn by its own quad. It keeps the box's height,
- * so all the pieces of the frame are the same band of the half. */
-static void add_piece(int x0, int x1) {
-    for (int a = x0; a <= x1 && piece_count < MAX_PIECES; a += TILE) {
-        int w = x1 - a + 1;
-        if (w > TILE) w = TILE;
-        pieces[piece_count].x = a;
-        pieces[piece_count].y = box_y;
-        pieces[piece_count].w = w;
-        pieces[piece_count].h = box_h > TILE ? TILE : box_h;
-        piece_count++;
+static int row_has_ink(int y, int x0, int x1) {
+    const uint32_t *row = picture + (size_t)y * (size_t)pic_w;
+    for (int x = x0; x <= x1; x++)
+        if ((row[x] >> 24) >= 128) return 1;
+    return 0;
+}
+
+static int column_has_ink(int x, int y0, int y1) {
+    for (int y = y0; y <= y1; y++)
+        if ((picture[(size_t)y * (size_t)pic_w + (size_t)x] >> 24) >= 128)
+            return 1;
+    return 0;
+}
+
+static void add_tile_rect(int x, int y, int w, int h) {
+    if (w <= 0 || h <= 0) return;
+    if (tile_count >= MAX_TILES) {
+        tile_overflow = 1;
+        return;
+    }
+    tiles[tile_count].x = x;
+    tiles[tile_count].y = y;
+    tiles[tile_count].w = w;
+    tiles[tile_count].h = h;
+    tile_count++;
+}
+
+/* One band of ink rows [y0..y1] in the columns x0..x1: tight to the columns
+ * that hold ink in the band, then cut into pieces at most TILE_W wide and
+ * TILE_H tall. */
+static void add_tile_band(int x0, int x1, int y0, int y1) {
+    int xa = x1 + 1, xb = x0 - 1;
+    for (int x = x0; x <= x1; x++)
+        if (column_has_ink(x, y0, y1)) {
+            if (x < xa) xa = x;
+            if (x > xb) xb = x;
+        }
+    if (xa > xb) return;
+    for (int by = y0; by <= y1; by += TILE_H) {
+        int bh = y1 - by + 1;
+        if (bh > TILE_H) bh = TILE_H;
+        for (int bx = xa; bx <= xb; bx += TILE_W) {
+            int bw = xb - bx + 1;
+            if (bw > TILE_W) bw = TILE_W;
+            add_tile_rect(bx, by, bw, bh);
+        }
     }
 }
 
-/* The picture's ink, cut at every empty stretch wider than PIECE_GAP. The
- * readouts sit on opposite sides of the screen with a wide empty middle, so
- * this normally finds two pieces - one per player - each of them well inside a
- * page, which is what lets the layout keep its full width while every texel it
- * draws stays in the one page the half gives us. */
-static void find_pieces(void) {
-    piece_count = 0;
+/* One run of picture columns that holds ink: split its rows at the empty
+ * stretches between readouts, so the health numbers and a combo block below
+ * them are separate bands instead of one tall box. */
+static void add_tile_run(int x0, int x1) {
+    const int end = box_y + box_h;
+    int run = -1, last_ink = -1;
+    for (int y = box_y; y < end; y++) {
+        if (row_has_ink(y, x0, x1)) {
+            if (run < 0) run = y;
+            last_ink = y;
+        } else if (run >= 0 && y - last_ink > ROW_GAP) {
+            add_tile_band(x0, x1, run, last_ink);
+            run = -1;
+        }
+    }
+    if (run >= 0)
+        add_tile_band(x0, x1, run, last_ink);
+}
+
+/* Splits the canvas' ink into tiles: first at the wide empty columns between
+ * readouts, then at the empty rows between them, then into cell-sized pieces.
+ * Sorted by picture row and column, so a layout keeps the same tiles when a
+ * combo block joins the health numbers. */
+static void build_tiles(void) {
+    tile_count = 0;
+    tile_overflow = 0;
     const int end = box_x + box_w;
     int run = -1, last_ink = -1;
     for (int x = box_x; x < end; x++) {
@@ -399,75 +425,155 @@ static void find_pieces(void) {
             if (run < 0) run = x;
             last_ink = x;
         } else if (run >= 0 && x - last_ink > PIECE_GAP) {
-            add_piece(run, last_ink);
+            add_tile_run(run, last_ink);
             run = -1;
         }
     }
     if (run >= 0)
-        add_piece(run, last_ink);
+        add_tile_run(run, last_ink);
     /* Nothing at all on the canvas: there is then nothing to draw, but the box
      * the canvas reported says something was; fall back to the whole box, so a
      * blank frame still ends in a picture rather than a lost chain. */
-    if (piece_count == 0)
-        add_piece(box_x, box_x + box_w - 1);
+    if (tile_count == 0) {
+        for (int by = box_y; by < box_y + box_h; by += TILE_H) {
+            int bh = box_y + box_h - by;
+            if (bh > TILE_H) bh = TILE_H;
+            for (int bx = box_x; bx < end; bx += TILE_W) {
+                int bw = end - bx;
+                if (bw > TILE_W) bw = TILE_W;
+                add_tile_rect(bx, by, bw, bh);
+            }
+        }
+    }
+    /* Built run by run (left to right), sorted here by row and column. */
+    for (int i = 1; i < tile_count; i++) {
+        tile_t t = tiles[i];
+        int j = i - 1;
+        while (j >= 0 && (tiles[j].y > t.y ||
+                          (tiles[j].y == t.y && tiles[j].x > t.x))) {
+            tiles[j + 1] = tiles[j];
+            j--;
+        }
+        tiles[j + 1] = t;
+    }
 }
 
-/* Uploads one piece into its place in the half and lays the quad that draws it:
- * one textured quad, over the same rectangle in the game's 368x480 coordinates.
- * The quad's words go straight after the chain's tag, the way TMST's overlay
- * adds its quads to one node. */
-static void add_tile(const piece_t *p, int hx) {
-    const int px = p->x, py = p->y, tw = p->w, th = p->h;
+/* Places every tile in free cells of the band from x0 up to x1, left to right
+ * and row to row. Answers 1 when all tiles fit. */
+static int place_in_cells(int x0, int x1, int band_y) {
+    int got = 0;
+    for (int cy = band_y; cy < band_y + 256 && got < tile_count; cy += CELL_H) {
+        for (int cx = x0; cx < x1 && got < tile_count; cx += TILE_W) {
+            if (!cell_free(cx, cy)) continue;
+            tiles[got].cx = cx;
+            tiles[got].cy = cy;
+            got++;
+        }
+    }
+    return got == tile_count;
+}
 
+/* How many tiles from `first` share one quad: tiles in one picture row, next
+ * to each other in the picture, in adjacent cells of one cell row, with the
+ * whole run inside the 8-bit U range of its texture page. Stores the run's
+ * width and answers the number of tiles in it. */
+static int run_length(int first, int *width) {
+    const tile_t *run = &tiles[first];
+    const int u0 = run->cx - (run->cx / 64) * 64;
+    int w = run->w, n = 1;
+    while (first + n < tile_count) {
+        const tile_t *last = &tiles[first + n - 1];
+        const tile_t *next = &tiles[first + n];
+        if (next->y != run->y || next->h != run->h || next->cy != run->cy) break;
+        if (last->w != TILE_W || next->x != last->x + last->w ||
+            next->cx != last->cx + TILE_W) break;
+        if (u0 + w + next->w > 255) break;
+        w += next->w;
+        n++;
+    }
+    *width = w;
+    return n;
+}
+
+static int count_quads(void) {
+    int n = 0;
+    for (int i = 0; i < tile_count;) {
+        int width = 0;
+        i += run_length(i, &width);
+        n++;
+    }
+    return n;
+}
+
+/* Finds a cell for every tile: one 256-wide window in the lower band first
+ * (clear of TMST's overlay band at y 768..1023), then any free cell in the
+ * lower band, then the upper band. A placement whose merged quads fit one
+ * node wins; if none does, the lower band's cells are used as a best effort.
+ * Answers 0 when the half has no room: nothing is then drawn rather than
+ * written over another user's texels. */
+static int place_tiles(void) {
+    if (tile_count <= 0) return 0;
+    for (int x0 = 0; x0 + 256 <= 1024; x0 += 64)
+        if (place_in_cells(x0, x0 + 256, HALF_Y) && count_quads() <= MAX_QUADS)
+            return 1;
+    if (place_in_cells(0, 1024, HALF_Y) && count_quads() <= MAX_QUADS)
+        return 1;
+    for (int x0 = 0; x0 + 256 <= 1024; x0 += 64)
+        if (place_in_cells(x0, x0 + 256, TMST_BAND_Y) && count_quads() <= MAX_QUADS)
+            return 2;
+    if (place_in_cells(0, 1024, TMST_BAND_Y) && count_quads() <= MAX_QUADS)
+        return 2;
+    if (place_in_cells(0, 1024, HALF_Y)) return 1;
+    place_in_cells(0, 1024, TMST_BAND_Y);
+    return 2;
+}
+
+/* Uploads one tile into its cell. */
+static void upload_tile(const tile_t *t) {
+    const int cx = t->cx, cy = t->cy, tw = t->w, th = t->h;
     for (int r = 0; r < th; r++) {
-        const uint32_t *src = picture + (size_t)(py + r) * (size_t)pic_w + (size_t)px;
+        const uint32_t *src = picture + (size_t)(t->y + r) * (size_t)pic_w + (size_t)t->x;
         for (int i = 0; i < tw; i++) row_texels[i] = texel_of(src[i]);
         if (tw & 1) row_texels[tw] = row_texels[tw - 1];   /* even, as the GPU likes */
-        (void)psx_mod_gpu_high_vram_upload(hx, home_y + r, tw + (tw & 1), 1, row_texels);
+        (void)psx_mod_gpu_high_vram_upload(cx, cy + r, tw + (tw & 1), 1, row_texels);
     }
+}
 
-    /* The piece's page: x in 64-texel blocks, y in 256-line rows above 512, and
-     * bit 11 - the System 12 bit that means "the upper half" for a primitive
-     * drawn from this add-on's own packet memory. It rides in the quad's fourth
-     * word (bits 16-31), which is where a polygon's texture page belongs; the
-     * GPU's drawing mode is left exactly as the game set it. */
-    const uint32_t page = (uint32_t)((hx / 64) & 15) |
-                          (uint32_t)(((home_y - HALF_Y) / 256) & 1) << 4 |
+/* Lays the quad that draws `tw` x `th` texels at `cx`,`cy` in the half, over
+ * the rectangle at `px`,`py` in the game's 368x480 coordinates. The cell's
+ * 64-aligned x is its texture page base; U/V are offsets inside that page.
+ * A tile is at most 16 wide, so U stays at most 64; a band is at most 60 rows,
+ * so V stays at most 252. */
+static void add_quad(int px, int py, int tw, int th, int cx, int cy) {
+    /* The page: x in 64-texel blocks, y in 256-line rows above 512, and bit 11
+     * - the System 12 bit that means "the upper half" for a primitive drawn
+     * from this add-on's own packet memory. It rides in the quad's fourth word
+     * (bits 16-31), which is where a polygon's texture page belongs; the GPU's
+     * drawing mode is left exactly as the game set it. */
+    const int band = cy >= TMST_BAND_Y ? TMST_BAND_Y : HALF_Y;
+    const int page_x = (cx / 64) * 64;
+    const uint32_t page = (uint32_t)((page_x / 64) & 15) |
+                          (uint32_t)(((band - HALF_Y) / 256) & 1) << 4 |
                           2u << 7 /* 15-bit texels */ |
                           1u << 11;
-    const uint32_t v0 = (uint32_t)((home_y - HALF_Y) % 256);
-    const uint32_t u1 = (uint32_t)tw > 255u ? 255u : (uint32_t)tw;
-    uint32_t v1 = v0 + (uint32_t)th;
-    if (v1 > 255u) v1 = 255u;
+    const uint32_t u0 = (uint32_t)(cx - page_x);
+    const uint32_t u1 = u0 + (uint32_t)tw;
+    const uint32_t v0 = (uint32_t)(cy - band);
+    const uint32_t v1 = v0 + (uint32_t)th;
 
     /* Textured quad at 1:1, raw texels, the half see-through ones blended. */
     word(0x2E808080u);
-    word(xy(px, py));            word(v0 << 8);
-    word(xy(px + tw, py));       word(u1 | v0 << 8 | page << 16);
-    word(xy(px, py + th));       word(v1 << 8);
-    word(xy(px + tw, py + th));  word(u1 | v1 << 8);
+    word(xy(px, py));                 word(u0 | v0 << 8);
+    word(xy(px + tw, py));            word(u1 | v0 << 8 | page << 16);
+    word(xy(px, py + th));            word(u0 | v1 << 8);
+    word(xy(px + tw, py + th));       word(u1 | v1 << 8);
     quads++;
 }
 
-/* Packs the pieces side by side from the home's left edge, each starting on a
- * page boundary: a quad reads its texels from its page's base plus U, so a
- * piece whose texels did not start there would be drawn from whatever column
- * its page begins at. Answers how much of the half the packed frame needs, from
- * the home. The pieces are narrow (a readout each), so a two-sided layout still
- * fits in one page's worth of columns - 223 of them, home at 640. */
-static int pack_pieces(void) {
-    int offset = 0;
-    for (int i = 0; i < piece_count; i++) {
-        offset = (offset + 63) & ~63;
-        piece_hx[i] = offset;
-        offset += pieces[i].w;
-    }
-    return offset;
-}
-
-/* The whole chain, rebuilt each frame the picture is shown: one quad per piece,
- * all of them in the one node the tag at `packet` opens. */
-static void build_chain(void) {
+/* The whole chain, rebuilt each frame the picture is shown: one quad per run
+ * of tiles, all of them in the one node the tag at `packet` opens. Answers 1
+ * when quads beyond the node's limit had to be left out. */
+static int build_chain(void) {
     at = packet + 4;                 /* the tag is written once the words are counted */
     quads = 0;
     /* The clip widened to the picture's right edge for our quads: the game's own
@@ -475,8 +581,20 @@ static void build_chain(void) {
      * ours). */
     word(area_e3);
     word((area_e4 & ~0x3FFu) | (uint32_t)(JARKINS_OSD_DRAW_W - 1));
-    for (int i = 0; i < piece_count && quads < MAX_TILES; i++)
-        add_tile(&pieces[i], home_x + piece_hx[i]);
+    int dropped = 0;
+    for (int i = 0; i < tile_count;) {
+        int width = 0;
+        const int n = run_length(i, &width);
+        if (quads >= MAX_QUADS) {
+            dropped = 1;
+            break;
+        }
+        for (int k = i; k < i + n; k++)
+            upload_tile(&tiles[k]);
+        const tile_t *run = &tiles[i];
+        add_quad(run->x, run->y, width, run->h, run->cx, run->cy);
+        i += n;
+    }
     /* ... and the game's own area back, so whatever is walked next - the frame's
      * other lists, the next frame's - is clipped exactly as the game asked. */
     word(area_e3);
@@ -485,6 +603,7 @@ static void build_chain(void) {
      * is not counted - the DMA reads it that way), the rest is the list's own
      * terminator: nothing is chained after this picture. */
     psx_mod_write_word(packet, ((uint32_t)(quads * 9 + AREA_WORDS)) << 24 | 0x00FFFFFFu);
+    return dropped;
 }
 
 /* Takes the picture away.
@@ -532,34 +651,46 @@ void jarkins_video_show(const uint32_t *argb, int w, int h,
         return;
     }
     box_x = x0; box_y = y0; box_w = x1 - x0 + 1; box_h = y1 - y0 + 1;
-    find_pieces();
-    /* What the half has to hold: the pieces side by side, in one band as tall as
-     * the box. The empty middle of the screen is not uploaded at all, which is
-     * what keeps a full-width layout inside one page. */
-    need_w = pack_pieces();
-    need_h = box_h > TILE ? TILE : box_h;
-    if (!place()) {
+    build_tiles();
+    if (tile_overflow) {
         static int told;
         if (!told) {
             told = 1;
-            jarkins_log( "jarkins: no free place in the half for %d piece(s), "
-                            "%dx%d - nothing drawn\n", piece_count, need_w, need_h);
+            jarkins_log("jarkins: canvas ink needs more than %d tiles - "
+                            "extra tiles not drawn\n", MAX_TILES);
+        }
+    }
+    const int placed = place_tiles();
+    if (!placed) {
+        static int told;
+        if (!told) {
+            told = 1;
+            jarkins_log( "jarkins: no free cell in the half for %d tile(s), "
+                            "%dx%d - nothing drawn\n", tile_count, box_w, box_h);
         }
         retract();
         return;
     }
     want = 1;
-    build_chain();
+    if (build_chain()) {
+        static int told;
+        if (!told) {
+            told = 1;
+            jarkins_log("jarkins: canvas needs more than %d quads in one node - "
+                            "extra tiles not drawn\n", MAX_QUADS);
+        }
+    }
     /* What the overlay was given and where it put it: once, then again only when
-     * the picture changes shape - the pieces, and the width they are packed
-     * into, are what say whether something went missing or moved. */
-    static int told_q = -1, told_w = -1, told_pc = -1;
-    if (quads != told_q || need_w != told_w || piece_count != told_pc) {
-        told_q = quads; told_w = need_w; told_pc = piece_count;
-        jarkins_log( "jarkins: canvas box x %d..%d y %d..%d in %d piece(s) %d wide, "
-                        "placed at %d,%d (page %d) in %d quad(s), drawn x %d..%d\n",
+     * the picture changes shape - the tiles, and the cells they went into, are
+     * what say whether something went missing or moved. */
+    static int told_q = -1, told_tc = -1, told_placed = -1;
+    if (quads != told_q || tile_count != told_tc || placed != told_placed) {
+        told_q = quads; told_tc = tile_count; told_placed = placed;
+        jarkins_log( "jarkins: canvas box x %d..%d y %d..%d in %d tile(s) "
+                        "(%s band), first cell %d,%d, in %d quad(s), drawn x %d..%d\n",
                 box_x, box_x + box_w - 1, box_y, box_y + box_h - 1,
-                piece_count, need_w, home_x, home_y, (home_x / 64) & 15, quads,
+                tile_count, placed == 2 ? "upper" : "lower",
+                tiles[0].cx, tiles[0].cy, quads,
                 (int)(area_e3 & 0x3FFu), (int)(area_e4 & 0x3FFu));
     }
     /* The area the game's own primitives are clipped to, so a readout that still

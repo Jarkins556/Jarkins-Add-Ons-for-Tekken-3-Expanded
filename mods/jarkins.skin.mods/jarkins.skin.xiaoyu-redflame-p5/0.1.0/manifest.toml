@@ -1,0 +1,22 @@
+format_version = 5
+id = "jarkins.skin.xiaoyu-redflame-p5"
+version = "0.1.0"
+name = "RED FLAME STORM"
+author = "Jarkins"
+description = "A skin pack for Xiaoyu: her P5 school uniform as Red Flame Storm, a black-and-red flame look matched to Jin's. Her black sailor blouse and collar wrap in pointed red-orange flames around the shoulders, with the school crest recoloured red like Jin's badge. Black puffy sleeves with pointed flames from the cuffs, a black plaid skirt with pointed flames rising from the hem, a red chest bow, black knee socks with pointed flames from the ankles, a black hair scrunchie with red flames, and black shoes with red-orange soles. Her face, hair and skin stay as they are. Pick its L1 gallery card to wear it. It is on by default; switch it under Jarkins > Skin Mods, in the Xiaoyu section, and restart after toggling."
+resolver = "declarative"
+save_compatibility = "shared"
+
+[[target]]
+game_id = "SLUS-00402"
+
+[[feature]]
+id = "skin"
+name = "RED FLAME STORM"
+description = "Xiaoyu's P5 school uniform as Red Flame Storm: black blouse and collar wrapped in pointed red-orange flames, red school crest, black puffy sleeves with pointed flame cuffs, black plaid skirt with pointed flames at the hem, red chest bow, black knee socks with pointed flames from the ankles, black scrunchie with red flames, and black shoes with red-orange soles. Picked with its L1 gallery card."
+group = "Jarkins / Skin Mods / 08 Xiaoyu"
+default_enabled = true
+
+[[plugin]]
+feature = "skin"
+id = "jarkins.skin.xiaoyu-redflame-p5"

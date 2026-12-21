@@ -1,0 +1,22 @@
+format_version = 5
+id = "jarkins.skin.yoshi-crimson-oni-p3"
+version = "0.1.0"
+name = "CRIMSON ONI"
+author = "Jarkins"
+description = "A skin pack for Yoshimitsu: his P3 armor as the Crimson Oni. Blood-red lacquered plate armor in the base costume's shading with a black iron under-suit and black accents, black trousers with crimson emblems, a black waist sash, black spine discs set into the red back, a red oni mask with crimson eyes, a crimson-and-black hair plume and a crimson sword with a black-red hilt and a matching red glow. Pick its L1 gallery card to wear it. It is on by default; switch it under Jarkins > Skin Mods, in the Yoshimitsu section, and restart after toggling."
+resolver = "declarative"
+save_compatibility = "shared"
+
+[[target]]
+game_id = "SLUS-00402"
+
+[[feature]]
+id = "skin"
+name = "CRIMSON ONI"
+description = "A skin pack for Yoshimitsu: his P3 armor as the Crimson Oni. Blood-red lacquered plate armor in the base costume's shading with a black iron under-suit and black accents, black trousers with crimson emblems, a black waist sash, black spine discs set into the red back, a red oni mask with crimson eyes, a crimson-and-black hair plume and a crimson sword with a black-red hilt and a matching red glow. Pick its L1 gallery card to wear it. It is on by default; switch it under Jarkins > Skin Mods, in the Yoshimitsu section, and restart after toggling."
+group = "Jarkins / Skin Mods / 05 Yoshimitsu"
+default_enabled = true
+
+[[plugin]]
+feature = "skin"
+id = "jarkins.skin.yoshi-crimson-oni-p3"
