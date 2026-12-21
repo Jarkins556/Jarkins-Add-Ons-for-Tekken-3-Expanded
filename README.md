@@ -1,20 +1,33 @@
 # Jarkins — add-ons for Tekken 3 Expanded
 
 An add-on pack for **Tekken 3 Expanded**: costume packs for the stock fighters and the guest
-characters, and a training overlay for Practice and real matches, all on the Expanded's own
-select screen.
+characters, and tools for Practice and real matches, all on the Expanded's own select screen.
 
 It installs with one `git clone` into `addons\jarkins`, or from the release zip: one folder in
 `addons\`, one setup window, read by the Expanded's own build. It sits beside TMST (or any
 other add-on) without touching it.
 
+Current release: **alpha 0.4.0** — [download it and read the notes](https://github.com/Jarkins556/Jarkins-Add-Ons-for-Tekken-3-Expanded/releases).
+
 | Mod | What it does |
 | --- | --- |
-| **Jarkins Lab** | **Input Display** — the last few inputs, along the bottom of Practice, in the move list's notation. **Damage Readouts** — the combo counter, its damage and the exact health left, in real matches. **Fun Toggles** — 1-hit K.O., damage multiplier, health multiplier and turbo, each off until you turn it on. |
-| **Skin Mods** | One switch per costume pack. A pack repaints a stock fighter's costume, or supplies a guest character's own costume, and carries its card for the select screen's costume gallery (hold `L1` there), where it lists as an EXTRA COSTUME. A guest's pack also answers to its key on that screen. |
+| **Jarkins Lab** | **Input Display** — the last few inputs, along the bottom of Practice, in the move list's notation. **Damage Readouts** — the combo counter, its damage and the exact health left, in real matches, drawn in the game's own HUD lettering. **HUD Colours** — paint the fight's own HUD in any of 30 colours. **Fun Toggles** — 1-hit K.O., damage multiplier, health multiplier and turbo, each off until you turn it on. |
+| **Skin Mods** | One switch per costume pack: 23 packs for the normal fighters and 16 for the guest characters, 39 in all. A pack repaints a stock fighter's costume, or supplies a guest character's own costume, and carries its card for the select screen's costume gallery (hold `L1` there), where it lists as an EXTRA COSTUME. A guest's pack also answers to its key on that screen. |
 
 More mods are planned — dummy settings, combo trials, frame data, replays and others. They are
 not in the download yet.
+
+## New in 0.4.0
+
+- **17 new outfits — 39 in all.**
+  - **Yoshimitsu (12):** CRIMSON ONI, FROST WRAITH and SAKURA DUELIST on P3; AMETHYST REGENT, CRIMSON JUDGE, GLACIER PALADIN, HIEROPHANT GREEN, IMPERIAL DRAGON, IVORY CRUSADER, MIDNIGHT TEMPLAR, ROYAL PALADIN and SUNBURST CHAMPION on P4.
+  - **Jin (3):** DEVIL JIN, RED FLAME STORM, TIGER SCHOOL.
+  - **Xiaoyu (2):** RED FLAME STORM, TIGER SCHOOL.
+- **HUD Colours: a HUD overhaul.** Fifteen settings for the fight's own HUD — the health bar, its drained part and its frame, the round timer, the centred messages (READY?, K.O., PERFECT!, YOU WIN!, YOU LOSE and more), the lit and drained round pips and their silver outline, the Team Battle figures, the name plates, the mode name, the stage line, the wins counter, the placement and credits, and the GAME OVER line. Every setting takes any of **30 colours**: red, orange, gold, yellow, green, blue, purple, pink, brown and grey, each in light, neutral and dark. Pick "Every setting at once" to colour the whole HUD in one go; leave a setting on "The game's own" and it stays as the game drew it.
+- **Damage Readouts: new lettering and colours.** They now draw in the game's own HUD font, the font of the STAGE line and the round timer. The combo and health colours come from the same 30 colours as HUD Colours, so your readouts match your HUD.
+- **Guest packs behave.** When a guest pack's switch is off, the pack stays out of the game and the game's own costume shows again. Your imported guest costume is saved before a pack replaces it. The guest keys stay quiet while TMST's Skin Selector is on.
+
+**Known problems with TMST 1.2.5** (they are on TMST's side, not in this add-on): with TMST's Skin Selector on, Yoshimitsu's panel lists only 8 of his 12 outfits — until TMST's fix, turn the Skin Selector off and pick the outfit in the `L1` costume gallery. We told TMST about every problem we found, and he plans to fix them in his next update, some time after New Year. The full list is in the [0.4.0 release notes](https://github.com/Jarkins556/Jarkins-Add-Ons-for-Tekken-3-Expanded/releases/tag/v0.4.0).
 
 ## Requirements
 
@@ -56,11 +69,11 @@ recognises what it finds:
 | `Setup Jarkins.cmd` | what you double-click after dragging the folder in |
 | `setup\jarkins_install.py` | the installer window it opens |
 | `addon.cmake` | read by the Expanded's build: links the C sources, stages the packages |
-| `src\` | the C sources — overlay, input display, damage readouts, skin and guest packs |
+| `src\` | the C sources — overlay, input display, damage readouts, HUD colours, skin and guest packs |
 | `core-src\` | the game's own sources the add-on's hooks live in, and the two `src\` shapes it may write them over |
 | `mods\` | the packages the Mods page lists: `jarkins.lab`, the skin packs, the guest packs, the gallery cards |
 | `data\` | the bindings the add-on reads: which pack a guest's gallery card installs, and which key picks which costume |
 
 When something goes wrong, `addons\jarkins\workspace\setup.log` and `.setup\setup.log` in the Expanded say why — attach them to a report.
 
-Tekken 3 and all its characters are trademarks of Bandai Namco Entertainment Inc. This is a fan-made, non-commercial add-on, not affiliated with or endorsed by them. No game data is included or distributed by it.
+Tekken 3 and all its characters are trademarks of Bandai Namco Entertainment Inc. This is a fan-made, non-commercial add-on, not affiliated with or endorsed by it. No game data is included or distributed by it.
