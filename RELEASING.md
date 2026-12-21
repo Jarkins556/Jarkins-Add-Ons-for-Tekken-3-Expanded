@@ -108,8 +108,11 @@ not a smaller process: it runs the same seven steps below.
    restatement of the whole add-on.
 6. **Update the front page** (`README.md`): for a major update (a new `x.y.0`), replace the old
    **New in x.y.z** section with one for this release, right under the mod table; only the
-   latest major update keeps one. Also keep the mod table, the current-release line and the
-   requirements current. A patch release does not add a section.
+   latest major update keeps one. Always add every new feature to the mod table too, in the
+   same format: one row per feature under `Mod | Feature | What it does` (the mod's name in
+   the first row of its group, left empty in the rows below), in short player-facing text.
+   Keep the current-release line and the requirements current. A patch release does not add a
+   section.
 7. **Attach** `dist\Jarkins-Alpha-x.y.z.zip`.
 8. **Download it back and check it**: entry count, fingerprint, README inside, no skins
    unless intended. Only then is the release "done".
