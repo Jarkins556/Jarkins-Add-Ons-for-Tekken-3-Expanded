@@ -189,7 +189,7 @@ NOT IN THIS ALPHA
 
 WHAT YOU NEED
 -------------
-  - Tekken 3 Expanded 1.6.0 or newer (the add-on hook is API 1) - download it
+  - Tekken 3 Expanded 1.6.5 or newer (the add-on hook is API 1) - download it
     from  https://github.com/omarma/tekken3-expanded/releases/latest  - already
     set up once: its own "Setup Tekken 3.cmd" run to the end, so .setup\ is
     there and the game has started at least once.

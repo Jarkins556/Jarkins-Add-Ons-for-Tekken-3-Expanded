@@ -18,7 +18,7 @@ not in the download yet.
 
 ## Requirements
 
-- **Tekken 3 Expanded 1.6.0 or newer** — [download the latest release](https://github.com/omarma/tekken3-expanded/releases/latest) — already set up once: its own `Setup Tekken 3.cmd` run to the end, so `.setup\` exists and the game has started at least once.
+- **Tekken 3 Expanded 1.6.5 or newer** — [download the latest release](https://github.com/omarma/tekken3-expanded/releases/latest) — already set up once: its own `Setup Tekken 3.cmd` run to the end, so `.setup\` exists and the game has started at least once.
 - **TMST is optional.** Install TMST, both, or neither: nothing here needs it, and neither folder touches the other.
 - **No game data is included** — no disc image, no BIOS, no artwork, and no costume atlas or model. A pack's own files are written back from your own copy of the game when the add-on is set up.
 
