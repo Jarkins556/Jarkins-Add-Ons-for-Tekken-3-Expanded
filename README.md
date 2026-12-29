@@ -23,15 +23,20 @@ Current release: **alpha 0.4.1** — [download it and read the notes](https://gi
 More mods are planned — dummy settings, combo trials, frame data, replays and others. They are
 not in the download yet.
 
-## New in 0.4.0
+## What changed in 0.4.1
 
-- **17 new outfits — 39 in all.**
-  - **Yoshimitsu (12):** CRIMSON ONI, FROST WRAITH and SAKURA DUELIST on P3; AMETHYST REGENT, CRIMSON JUDGE, GLACIER PALADIN, HIEROPHANT GREEN, IMPERIAL DRAGON, IVORY CRUSADER, MIDNIGHT TEMPLAR, ROYAL PALADIN and SUNBURST CHAMPION on P4.
-  - **Jin (3):** DEVIL JIN, RED FLAME STORM, TIGER SCHOOL.
-  - **Xiaoyu (2):** RED FLAME STORM, TIGER SCHOOL.
-- **HUD Colours: a HUD overhaul.** Fifteen settings for the fight's own HUD — the health bar, its drained part and its frame, the round timer, the centred messages (READY?, K.O., PERFECT!, YOU WIN!, YOU LOSE and more), the lit and drained round pips and their silver outline, the Team Battle figures, the name plates, the mode name, the stage line, the wins counter, the placement and credits, and the GAME OVER line. Every setting takes any of **30 colours**: red, orange, gold, yellow, green, blue, purple, pink, brown and grey, each in light, neutral and dark. Pick "Every setting at once" to colour the whole HUD in one go; leave a setting on "The game's own" and it stays as the game drew it.
-- **Damage Readouts: new lettering and colours.** They now draw in the game's own HUD font, the font of the STAGE line and the round timer. The combo and health colours come from the same 30 colours as HUD Colours, so your readouts match your HUD.
-- **Guest packs behave.** When a guest pack's switch is off, the pack stays out of the game and the game's own costume shows again. Your imported guest costume is saved before a pack replaces it. The guest keys stay quiet while TMST's Skin Selector is on.
+- **Tekken 3 Expanded 1.7.0 or newer is now needed.** Update Tekken 3 Expanded first: the add-on uses the 1.7.0 files of the game's source, and its setup window patches the 1.7.0 source. An older Expanded is refused in one sentence.
+- **Selector Costume Names is new.** On TMST's Skin Selector panel, every row shows its costume name instead of `EXTRA 1`, `T3 1`, `TTT 1` or `LEGACY 1`. EXTRA rows show the outfit's gallery name (CHERRY BLOSSOM, SUNBURST CHAMPION ...); T3, TTT and LEGACY rows show their names from the add-on's own list (CLASSIC FLAME, JADE KUNG FU ...). A trailing P tag is cut from a card title ("HUMAN P3" reads HUMAN), "&" reads AND, and characters the panel's font has no glyph for are left out with no gap (0 is drawn as O). It is on by default under Jarkins / Skin Mods. It needs TMST's Skin Selector package (`tmst.ui.skin-selector`) switched on, and works with TMST 1.2.5's Skin Selector. Restart the game after toggling.
+- **Input Display keeps every new input.** It now records a press of an attack button, or a change to another held direction. A direction with no button shows as the arrow alone. Releasing a button or a direction adds nothing. The strip's width follows the inputs it shows.
+- **Input Display and Damage Readouts no longer vanish together on a busy screen.** Their shared overlay now fits its pictures into small free blocks of texture memory and stacks short pieces inside one block.
+- **Skin fixes:**
+  - **All 23 stock outfits were cut again with the corrected fold.** Player 2's pieces that the game shelves clear of the HUD rows now sit where the game reads them; before, those pieces kept the stock costume's art.
+  - **Nine Yoshimitsu P4 outfits now use the smaller, corrected set of pieces:** AMETHYST REGENT, CRIMSON JUDGE, GLACIER PALADIN, HIEROPHANT GREEN, IMPERIAL DRAGON, IVORY CRUSADER, MIDNIGHT TEMPLAR, ROYAL PALADIN and SUNBURST CHAMPION.
+  - **GOO ANGEL and UNKNOWN** have new painted textures and gallery cards.
+  - **BONE DEMON** has a new gallery card.
+  - **The Devil P3 outfits (BONE DEMON and HUMAN)** have new models and textures.
+- **Four guest outfits have new names** on their cards, keys and manifests: UNKNOWN P3 is now UNKNOWN, HUMAN P3 is HUMAN, ROGER GREY is GREY KANGAROO, and RAINBOW P2 is RAINBOW.
+- **Setup keeps your game files safe.** Before it changes a game file it saves a copy in `workspace\game-backup`. If a build fails, the window puts the files back; `setup\jarkins_install.py --restore` does the same later. The window now uses the Python that Expanded 1.7.0 carries.
 
 **Known problems with TMST 1.2.5** (they are on TMST's side, not in this add-on): the full list is in the [0.4.0 release notes](https://github.com/Jarkins556/Jarkins-Add-Ons-for-Tekken-3-Expanded/releases/tag/v0.4.0). Jarkins 0.4.1 works with TMST 1.2.5's Skin Selector.
 
