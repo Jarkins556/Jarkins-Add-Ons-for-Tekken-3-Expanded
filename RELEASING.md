@@ -1,8 +1,9 @@
 # Releasing Jarkins
 
 How a release of this add-on is cut, numbered and published. The rule underneath all of
-it: **nothing is published until Jarkins approves that update.** A release is a copy of
-something already agreed, not a way of finding out whether it works.
+it: **nothing is cut or published until Jarkins gives final approval for that update.**
+The work and its checks come first; the release is a copy of something already agreed and
+proven, not a way of finding out whether it works. See step 0 in section 5.
 
 ---
 
@@ -95,6 +96,12 @@ not a smaller process: it runs the same seven steps below.
 
 ## 5. The procedure
 
+0. **Jarkins's final go-ahead comes first.** Do not cut or publish anything before Jarkins
+   says to release that exact version: no version bump, no `sync_release.py` run (with or
+   without `--approve`), no release commit or push, no tag, no GitHub release, no zip
+   upload. Finish the work, run the checks and test builds, show the results, then ask and
+   wait. A request to fix or add something is not approval to release it. The `--approve`
+   in step 1 is only the content gate for the manifest; it is not Jarkins's approval.
 1. **Approve, then sync.** `<Expanded>\.setup\venv\Scripts\python.exe dist\tools\sync_release.py --approve`
    — prints every shipped file that differs from the approved content, and records the new
    content in `dist\tools\approved-manifest.txt`. Read that list: it is the dev tree asking
@@ -137,6 +144,8 @@ not a smaller process: it runs the same seven steps below.
   every file the dev tree contributes, and `sync_release.py` stops, naming the files, while the
   tree holds anything that list does not cover. A dev tree ahead of the release line cannot slip
   into a download: either the work is approved through `--approve`, or the build does not run.
+- **Jarkins gives the final go-ahead for every release.** Nothing is cut, committed, tagged,
+  pushed or uploaded before it. The content gate (`--approve`) does not replace it.
 - **A broken release is fixed forward**, in the next version, with notes saying so.
 - **Two skin preview sheets, never one copied over the other.** The dev tree's
   `addons\jarkins\skin-previews.html` is the author's (every saved dev card).
