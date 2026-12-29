@@ -32,9 +32,9 @@ not in the download yet.
 - **Skin fixes:**
   - **All 23 stock outfits were cut again with the corrected fold.** Player 2's pieces that the game shelves clear of the HUD rows now sit where the game reads them; before, those pieces kept the stock costume's art.
   - **Nine Yoshimitsu P4 outfits now use the smaller, corrected set of pieces:** AMETHYST REGENT, CRIMSON JUDGE, GLACIER PALADIN, HIEROPHANT GREEN, IMPERIAL DRAGON, IVORY CRUSADER, MIDNIGHT TEMPLAR, ROYAL PALADIN and SUNBURST CHAMPION.
+  - **BONE DEMON: fixed a spot on its scar that had the wrong colour.** It has a new model, texture and gallery card.
   - **GOO ANGEL and UNKNOWN** have new painted textures and gallery cards.
-  - **BONE DEMON** has a new gallery card.
-  - **The Devil P3 outfits (BONE DEMON and HUMAN)** have new models and textures.
+  - **HUMAN (Devil P3)** has a new model and texture.
 - **Four guest outfits have new names** on their cards, keys and manifests: UNKNOWN P3 is now UNKNOWN, HUMAN P3 is HUMAN, ROGER GREY is GREY KANGAROO, and RAINBOW P2 is RAINBOW.
 - **Setup keeps your game files safe.** Before it changes a game file it saves a copy in `workspace\game-backup`. If a build fails, the window puts the files back; `setup\jarkins_install.py --restore` does the same later. The window now uses the Python that Expanded 1.7.0 carries.
 
