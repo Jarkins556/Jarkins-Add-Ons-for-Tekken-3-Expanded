@@ -7,7 +7,7 @@ It installs with one `git clone` into `addons\jarkins`, or from the release zip:
 `addons\`, one setup window, read by the Expanded's own build. It sits beside TMST (or any
 other add-on) without touching it.
 
-Current release: **alpha 0.4.1** — [download it and read the notes](https://github.com/Jarkins556/Jarkins-Add-Ons-for-Tekken-3-Expanded/releases).
+Current release: **alpha 0.4.2** — [download it and read the notes](https://github.com/Jarkins556/Jarkins-Add-Ons-for-Tekken-3-Expanded/releases).
 
 | Mod | Feature | What it does |
 | --- | --- | --- |
@@ -18,27 +18,20 @@ Current release: **alpha 0.4.1** — [download it and read the notes](https://gi
 | **Skin Mods** | Stock outfits | 23 packs that repaint a normal fighter's costume. One switch per pack. |
 | | Guest outfits | 16 packs that give a guest character a costume of its own. One switch per pack. |
 | | Costume gallery | Hold `L1` on the select screen to see every pack's card. Each add-on card lists as an EXTRA COSTUME, so the game's own costumes stay as they are. A guest's card also answers to that guest's key on the same screen. |
+| | Skin previews | `skin-previews.html` in the add-on folder shows every pack's gallery card and costume name on one page. It lists the approved packs in the download, and every build refreshes it. |
 | **Selector Costume Names** | Costume names | On TMST's Skin Selector panel, every row shows its costume name instead of `EXTRA 1`, `T3 1` and so on: the stock and Jarkins outfits by name, and the T3, TTT and LEGACY outfits from the add-on's own list. Needs TMST's Skin Selector. |
 
 More mods are planned — dummy settings, combo trials, frame data, replays and others. They are
 not in the download yet.
 
-## What changed in 0.4.1
+## What changed in 0.4.2
 
-- **Tekken 3 Expanded 1.7.0 or newer is now needed.** Update Tekken 3 Expanded first: the add-on uses the 1.7.0 files of the game's source, and its setup window patches the 1.7.0 source. An older Expanded is refused in one sentence.
-- **Selector Costume Names is new.** On TMST's Skin Selector panel, every row shows its costume name instead of `EXTRA 1`, `T3 1`, `TTT 1` or `LEGACY 1`. EXTRA rows show the outfit's gallery name (CHERRY BLOSSOM, SUNBURST CHAMPION ...); T3, TTT and LEGACY rows show their names from the add-on's own list (CLASSIC FLAME, JADE KUNG FU ...). A trailing P tag is cut from a card title ("HUMAN P3" reads HUMAN), "&" reads AND, and characters the panel's font has no glyph for are left out with no gap (0 is drawn as O). It is on by default under Jarkins / Skin Mods. It needs TMST's Skin Selector package (`tmst.ui.skin-selector`) switched on, and works with TMST 1.2.5's Skin Selector. Restart the game after toggling.
-- **Input Display keeps every new input.** It now records a press of an attack button, or a change to another held direction. A direction with no button shows as the arrow alone. Releasing a button or a direction adds nothing. The strip's width follows the inputs it shows.
-- **Input Display and Damage Readouts no longer vanish together on a busy screen.** Their shared overlay now fits its pictures into small free blocks of texture memory and stacks short pieces inside one block.
-- **Skin fixes:**
-  - **All 23 stock outfits were cut again with the corrected fold.** Player 2's pieces that the game shelves clear of the HUD rows now sit where the game reads them; before, those pieces kept the stock costume's art.
-  - **Nine Yoshimitsu P4 outfits now use the smaller, corrected set of pieces:** AMETHYST REGENT, CRIMSON JUDGE, GLACIER PALADIN, HIEROPHANT GREEN, IMPERIAL DRAGON, IVORY CRUSADER, MIDNIGHT TEMPLAR, ROYAL PALADIN and SUNBURST CHAMPION.
-  - **BONE DEMON: fixed a spot on its scar that had the wrong colour.** It has a new model, texture and gallery card.
-  - **GOO ANGEL and UNKNOWN** have new painted textures and gallery cards.
-  - **HUMAN (Devil P3)** has a new model and texture.
-- **Four guest outfits have new names** on their cards, keys and manifests: UNKNOWN P3 is now UNKNOWN, HUMAN P3 is HUMAN, ROGER GREY is GREY KANGAROO, and RAINBOW P2 is RAINBOW.
-- **Setup keeps your game files safe.** Before it changes a game file it saves a copy in `workspace\game-backup`. If a build fails, the window puts the files back; `setup\jarkins_install.py --restore` does the same later. The window now uses the Python that Expanded 1.7.0 carries.
+- **Skin previews are now in the download.** `skin-previews.html` in the add-on folder shows every pack's L1 gallery card with its costume name under it, grouped by fighter. Open it in any web browser. It lists only the approved packs the download carries, and every build refreshes it from the gallery cards in the folder.
+- **Setup now finishes a copy that a failed 0.4.0 setup left half-patched (issue #7).** On Tekken 3 Expanded 1.7.0, Jarkins 0.4.0 wrote two guest hooks into the game's own `src\` but not the 1.7.0 source they call, so the build stopped with "call to undeclared function 'tekken3_ttt1_guest_files_changed'". Setup now writes this release's `core-src\` over that leftover, so the build goes through. You do not need to extract Tekken 3 Expanded again.
+- **Setup adds the guest costume hook only where the game's source can take it.** It changes the catalog only when the source declares and defines the hook the new code calls. If an older release already wrote that hook into a source without it, setup takes it back out. Any other game source is left as it is, and the add-on still links.
+- **Everything from 0.4.1 is still here:** Tekken 3 Expanded 1.7.0 support, Selector Costume Names, the skin and guest art fixes (the corrected fold, the nine Yoshimitsu P4 outfits, BONE DEMON, GOO ANGEL, UNKNOWN and HUMAN), the four new guest names and the game-file backups.
 
-**Known problems with TMST 1.2.5** (they are on TMST's side, not in this add-on): the full list is in the [0.4.0 release notes](https://github.com/Jarkins556/Jarkins-Add-Ons-for-Tekken-3-Expanded/releases/tag/v0.4.0). Jarkins 0.4.1 works with TMST 1.2.5's Skin Selector.
+**Known problems with TMST 1.2.5** (they are on TMST's side, not in this add-on): the full list is in the [0.4.0 release notes](https://github.com/Jarkins556/Jarkins-Add-Ons-for-Tekken-3-Expanded/releases/tag/v0.4.0). Jarkins 0.4.2 works with TMST 1.2.5's Skin Selector.
 
 ## Requirements
 
@@ -64,7 +57,7 @@ The setup window also changes two things in the Expanded, once each, and only wh
 recognises what it finds:
 
 - one line in `game.toml` — `mod_function_entry_funcs = ["0x8003D6B0"]` under `[recompiler]`, the HUD routine the damage readouts draw at (the game generates again once, a minute or two);
-- the game's own source: `src\tekken3_native_moves.c` takes the add-on's patch, and the 1.7.0 `src\` files the hooks live in are written from `core-src\`. Both go only onto a copy the add-on knows — the stock one, or the one it already wrote. A file it does not know is reported in the window and left alone.
+- the game's own source: `src\tekken3_native_moves.c` takes the add-on's patch, and the 1.7.0 `src\` files the hooks live in are written from `core-src\`. Both go only onto a copy the add-on knows — the stock one, the half-patched copy a failed 0.4.0 setup left, or the one it already wrote. A file it does not know is reported in the window and left alone.
 
 Before it changes a game file, the setup saves a copy in `addons\jarkins\workspace\game-backup`. A failed build puts the files back itself; `setup\jarkins_install.py --restore` does the same later.
 
