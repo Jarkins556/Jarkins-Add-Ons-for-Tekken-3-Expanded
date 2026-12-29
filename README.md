@@ -7,7 +7,7 @@ It installs with one `git clone` into `addons\jarkins`, or from the release zip:
 `addons\`, one setup window, read by the Expanded's own build. It sits beside TMST (or any
 other add-on) without touching it.
 
-Current release: **alpha 0.4.0** — [download it and read the notes](https://github.com/Jarkins556/Jarkins-Add-Ons-for-Tekken-3-Expanded/releases).
+Current release: **alpha 0.4.1** — [download it and read the notes](https://github.com/Jarkins556/Jarkins-Add-Ons-for-Tekken-3-Expanded/releases).
 
 | Mod | Feature | What it does |
 | --- | --- | --- |
@@ -18,6 +18,7 @@ Current release: **alpha 0.4.0** — [download it and read the notes](https://gi
 | **Skin Mods** | Stock outfits | 23 packs that repaint a normal fighter's costume. One switch per pack. |
 | | Guest outfits | 16 packs that give a guest character a costume of its own. One switch per pack. |
 | | Costume gallery | Hold `L1` on the select screen to see every pack's card. Each add-on card lists as an EXTRA COSTUME, so the game's own costumes stay as they are. A guest's card also answers to that guest's key on the same screen. |
+| **Selector Costume Names** | Costume names | On TMST's Skin Selector panel, every row shows its costume name instead of `EXTRA 1`, `T3 1` and so on: the stock and Jarkins outfits by name, and the T3, TTT and LEGACY outfits from the add-on's own list. Needs TMST's Skin Selector. |
 
 More mods are planned — dummy settings, combo trials, frame data, replays and others. They are
 not in the download yet.
@@ -32,12 +33,12 @@ not in the download yet.
 - **Damage Readouts: new lettering and colours.** They now draw in the game's own HUD font, the font of the STAGE line and the round timer. The combo and health colours come from the same 30 colours as HUD Colours, so your readouts match your HUD.
 - **Guest packs behave.** When a guest pack's switch is off, the pack stays out of the game and the game's own costume shows again. Your imported guest costume is saved before a pack replaces it. The guest keys stay quiet while TMST's Skin Selector is on.
 
-**Known problems with TMST 1.2.5** (they are on TMST's side, not in this add-on): with TMST's Skin Selector on, Yoshimitsu's panel lists only 8 of his 12 outfits — until TMST's fix, turn the Skin Selector off and pick the outfit in the `L1` costume gallery. We told TMST about every problem we found, and he plans to fix them in his next update, some time after New Year. The full list is in the [0.4.0 release notes](https://github.com/Jarkins556/Jarkins-Add-Ons-for-Tekken-3-Expanded/releases/tag/v0.4.0).
+**Known problems with TMST 1.2.5** (they are on TMST's side, not in this add-on): the full list is in the [0.4.0 release notes](https://github.com/Jarkins556/Jarkins-Add-Ons-for-Tekken-3-Expanded/releases/tag/v0.4.0). Jarkins 0.4.1 works with TMST 1.2.5's Skin Selector.
 
 ## Requirements
 
-- **Tekken 3 Expanded 1.6.5 or newer** — [download the latest release](https://github.com/omarma/tekken3-expanded/releases/latest) — already set up once: its own `Setup Tekken 3.cmd` run to the end, so `.setup\` exists and the game has started at least once.
-- **TMST is optional.** Install TMST, both, or neither: nothing here needs it, and neither folder touches the other.
+- **Tekken 3 Expanded 1.7.0 or newer** — [download the latest release](https://github.com/omarma/tekken3-expanded/releases/latest) — already set up once: its own `Setup Tekken 3.cmd` run to the end, so `.setup\` exists and the game has started at least once.
+- **TMST is optional.** Install TMST, both, or neither: nothing else here needs it, and neither folder touches the other. Selector Costume Names needs TMST's Skin Selector package (`tmst.ui.skin-selector`) switched on.
 - **No game data is included** — no disc image, no BIOS, no artwork, and no costume atlas or model. A pack's own files are written back from your own copy of the game when the add-on is set up.
 
 ## Install
@@ -58,7 +59,9 @@ The setup window also changes two things in the Expanded, once each, and only wh
 recognises what it finds:
 
 - one line in `game.toml` — `mod_function_entry_funcs = ["0x8003D6B0"]` under `[recompiler]`, the HUD routine the damage readouts draw at (the game generates again once, a minute or two);
-- the game's own source: `src\tekken3_native_moves.c` takes the add-on's patch, and the `src\` files the guest keys are read in are written from `core-src\`. Both go only onto a copy the add-on knows — the stock one, or the one it already wrote. A file it does not know is reported in the window and left alone.
+- the game's own source: `src\tekken3_native_moves.c` takes the add-on's patch, and the 1.7.0 `src\` files the hooks live in are written from `core-src\`. Both go only onto a copy the add-on knows — the stock one, or the one it already wrote. A file it does not know is reported in the window and left alone.
+
+Before it changes a game file, the setup saves a copy in `addons\jarkins\workspace\game-backup`. A failed build puts the files back itself; `setup\jarkins_install.py --restore` does the same later.
 
 ## Update / uninstall
 
@@ -74,10 +77,10 @@ recognises what it finds:
 | `Setup Jarkins.cmd` | what you double-click after dragging the folder in |
 | `setup\jarkins_install.py` | the installer window it opens |
 | `addon.cmake` | read by the Expanded's build: links the C sources, stages the packages |
-| `src\` | the C sources — overlay, input display, damage readouts, HUD colours, skin and guest packs |
-| `core-src\` | the game's own sources the add-on's hooks live in, and the two `src\` shapes it may write them over |
-| `mods\` | the packages the Mods page lists: `jarkins.lab`, the skin packs, the guest packs, the gallery cards |
-| `data\` | the bindings the add-on reads: which pack a guest's gallery card installs, and which key picks which costume |
+| `src\` | the C sources — overlay, input display, damage readouts, HUD colours, skin and guest packs, selector costume names |
+| `core-src\` | the game's own 1.7.0 sources the add-on's hooks live in, and the two `src\` shapes it may write them over |
+| `mods\` | the packages the Mods page lists: `jarkins.lab`, `jarkins.selector-names`, the skin packs, the guest packs, the gallery cards |
+| `data\` | the bindings the add-on reads: which pack a guest's gallery card installs, which key picks which costume, and the T3, TTT and LEGACY names for TMST's Skin Selector |
 
 When something goes wrong, `addons\jarkins\workspace\setup.log` and `.setup\setup.log` in the Expanded say why — attach them to a report.
 

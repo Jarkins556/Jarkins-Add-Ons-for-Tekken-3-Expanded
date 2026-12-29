@@ -1,0 +1,242 @@
+# Selector Costume Names: the T3, TTT and LEGACY rows of TMST's Skin Selector panel.
+# Staged to mods/jarkins-data/selector-names.txt (addon.cmake) and read at launch.
+# EXTRA rows are named from the outfit gallery catalog, not from this file.
+#
+# One row per line:  fighter|row|number|NAME
+#   fighter  a native's key (paul ... trueogre) or a guest's key (kazuya ... unknown)
+#   row      T3      Tekken 3's own costume on the TTT1 model (a native without the
+#                    import: its P1..P3, the game's own costumes): number 1..3
+#            TTT     TTT1's own costume: a native's variant 0..4, 7 (the model
+#                    file P<variant + 1>; Anna's TTT P1 is variant 3, Mokujin's
+#                    is variant 2; variant 7 is Xiaoyu's random-cell model,
+#                    shown as TTT P3); a guest's costume 1..3
+#            LEGACY  the Legacy Costume Pack's: number 1..3
+#   NAME     drawn in the panel's title font: A-Z, 1-9, space, ! (0 is drawn as O;
+#            & reads AND; other characters with no glyph are left out with no gap)
+#
+# LEGACY names often say which Tekken the costume is from (TEKKEN 1 or TEKKEN 2),
+# or CUSTOM for an own outfit (the sample's or the user's); others use look names
+# of their own (e.g. Law's CLASSIC TRAINING, King's BLUE AND WHITE SUSPENDERS,
+# Yoshimitsu's CYBORG RONIN, Heihachi's TIGER GI).
+# Lines starting with # are comments. A row with no line here keeps TMST's own label
+# (T3 P1, TTT P2, LEGACY 1). A later line for the same fighter, row and number wins.
+
+# Paul
+paul|T3|1|RED GI
+paul|T3|2|BLACK BIKER
+paul|TTT|0|BLACK GI
+paul|TTT|1|BLUE BIKER
+
+# Law
+law|T3|1|WHITE KUNG FU
+law|T3|2|TRAINING OUTFIT
+law|T3|3|YELLOW JUMPSUIT
+law|TTT|0|JADE KUNG FU
+law|TTT|1|BRUCE LEE
+law|LEGACY|1|CLASSIC TRAINING
+law|LEGACY|2|CLASSIC TRACKSUIT
+
+# Lei
+lei|T3|1|GREEN KUNG FU
+lei|T3|2|WHITE DETECTIVE
+lei|TTT|0|PURPLE KUNG FU
+lei|TTT|1|NAVY DETECTIVE
+
+# King
+king|T3|1|WRESTLING TRUNKS
+king|T3|2|BLUE NIKE
+king|TTT|0|WRESTLING BARE
+king|TTT|1|ORANGE NIKE
+king|LEGACY|1|BLUE AND WHITE SUSPENDERS
+king|LEGACY|2|RED AND WHITE SUSPENDERS
+king|LEGACY|3|CLASSIC TRUNKS
+
+# Yoshimitsu
+yoshimitsu|T3|1|SILVER CYBORG
+yoshimitsu|T3|2|KNIGHT RED
+yoshimitsu|TTT|0|GOLD CYBORG
+yoshimitsu|TTT|1|KNIGHT BLUE
+yoshimitsu|LEGACY|1|CYBORG RONIN
+
+# Nina
+nina|T3|1|PURPLE ASSASSIN
+nina|T3|2|RED LEOPARD
+nina|TTT|0|RED ASSASSIN
+nina|TTT|1|BLUE LEOPARD
+nina|LEGACY|1|CLASSIC ASSASSIN
+
+# Hwoarang
+hwoarang|T3|1|WHITE DOBOK
+hwoarang|T3|2|BIKER
+hwoarang|TTT|0|TEAL DOBOK
+hwoarang|TTT|1|BLUE BIKER
+
+# Xiaoyu
+xiaoyu|T3|1|RED CHINESE
+xiaoyu|T3|2|SAPPHIRE ATHLETIC
+xiaoyu|T3|3|MISHIMA POLYTECHNIC UNIFORM
+xiaoyu|TTT|0|PINK CHINESE
+xiaoyu|TTT|1|AMBER ATHLETIC
+xiaoyu|TTT|7|JADE ATHLETIC
+
+# Eddy
+eddy|T3|1|BRAZIL CAPO
+eddy|T3|2|STREETWEAR
+eddy|T3|3|TIGER JACKSON
+eddy|TTT|0|RIO BLUE
+eddy|TTT|1|ALT STREETWEAR
+
+# Jin
+jin|T3|1|CLASSIC FLAME
+jin|T3|2|ORANGE BIKER
+jin|T3|3|MISHIMA POLYTECHNIC UNIFORM
+jin|TTT|0|BLUE FLAME
+jin|TTT|1|RED BIKER
+
+# Julia
+julia|T3|1|NATIVE
+julia|T3|2|RED CASUAL
+julia|TTT|0|KHAKI NATIVE
+julia|TTT|1|BLUE CASUAL
+
+# Kuma (his T3 P2 costume uses the Panda model; TTT P2 is the Xiaoyu outfit)
+kuma|T3|1|KUMA
+kuma|T3|2|PANDA
+kuma|TTT|0|POLAR BEAR
+kuma|TTT|1|XIAOYU FIT
+
+# Bryan
+bryan|T3|1|SILVER URBAN
+bryan|T3|2|SNAKE PANTS
+bryan|TTT|0|BLUE URBAN
+bryan|TTT|1|BALD
+
+# Heihachi
+heihachi|T3|1|BLUE HAKAMA
+heihachi|T3|2|RED FUR COAT
+heihachi|TTT|0|YELLOW HAKAMA
+heihachi|TTT|1|GREEN FUR COAT
+heihachi|LEGACY|1|CLASSIC HAKAMA
+heihachi|LEGACY|2|TIGER GI
+heihachi|LEGACY|3|CLASSIC TIGER GI
+
+# Ogre
+ogre|T3|1|AZTEC GOD
+ogre|T3|2|CRIMSON WARRIOR
+ogre|TTT|0|SHADOW GOD
+ogre|TTT|1|TRIBAL WARRIOR
+
+# Mokujin
+mokujin|T3|1|OAK DUMMY
+mokujin|T3|2|CEDAR DUMMY
+mokujin|TTT|2|BIRCH DUMMY
+
+# Gun Jack (JACK 2: Tekken 3's third costume on the PS1 model)
+gunjack|T3|1|DESERT JACK
+gunjack|T3|2|INDUSTRIAL STEEL
+gunjack|T3|3|JACK 2
+gunjack|TTT|0|HAZARD JACK
+gunjack|TTT|1|FROST STEEL
+
+# Gon (T3 P1, P2: his Tekken 3 costumes; no TTT1 model)
+gon|T3|1|DINO
+gon|T3|2|KOOPA
+
+# Anna (her TTT P1 is variant 3, her arcade P4: the first three rows are Tekken 3's)
+anna|T3|1|RED DRESS
+anna|T3|2|BLUE DRESS
+anna|T3|3|WHITE TIGER
+anna|TTT|3|CAMO
+anna|LEGACY|1|CRIMSON ASSAILANT
+
+# Dr. B (T3 P1, P2: his Tekken 3 costumes; no TTT1 model)
+drb|T3|1|LAB COAT
+drb|T3|2|MANJI CLAN ARMOR
+
+# True Ogre
+trueogre|T3|1|OLIVE BEAST
+trueogre|T3|2|CRIMSON LION
+trueogre|TTT|0|TOPAZ BEAST
+trueogre|TTT|1|CYAN LION
+
+# Alex
+alex|TTT|1|GREEN RAPTOR
+
+# Angel
+angel|TTT|1|LIGHT ANGEL
+
+# Armor King
+armorking|TTT|1|DARK ARMOR
+armorking|TTT|2|AZURE ARMOR
+armorking|LEGACY|1|SHIRTLESS
+
+# Baek
+baek|TTT|1|BEIGE DOBOK
+baek|TTT|2|CASUAL WEAR
+
+# Bruce
+bruce|TTT|1|CLASSIC FLAME
+bruce|TTT|2|NAMED TRUNKS
+
+# Devil
+devil|TTT|1|INDIGO DEMON
+devil|TTT|2|MAGENTA DEMON
+devil|LEGACY|1|CLASSIC KAZUYA
+
+# Ganryu
+ganryu|TTT|1|PURPLE SUMO
+ganryu|TTT|2|CRIMSON SUMO
+ganryu|TTT|3|BLACK KIMONO
+ganryu|LEGACY|1|WHITE KIMONO
+
+# Jack-2
+jack2|TTT|1|CAMO
+jack2|TTT|2|INDUSTRIAL
+jack2|LEGACY|1|DESERT CAMO
+
+# Jun
+jun|TTT|1|CASUAL
+jun|TTT|2|ANIMAL RESCUE
+jun|TTT|3|TRAINING
+
+# Kazuya
+kazuya|TTT|1|WHITE GI
+kazuya|TTT|2|PURPLE SUIT
+kazuya|LEGACY|1|WIFE BEATER
+
+# Kunimitsu
+kunimitsu|TTT|1|RED KUNOICHI
+kunimitsu|TTT|2|GOLD KUNOICHI
+kunimitsu|TTT|3|PURPLE ONI
+
+# Lee
+lee|TTT|1|ROYAL BLUE
+lee|TTT|2|SILVER FOX
+lee|TTT|3|BLACK TUXEDO
+
+# Michelle
+michelle|TTT|1|DESERT FLOWER
+michelle|TTT|2|WILD ZEBRA
+michelle|TTT|3|PRAIRIE WIND
+michelle|LEGACY|1|CASUAL SWEATER
+
+# P. Jack
+pjack|TTT|1|CAMO
+pjack|TTT|2|DESERT OPS
+pjack|LEGACY|1|BLUE CAMO
+
+# Roger
+roger|TTT|1|BROWN KANGAROO
+
+# Tetsujin (TTT P2 is costume 3, the gold one)
+tetsujin|TTT|1|SILVER
+tetsujin|TTT|3|GOLD
+
+# Unknown
+unknown|TTT|1|DARK GOO
+unknown|TTT|2|RAGS
+
+# Wang
+wang|TTT|1|CHINESE JADE
+wang|TTT|2|CHINESE RUBY
+wang|LEGACY|1|CLASSIC MARTIAL ARTIST

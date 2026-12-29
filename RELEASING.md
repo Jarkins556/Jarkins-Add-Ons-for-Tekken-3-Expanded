@@ -73,8 +73,9 @@ not a smaller process: it runs the same seven steps below.
   stands. Nothing the release ships may sit in a subfolder: every file of `dist\...\jarkins\`
   must be at the root, byte for byte (`diff -rq dist\...\jarkins . --exclude README.md
   --exclude RELEASING.md --exclude .gitignore --exclude .gitattributes --exclude .git`).
-- No unfinished work: the boot banner and the jukebox package stay out — the generator drops
-  both from the release `addon.cmake` and refuses if either name survives. The skin packs,
+- No unfinished work: the boot banner, the jukebox package and the 0.5.0 work
+  (Options Screen, MK Stages, MK Music, skin previews) stay out — the generator drops
+  them from the release `addon.cmake` and refuses if any of their names survives. The skin packs,
   their gallery cards and `data\guest-cards.txt` **do** ship from 0.3.0 on; a pack's own
   atlas or model files never do, they ride as a `.jsp` patch.
 - No game data, no disc-derived assets (a pack's atlas or model files ship as a `.jsp` patch, never

@@ -71,6 +71,17 @@ void jarkins_osd_text(int x, int y, const char *text, uint32_t gp0, int scale);
  * flat. A counter the cell leaves open shows the stage through it. */
 int jarkins_osd_text_width(const char *text, int scale);
 
+/* The native-style menu faces (jarkins_ui_font.h): a bold italic pixel face in
+ * three sizes. Lowercase maps to uppercase. Text draws with a top-to-bottom
+ * colour gradient, a dark edge and a drop shadow, the way the game's own Option
+ * Mode sets its lettering. `scale` multiplies the face (1 for normal text,
+ * larger for the background logo). Colours are GP0. */
+enum { JARKINS_FONT_MENU, JARKINS_FONT_TITLE, JARKINS_FONT_SMALL };
+void jarkins_osd_font_text(int x, int y, const char *text, int font, int scale,
+                           uint32_t top_gp0, uint32_t bottom_gp0,
+                           uint32_t outline_gp0, uint32_t shadow_gp0);
+int jarkins_osd_font_width(const char *text, int font, int scale);
+
 /* The blank texels before the first drawn column and after the last: text placed
  * by its ink edges instead of its box sits the same distance in whichever side
  * of a bar it is put ("1" starts a column in, so a box-aligned right end and

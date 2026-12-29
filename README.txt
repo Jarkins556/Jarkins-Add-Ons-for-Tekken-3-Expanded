@@ -1,13 +1,14 @@
-JARKINS for Tekken 3 Expanded - ALPHA 0.4.0
+JARKINS for Tekken 3 Expanded - ALPHA 0.4.1
 ==========================================
 
-An add-on for Tekken 3 Expanded. This alpha ships two finished mods and nothing
-else: Jarkins Lab (the Input Display, the Damage Readouts and HUD Colours, plus
-four switches that change the fight itself) and Skin Mods (costume packs for the
-stock fighters and for the guest characters, each listed in the select screen's
-costume gallery). It installs the same way TMST does - drag its folder into the
-Expanded's own addons folder - and sits beside TMST (or any other add-on)
-without touching it.
+An add-on for Tekken 3 Expanded. This alpha ships three finished mods and
+nothing else: Jarkins Lab (the Input Display, the Damage Readouts and HUD
+Colours, plus four switches that change the fight itself), Skin Mods (costume
+packs for the stock fighters and for the guest characters, each listed in the
+select screen's costume gallery), and Selector Costume Names (costume names on
+every row of TMST's Skin Selector panel). It installs the same way TMST does -
+drag its folder into the Expanded's own addons folder - and sits beside TMST
+(or any other add-on) without touching it.
 
 ALPHA: an early build for people who want to try it and say what breaks. No disc
 image, BIOS or ROM is included.
@@ -101,23 +102,23 @@ WHAT IS IN IT (only what is finished)
                                  Kazuya     CHECKERED SUIT, DEVIL KAZUYA,
                                             BLACK DEVIL, JOKER 2019
                                  Devil      RED DEMON, BLUE DEMON, BONE DEMON,
-                                            HUMAN P3
-                                 Angel      RUBY & GOLD, SAPPHIRE & SILVER,   
-                                            DARK ANGEL, GOO ANGEL, UNKNOWN P3
-                                 Roger      ROGER GREY
+                                            HUMAN
+                                 Angel      RUBY & GOLD, SAPPHIRE & SILVER,
+                                            DARK ANGEL, GOO ANGEL, UNKNOWN
+                                 Roger      GREY KANGAROO
                                  Alex       BLUE RAPTOR
-                                 Tetsujin   RAINBOW P2
+                                 Tetsujin   RAINBOW
 
                                Every pack ships switched on, and so do the two
-                               readouts and HUD Colours; the four Fun Toggles
-                               start off. Two packs of one costume cannot both
-                               be worn, so for the five costumes two packs share
-                               the add-on names the one the launch shows: Angel
-                               P2 SAPPHIRE & SILVER, Angel P3 UNKNOWN P3, Kazuya
-                               P2 JOKER 2019, Kazuya P3 DEVIL KAZUYA, Devil P3
-                               HUMAN P3. Where the game already has its own copy
-                               of that costume (Kazuya's P2 import) the imported
-                               one is what you see.
+                               readouts, HUD Colours and Selector Costume Names;
+                               the four Fun Toggles start off. Two packs of one
+                               costume cannot both be worn, so for the five
+                               costumes two packs share the add-on names the one
+                               the launch shows: Angel P2 SAPPHIRE & SILVER,
+                               Angel P3 UNKNOWN, Kazuya P2 JOKER 2019, Kazuya P3
+                               DEVIL KAZUYA, Devil P3 HUMAN. Where the game
+                               already has its own copy of that costume (Kazuya's
+                               P2 import) the imported one is what you see.
 
                                A stock pack repaints one costume of one fighter; a
                                guest pack supplies the costume's model, so a guest
@@ -134,8 +135,8 @@ WHAT IS IN IT (only what is finished)
                                The guest packs also answer to a key at that
                                select screen, pressed while the guest is under
                                the cursor: Kazuya Start DEVIL KAZUYA; Devil Start
-                               HUMAN P3; Angel cross or circle DARK ANGEL and
-                               Start UNKNOWN P3; Roger, Alex and Tetsujin cross
+                               HUMAN; Angel cross or circle DARK ANGEL and
+                               Start UNKNOWN; Roger, Alex and Tetsujin cross
                                or circle their P2 pack. A key is the same pack
                                as its card, and square and triangle are the
                                game's own on those three. The cards with no key
@@ -145,6 +146,26 @@ WHAT IS IN IT (only what is finished)
                                SILVER, and Devil's BONE DEMON and Angel's GOO
                                ANGEL never had one.
 
+  Selector      Jarkins / Skin   Costume Names - on TMST's Skin Selector panel,
+  Costume Names Mods             every row shows its costume name instead of
+                                 "EXTRA 1", "T3 1", "TTT 1" or "LEGACY 1".
+                                 EXTRA rows show the outfit's gallery name: the
+                                 stock skins by their catalog names (CHERRY
+                                 BLOSSOM, JESSICA RABBIT ...) and the Jarkins
+                                 packs' cards by their gallery titles (SUNBURST
+                                 CHAMPION, BLUE & BLACK ...). T3, TTT and LEGACY
+                                 rows show their names from the add-on's
+                                 selector-names.txt (CLASSIC FLAME, JADE KUNG FU
+                                 ...); the LEGACY names often say which Tekken
+                                 the costume is from or CUSTOM. A trailing P tag
+                                 is cut from a card title ("HUMAN P3" reads
+                                 HUMAN), "&" reads AND, and characters the
+                                 panel's font has no glyph for are left out with
+                                 no gap (0 is drawn as O). It works with TMST
+                                 1.2.5's Skin Selector. It needs TMST's Skin
+                                 Selector package, enabled: without it this
+                                 package does not run. Restart after toggling.
+
   A pack's own files are not in the download. What is, is a patch per pack
   (tools\pack_patches.py and tools\data\pack-patches), and your setup writes them
   back from your own copy of the game before the build stages the packs - so the
@@ -152,50 +173,55 @@ WHAT IS IN IT (only what is finished)
   cannot be written stops that step, and the add-on is left out of that build:
   the setup log says why.
 
-WHAT CHANGED SINCE 0.3.1
+WHAT CHANGED SINCE 0.4.0
 ------------------------
-  - HUD Colours is new in Jarkins Lab: fifteen colour settings for the fight's
-    own HUD, and "Every setting at once" to colour the whole HUD in one pick.
-  - Seventeen new skin packs for the stock fighters: three for Jin (DEVIL JIN,
-    RED FLAME STORM, TIGER SCHOOL), two for Xiaoyu (RED FLAME STORM, TIGER
-    SCHOOL) and twelve for Yoshimitsu (CRIMSON ONI, FROST WRAITH and SAKURA
-    DUELIST on P3; AMETHYST REGENT, CRIMSON JUDGE, GLACIER PALADIN, HIEROPHANT
-    GREEN, IMPERIAL DRAGON, IVORY CRUSADER, MIDNIGHT TEMPLAR, ROYAL PALADIN and
-    SUNBURST CHAMPION on P4).
-  - A guest pack's switch is now obeyed: switched off, the pack puts nothing in
-    mods\ttt1, and its card or guest key installs nothing, so a costume the game
-    imported shows the imported one again. Switched on, the pack supplies its
-    costume as before.
-  - A guest costume's own file is saved to mods\jarkins-stock before a pack can
-    replace it, so the game's imported costume is kept.
-  - The guest keys stay quiet while TMST's Skin Selector is on, so a press the
-    selector uses is not read as a guest key.
-  - The Damage Readouts draw in the game's own HUD lettering, the font of the
-    STAGE line and the timer.
-  - With TMST's next release, extra skin packs work in VS+ and Practice too.
-    That fix is in TMST, not in this add-on.
-  - With TMST's next release, TMST's Skin Selector no longer lists a costume
-    twice when a pack already supplies it (Tetsujin P2, Devil P3, Angel P2 and
-    the rest). That fix is in TMST too.
+  - Tekken 3 Expanded 1.7.0 is now needed. The hooks in the game's own source
+    are the 1.7.0 files, and the setup window patches the 1.7.0 source. The
+    window runs with the Python that Expanded 1.7.0 carries. An older Expanded
+    is refused in one sentence.
+  - Selector Costume Names is new: costume names on every row of TMST's Skin
+    Selector panel (WHAT IS IN IT, above). It needs TMST's Skin Selector
+    package switched on.
+  - Input Display keeps every new input: a press of an attack button, or a
+    change to another held direction. A direction with no button shows as the
+    arrow alone. Releasing a button or a direction adds nothing. The strip's
+    width follows the inputs it shows.
+  - Input Display and Damage Readouts no longer hide each other on a busy
+    screen. Their shared overlay now fits its pictures into small free blocks
+    of texture memory and stacks short pieces inside one block.
+  - All 23 stock outfits were cut again with the corrected fold. Player 2's
+    pieces that the game shelves clear of the HUD rows now sit where the game
+    reads them. The twelve Yoshimitsu outfits also use a smaller, corrected
+    set of pieces.
+  - New guest art: GOO ANGEL and UNKNOWN have new painted textures and cards.
+    BONE DEMON has a new card, and the Devil P3 outfits (BONE DEMON and HUMAN)
+    have new models and textures.
+  - Four guest outfits have shorter names, on their cards, keys and manifests:
+    UNKNOWN P3 is now UNKNOWN, HUMAN P3 is HUMAN, ROGER GREY is GREY KANGAROO,
+    and RAINBOW P2 is RAINBOW.
+  - Setup keeps a copy of every game file it changes in workspace\game-backup.
+    If a build fails, the window puts them back; setup\jarkins_install.py
+    --restore does the same later (UPDATING / UNINSTALLING, below).
 
 NOT IN THIS ALPHA
 -----------------
   Unfinished work is kept out of the download, so nothing half-wired shows up in
   the Mods page: the training tools (dummy, combo trials, frame data), replays,
   party modifiers, Theater, the modes packages, the announcer, the jukebox
-  package and the boot banner all come later. What is in the download is the
-  whole add-on: the two mods above, the C sources they run, and the window that
-  builds them into the game.
+  package, the MK Stages and MK Music packages and the boot banner all come
+  later. What is in the download is the whole add-on: the three mods above, the
+  C sources they run, and the window that builds them into the game.
 
 WHAT YOU NEED
 -------------
-  - Tekken 3 Expanded 1.6.5 or newer (the add-on hook is API 1) - download it
+  - Tekken 3 Expanded 1.7.0 or newer (the add-on hook is API 1) - download it
     from  https://github.com/omarma/tekken3-expanded/releases/latest  - already
     set up once: its own "Setup Tekken 3.cmd" run to the end, so .setup\ is
     there and the game has started at least once.
   - TMST is optional and untouched: install it before or after this, in its own
-    addons\tmst folder. Nothing here changes TMST, and no mod in this alpha
-    needs it.
+    addons\tmst folder. Nothing here changes TMST. Selector Costume Names needs
+    TMST's Skin Selector package (tmst.ui.skin-selector) switched on; nothing
+    else in this alpha needs TMST.
   - One line in game.toml, which "Setup Jarkins.cmd" adds for you the first
     time:  mod_function_entry_funcs = ["0x8003D6B0"]  under  [recompiler] .
     0x8003D6B0 is the game's HUD routine; the damage readouts draw at its entry,
@@ -203,15 +229,17 @@ WHAT YOU NEED
     minute or two). An Expanded that already has the line - or already had it
     added - is left exactly as it is.
   - The game's own source, which "Setup Jarkins.cmd" writes the first time:
-    this download carries the src\ generation it needs in  core-src\  - the
-    hooks live there (the button that picked each fighter and the gallery
+    this download carries the 1.7.0 src\ generation it needs in  core-src\  -
+    the hooks live there (the button that picked each fighter and the gallery
     card's model in src\tekken3_native_moves.c, and the guest costume keys in
     src\tekken3_ttt1_mod.c). It is written over a
-    copy it knows and no other: the untouched src\ it was taken from, or the
-    one this release already wrote, both digests kept in  core-src\shape.txt .
+    copy it knows and no other: the untouched 1.7.0 src\ it was taken from, or
+    the one this release already wrote, both digests kept in  core-src\shape.txt .
     An Expanded carrying anything else - a newer one, or one with other
     changes - is left exactly as it is, with a line in the window saying so,
     and the guest keys and the skin packs will not reach that build.
+  - Setup keeps a copy of each game file it changes in
+    addons\jarkins\workspace\game-backup before it changes it.
 
 UPDATING / UNINSTALLING
 -----------------------
@@ -225,6 +253,12 @@ UPDATING / UNINSTALLING
   game is back to what it was; your other add-ons' switches stay. The one line
   in game.toml and the source change stay too and do nothing without the
   add-on: delete the line for a byte-identical game.toml.
+
+  A failed build puts the game files it changed back from workspace\game-backup
+  itself. To put them back later, run this in the Expanded's folder (delete
+  addons\jarkins afterwards if you are removing the add-on):
+
+      runtime\python\python.exe addons\jarkins\setup\jarkins_install.py --restore
 
 IF SOMETHING GOES WRONG
 -----------------------
@@ -241,15 +275,19 @@ IF SOMETHING GOES WRONG
     costume cannot be worn together - each takes one. A guest pack brings that
     guest's model and textures with it, written from your own disc, so it needs
     nothing else in the build.
+  - Selector Costume Names does nothing: it needs TMST's Skin Selector package
+    (tmst.ui.skin-selector) installed and switched on. Without that package the
+    switch stays inert; restart the game after toggling.
   - The add-on is left out of a build when the Expanded's setup cannot set it up
-    or build it: the game still runs, and .setup\setup.log in the Expanded folder
+    or build it: the game still runs, the game files the setup changed are put
+    back from workspace\game-backup, and .setup\setup.log in the Expanded folder
     says why. Attach that log to a report.
   - Jarkins missing from the Mods page: the build did not include the add-on,
     and .setup\setup.log says why. An Expanded older than the add-on - one
-    without the skin and outfit API the packs are built on - is refused there
-    in one sentence: update Tekken 3 Expanded, set it up once, then Update &
-    play here again. "Add-ons skipped" in the Expanded's setup leaves the
-    add-on out too: clear it, then Update & play.
+    without the 1.7.0 skin and outfit API the packs are built on - is refused
+    there in one sentence: update Tekken 3 Expanded, set it up once, then
+    Update & play here again. "Add-ons skipped" in the Expanded's setup leaves
+    the add-on out too: clear it, then Update & play.
 
 WHAT IS IN THE FOLDER
 ---------------------
@@ -261,22 +299,26 @@ WHAT IS IN THE FOLDER
                         the game and stages the packages beside it.
   cmake\                the gallery catalogue step addon.cmake runs.
   src\                  the C sources (overlay, input display, damage, HUD
-                        colours, the fun toggles, skin packs).
-  core-src\             the game's own src\ the hooks are written into, with
-                        shape.txt: the two src\ generations setup may write it
-                        over (the base, and this release's).
+                        colours, the fun toggles, skin packs, selector costume
+                        names).
+  core-src\             the game's own 1.7.0 src\ the hooks are written into,
+                        with shape.txt: the two src\ generations setup may write
+                        it over (the base, and this release's).
   data\                 the bindings the add-on reads: guest-cards.txt (which
                         guest pack a card installs), guest-keys.txt (which key
-                        picks which costume) and guest-defaults.txt (which pack
-                        the launch shows).
+                        picks which costume), guest-defaults.txt (which pack
+                        the launch shows) and selector-names.txt (the names for
+                        the T3, TTT and LEGACY rows of TMST's Skin Selector).
   tools\                pack_patches.py and the packs' patches: the packs' files
                         are written back from your own disc before the build
                         stages them.
   mods\                 the package manifests the launcher's Mods page lists
-                        (jarkins.lab, one per skin pack under
-                        jarkins.skin.mods and one per guest costume under
+                        (jarkins.lab, jarkins.selector-names, one per skin pack
+                        under jarkins.skin.mods and one per guest costume under
                         jarkins.guest.*) and the gallery cards in
                         jarkins-gallery.
+  workspace\            the installer's log, and game-backup\: the copies it
+                        keeps of each game file before it changes it.
 
 Tekken 3 and all its characters are trademarks of Bandai Namco Entertainment
 Inc. This is a fan-made, non-commercial add-on, not affiliated with or endorsed

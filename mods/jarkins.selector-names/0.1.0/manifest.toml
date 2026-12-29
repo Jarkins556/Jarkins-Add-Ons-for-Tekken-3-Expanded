@@ -1,0 +1,31 @@
+format_version = 5
+id = "jarkins.selector-names"
+version = "0.1.0"
+name = "Selector Costume Names"
+author = "Jarkins"
+description = "Gives the rows of TMST's Skin Selector their costume names. On the COSTUME panel every EXTRA row shows the row's name from the outfit gallery instead of \"EXTRA 1\", \"EXTRA 2\" ...: the stock skins by their catalog names (CHERRY BLOSSOM, JESSICA RABBIT ...) and the Jarkins packs' cards by their gallery titles (SUNBURST CHAMPION, BLUE & BLACK ...). T3, TTT and LEGACY rows show the names in the add-on's selector-names.txt (CLASSIC FLAME, JADE KUNG FU ...); the LEGACY names often say which Tekken the costume is from (TEKKEN 1, TEKKEN 2) or CUSTOM for an own outfit, and the rest use a look name (CLASSIC HAKAMA, TIGER GI ...). A trailing P tag is cut from a card title, & reads AND (PINK & BLACK -> PINK AND BLACK, RED & GOLD -> RED AND GOLD), and other characters the panel's font has no glyph for are left out with no gap. Needs the TMST Skin Selector package (tmst.ui.skin-selector), enabled: without it this package does not run. Restart after toggling."
+resolver = "declarative"
+save_compatibility = "shared"
+
+[[target]]
+game_id = "SLUS-00402"
+
+# Hard requirement, not a suggestion: the names are put into TMST's Skin
+# Selector by wrapping its row and label functions (tmst_skins_rows.h). With
+# tmst.ui.skin-selector absent or off, enabling this package fails resolution
+# with "jarkins.selector-names requires enabled package tmst.ui.skin-selector";
+# all features off means the package is skipped entirely.
+[[dependency]]
+id = "tmst.ui.skin-selector"
+version = ">=1.0.0"
+
+[[feature]]
+id = "selector-names"
+name = "Costume Names"
+description = "On TMST's Skin Selector panel, every row shows its costume name: EXTRA rows from the outfit gallery instead of \"EXTRA n\" (the stock skins by name, CHERRY BLOSSOM ..., and the Jarkins cards by their gallery titles; a trailing P tag cut, & read as AND, other characters the title font has no glyph for left out with no gap, 0 drawn as O), T3, TTT and LEGACY rows from the add-on's selector-names.txt (the LEGACY names often say which Tekken the costume is from, or CUSTOM for an own outfit). Needs the TMST Skin Selector package. Restart after toggling."
+group = "Jarkins / Skin Mods"
+default_enabled = true
+
+[[plugin]]
+feature = "selector-names"
+id = "jarkins.selector-names"

@@ -1,9 +1,9 @@
 format_version = 5
 id = "jarkins.guest.roger-blue-p2"
 version = "0.1.0"
-name = "ROGER GREY"
+name = "GREY KANGAROO"
 author = "Jarkins"
-description = "ROGER GREY is Roger's P2 costume, with its own model and textures. Grey fur and blue boxing gloves. Cross or circle on the select screen, or pick its L1 gallery card, to wear it. It is on by default; switch it under Jarkins > Skin Mods, in the Roger section, and restart after toggling."
+description = "GREY KANGAROO is Roger's P2 costume, with its own model and textures. Grey fur and blue boxing gloves. Cross or circle on the select screen, or pick its L1 gallery card, to wear it. It is on by default; switch it under Jarkins > Skin Mods, in the Roger section, and restart after toggling."
 resolver = "declarative"
 save_compatibility = "shared"
 
@@ -12,7 +12,7 @@ game_id = "SLUS-00402"
 
 [[feature]]
 id = "skin"
-name = "ROGER GREY"
+name = "GREY KANGAROO"
 description = "Roger's P2 costume: grey fur and blue boxing gloves. Cross or circle on the select screen, or pick its L1 gallery card."
 group = "Jarkins / Skin Mods / 36 Roger"
 default_enabled = true

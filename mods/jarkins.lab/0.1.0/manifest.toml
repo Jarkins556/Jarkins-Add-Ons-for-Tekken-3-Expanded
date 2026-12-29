@@ -13,7 +13,7 @@ game_id = "SLUS-00402"
 [[feature]]
 id = "input-display"
 name = "Input Display"
-description = "Practice only. Shows your last inputs along the bottom of the screen, in the move list's own notation: a direction arrow, then the attack buttons held with it (square 1, triangle 2, cross 3, circle 4), each in its own colour. One group is added at each new press, the newest on the right. A press of buttons with no direction shows as a dot, and a dropped input shows as a missing icon. The frames between two presses make no group, so a quick string stays together. Nothing is drawn in any other mode. Restart after toggling."
+description = "Practice only. Shows your last inputs along the bottom of the screen, in the move list's own notation: a direction arrow, then the attack buttons held with it (square 1, triangle 2, cross 3, circle 4), each in its own colour. One group is added at each new press or direction change, the newest on the right: a direction on its own is the arrow alone, a press of buttons with no direction shows as a dot, and a dropped input shows as a missing icon. Releasing a button or a direction makes no group. Nothing is drawn in any other mode. Restart after toggling."
 group = "Jarkins / Lab"
 default_enabled = true
 

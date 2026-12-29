@@ -1,9 +1,9 @@
 format_version = 5
 id = "jarkins.guest.angel-unknown-p3"
 version = "0.1.0"
-name = "UNKNOWN P3"
+name = "UNKNOWN"
 author = "Jarkins"
-description = "UNKNOWN P3 is Angel's P3 costume, with its own model and textures. A black sleeveless top and glossy black trousers with black wings, and a green laurel headband. Press Start on the select screen, or pick its L1 gallery card, to wear it. Another pack also fills Angel's P3 costume: the card you pick decides which one she wears. It is on by default; switch it under Jarkins > Skin Mods, in the Angel section, and restart after toggling."
+description = "UNKNOWN is Angel's P3 costume, with its own model and textures. A black sleeveless top, glossy blue-black goo on her body, hands and wings, black hair, tan skin, and a laurel hair piece made of goo. Press Start on the select screen, or pick its L1 gallery card, to wear it. Another pack also fills Angel's P3 costume: the card you pick decides which one she wears. It is on by default; switch it under Jarkins > Skin Mods, in the Angel section, and restart after toggling."
 resolver = "declarative"
 save_compatibility = "shared"
 
@@ -12,8 +12,8 @@ game_id = "SLUS-00402"
 
 [[feature]]
 id = "skin"
-name = "UNKNOWN P3"
-description = "Angel's P3 costume: a black sleeveless top and glossy black trousers with black wings, and a green laurel headband. Press Start on the select screen, or pick its L1 gallery card."
+name = "UNKNOWN"
+description = "Angel's P3 costume: a black sleeveless top, glossy blue-black goo on her body, hands and wings, black hair, tan skin, and a laurel hair piece made of goo. Press Start on the select screen, or pick its L1 gallery card."
 group = "Jarkins / Skin Mods / 35 Angel"
 default_enabled = true
 

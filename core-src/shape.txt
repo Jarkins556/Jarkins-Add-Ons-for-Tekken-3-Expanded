@@ -1,4 +1,4 @@
 # The two src/ generations this release may write over (names and bytes,
 # hashed in sorted order; setup/jarkins_install.py recomputes both).
-release=6cca7161580a317fd71527de899c7be1c2e0cb93524a2319c28f1a90946c2d1e
-base=b78399505bfb9a7952586016c1e49d05242f7a269bf68229b8aa3f90cd3f4184
+release=1bd95f61e33e91b14c802459d8bde534aad377ff0b8b1e894f4db5a6fa30078a
+base=1b33e66f879f52a3f02d706dabe7a703b7dcac500431578e96c4536a99c78995

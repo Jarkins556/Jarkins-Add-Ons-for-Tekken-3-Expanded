@@ -1,6 +1,7 @@
 /* Jarkins Lab: the shared overlay canvas (jarkins_osd.h). */
 #include "jarkins_osd.h"
 #include "jarkins_video.h"
+#include "jarkins_ui_font.h"
 
 #include <string.h>
 
@@ -31,8 +32,11 @@ void jarkins_osd_frame(unsigned frame_no) {
      * replaced or cleared, so a frame in which nothing drew has to take the last
      * picture away: that is how a feature whose gate has closed disappears
      * instead of staying on screen for the rest of the session. */
-    jarkins_video_show(dirty ? cv : NULL, JARKINS_OSD_W, JARKINS_OSD_H,
-                       ink_x0, ink_y0, ink_x1, ink_y1);
+    if (jarkins_video_scene_ready())
+        jarkins_video_present_scene();
+    else
+        jarkins_video_show(dirty ? cv : NULL, JARKINS_OSD_W, JARKINS_OSD_H,
+                           ink_x0, ink_y0, ink_x1, ink_y1);
     memset(cv, 0, sizeof cv);
     blend = 0;
     dirty = 0;
@@ -259,6 +263,89 @@ void jarkins_osd_text(int x, int y, const char *text, uint32_t gp0, int scale) {
     for (const char *p = text; *p; p++) {
         glyph_put(glyph(*p), cx, y, scale, body);
         cx += (GLYPH_W + GLYPH_GAP) * scale;
+    }
+}
+
+/* --- the native-style menu faces ------------------------------------------ */
+
+static const unsigned glyph_at(unsigned ch) {
+    if (ch >= 'a' && ch <= 'z') ch -= 'a' - 'A';
+    if (ch < 32 || ch > 126) ch = '?';
+    return ch - 32;
+}
+
+static const JarkinsUiFace *ui_face(int font) {
+    if (font < JARKINS_FONT_MENU || font > JARKINS_FONT_SMALL)
+        font = JARKINS_FONT_MENU;
+    return &JARKINS_UI_FACES[font];
+}
+
+int jarkins_osd_font_width(const char *text, int font, int scale) {
+    if (scale < 1)
+        scale = 1;
+    const JarkinsUiFace *f = ui_face(font);
+    int w = 0;
+    for (const unsigned char *p = (const unsigned char *)text; *p; p++)
+        w += f->advance[glyph_at(*p)] * scale;
+    return w;
+}
+
+/* Mix two GP0 colours; t and n are small row counts. */
+static uint32_t mix_gp0(uint32_t a, uint32_t b, int t, int n) {
+    if (n <= 0) return a;
+    const uint32_t r = ((a & 0xFFu) * (uint32_t)(n - t) + (b & 0xFFu) * (uint32_t)t) / (uint32_t)n;
+    const uint32_t g = (((a >> 8) & 0xFFu) * (uint32_t)(n - t) + ((b >> 8) & 0xFFu) * (uint32_t)t) / (uint32_t)n;
+    const uint32_t bl = (((a >> 16) & 0xFFu) * (uint32_t)(n - t) + ((b >> 16) & 0xFFu) * (uint32_t)t) / (uint32_t)n;
+    return r | (g << 8) | (bl << 16);
+}
+
+static void ui_block(int x, int y, int size, uint32_t argb) {
+    for (int dy = 0; dy < size; dy++)
+        for (int dx = 0; dx < size; dx++)
+            jarkins_osd_put(x + dx, y + dy, argb);
+}
+
+/* The glyphs of the whole string are drawn in three passes - shadow, edge,
+ * then fill - so a later letter's edge never cuts into an earlier one's fill
+ * where the italic tops meet. */
+void jarkins_osd_font_text(int x, int y, const char *text, int font, int scale,
+                           uint32_t top_gp0, uint32_t bottom_gp0,
+                           uint32_t outline_gp0, uint32_t shadow_gp0) {
+    if (scale < 1)
+        scale = 1;
+    const JarkinsUiFace *f = ui_face(font);
+    const int edge = scale <= 2 ? 1 : scale / 2;
+    const int shadow_off = edge;
+    const uint32_t shadow = argb_of(shadow_gp0);
+    const uint32_t outline = argb_of(outline_gp0);
+    const uint32_t *rows = f->rows;
+    const int h = f->height, cw = f->width;
+
+    for (int pass = 0; pass < 3; pass++) {
+        int cx = x;
+        for (const unsigned char *p = (const unsigned char *)text; *p; p++) {
+            const unsigned gi = glyph_at(*p);
+            for (int r = 0; r < h; r++) {
+                const uint32_t bits = rows[(size_t)gi * (size_t)h + (size_t)r];
+                if (!bits)
+                    continue;
+                const uint32_t fill = argb_of(mix_gp0(top_gp0, bottom_gp0, r, h - 1));
+                for (int c = 0; c < cw; c++) {
+                    if (!(bits & (1u << c)))
+                        continue;
+                    const int bx = cx + c * scale;
+                    const int by = y + r * scale;
+                    if (pass == 0) {
+                        ui_block(bx + shadow_off, by + shadow_off, scale + 2 * edge, shadow);
+                    } else if (pass == 1) {
+                        ui_block(bx - edge, by - edge, scale + 2 * edge, outline);
+                    } else {
+                        ui_block(bx, by, scale, fill);
+                    }
+                }
+            }
+            cx += f->advance[gi] * scale;
+        }
     }
 }
 

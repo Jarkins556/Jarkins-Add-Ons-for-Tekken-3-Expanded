@@ -2,13 +2,16 @@
  * Jarkins Lab: the Input Display.
  *
  * What it does
- *   Once a frame it reads the pad the player is using and remembers every
- *   change that presses an attack button; a moment that holds nothing, or a
- *   direction on its own, is not an input and is not kept. In Practice it
- *   draws those changes as a strip in a corner, in the
- *   move list's own notation: a direction arrow, then the attack buttons that
- *   were held with it (square 1, triangle 2, cross 3, circle 4), oldest on the
- *   left, newest on the right.
+ *   Once a frame it reads the pad the player is using and remembers every new
+ *   input: a press of an attack button (a button that was up last frame and is
+ *   down now), or a change to another held direction (no direction to one, or
+ *   one direction to another). Each entry is the direction and every attack
+ *   button held on that frame. A release, a hold and a return to no direction
+ *   add nothing. In Practice it draws those inputs as a strip in a corner, in
+ *   the move list's own notation: a direction arrow, then the attack buttons
+ *   that were held with it (square 1, triangle 2, cross 3, circle 4), oldest
+ *   on the left, newest on the right. An input with no button held is the
+ *   arrow alone.
  *
  * Where the input comes from
  *   sio_get_pad_buttons_slot(), the runtime's own pad state (sio.h): the same
@@ -22,21 +25,26 @@
  *   Battle, Survival, Ball and Force are left alone.
  *
  * How it draws
- *   Into a picture of its own, never into the game's frame. The strip is
- *   rendered into an ARGB bitmap and handed to the runtime's host overlay,
- *   which is composited when the frame is presented: Practice's menus freeze
- *   the frame they open on and use it as their background, so a strip drawn
- *   into VRAM gets baked into every menu after it and stays there. Nothing of
- *   this strip is ever in VRAM, so nothing of it can be left behind, on any
- *   screen, and no drawing state the game relies on is touched.
+ *   Into the add-on's shared overlay canvas (jarkins_osd.h), in the game's own
+ *   368x480 coordinates, so it can share the screen with the readouts instead
+ *   of the two replacing each other's picture. Each frame the canvas is handed
+ *   to jarkins_video.c, which uploads its ink as tiles into free cells of the
+ *   upper VRAM half (y 512..1023, absent on stock hardware and asked for at
+ *   activation) and appends one packet chain of its own to the end of the
+ *   frame's main ordering table. The game's own 1024x512 texture space and its
+ *   primitives are never touched, and on a frame the strip does not draw its
+ *   chain is taken back out, so nothing is left behind on any screen.
  *
- *   The icons are ours: eight arrows and the four PlayStation buttons, drawn
- *   by tools/make_icons.py and baked into jarkins_icons.h as 16 x 16 pictures
- *   with a transparent background. Each entry in the strip is a direction
- *   arrow (or a dot for none) followed by one glyph per button held with it.
+ *   The icons are baked from the PNGs in icons/ by tools/import_icons.py into
+ *   jarkins_icons.h as 16 x 16 pictures with a transparent background: three
+ *   arrow tiles (mirrored to cover all eight directions), the four-disc button
+ *   cluster, and one tile per combination of lit discs. Each entry in the strip
+ *   is a direction arrow (or a dot for none) followed, when buttons were held
+ *   with it, by the cluster with those buttons lit.
  *
  * Debugging
- *   JARKINS_INPUT_LOG=1        what it sampled, and every link, on stderr.
+ *   JARKINS_INPUT_LOG=1        every pad change, and every strip on/off with
+ *                              the words that decided it, on stderr.
  *   JARKINS_INPUT_ANY_SCREEN=1 draws outside Practice too (checking the
  *                              drawing without playing).
  */
@@ -96,10 +104,10 @@ enum {
 
 enum { MAX_ENTRIES = 16, DEFAULT_ENTRIES = 8 };
 
-/* A symbol's box, the gap after it, the wider gap between inputs, and one
- * input's width: the direction arrow and the button cluster beside it. Every
- * input shown holds at least one button (input_vblank records no other), so
- * every input is that wide. */
+/* A symbol's box, the gap after it, the wider gap between inputs, and the
+ * width of an input that holds buttons: the direction arrow (or the no-direction
+ * dot) and the button cluster beside it. An input with no button held is its
+ * direction arrow alone. */
 enum { SYM = 16, SYM_GAP = 2, ENTRY_GAP = 3, ENTRY_W = 2 * (SYM + SYM_GAP) - SYM_GAP };
 enum { SCREEN_W = 368, MARGIN = 6, PANEL_PAD = 4 };
 /* The strip is one row, and its ink lives in the upper VRAM half, where in
@@ -161,6 +169,7 @@ static int corner = CORNER_BOTTOM_CENTRE;
 
 static uint16_t hist[MAX_ENTRIES];   /* the states, oldest first, newest last */
 static int hist_n;
+static uint16_t last_pad = 0xFFFF;   /* the pad word read last frame */
 
 static unsigned frame;
 
@@ -240,22 +249,46 @@ static int buttons_mask(uint16_t b) {
            (held(b, PAD_CROSS) ? 4 : 0) | (held(b, PAD_CIRCLE) ? 8 : 0);
 }
 
-static int pressed_buttons(uint16_t b) {
-    const int m = buttons_mask(b);
-    return (m & 1) + ((m >> 1) & 1) + ((m >> 2) & 1) + ((m >> 3) & 1);
+/* Did an attack button just go down? The pad is active low, so a press is a
+ * bit that was set (released) in the frame before and is clear (held) now.
+ * A release is the opposite change and is not a press. */
+static int new_press(uint16_t before, uint16_t now) {
+    const uint16_t attack = PAD_SQUARE | PAD_TRIANGLE | PAD_CROSS | PAD_CIRCLE;
+    return (before & (uint16_t)~now & attack) != 0;
 }
 
+/* The direction the pad holds, as a step on each axis: -1, 0 or 1. Opposite
+ * bits held together (left and right, or up and down) cancel to 0, so they
+ * count as no direction on that axis. */
+static void direction_held(uint16_t b, int *dx, int *dy) {
+    *dx = (held(b, PAD_LEFT) ? -1 : 0) + (held(b, PAD_RIGHT) ? 1 : 0);
+    *dy = (held(b, PAD_UP) ? -1 : 0) + (held(b, PAD_DOWN) ? 1 : 0);
+}
+
+/* Did the player start holding a direction, or turn to another one? A
+ * release back to no direction is not an input, and neither are opposing
+ * bits that cancel out. */
+static int new_direction(uint16_t before, uint16_t now) {
+    int bx, by, nx, ny;
+    direction_held(before, &bx, &by);
+    direction_held(now, &nx, &ny);
+    return (nx != 0 || ny != 0) && (nx != bx || ny != by);
+}
+
+/* An input's width: the direction arrow alone, or with the cluster beside it
+ * when it holds a button too. */
+static int entry_width(uint16_t b) { return buttons_mask(b) ? ENTRY_W : SYM; }
+
 static void draw_entry(uint16_t b, int x, int y) {
-    const int dx = (held(b, PAD_LEFT) ? -1 : 0) + (held(b, PAD_RIGHT) ? 1 : 0);
-    const int dy = (held(b, PAD_UP) ? -1 : 0) + (held(b, PAD_DOWN) ? 1 : 0);
-    int cx = x;
+    int dx, dy, cx = x;
+    direction_held(b, &dx, &dy);
     if (dx || dy)
         draw_arrow(cx, y, dx, dy);
     else
         quad(cx + SYM / 2 - 1, y + SYM / 2 - 1, 2, 2, C_NONE);   /* nothing held */
-    cx += SYM + SYM_GAP;
     const int mask = buttons_mask(b);
     if (mask) {
+        cx += SYM + SYM_GAP;
         icon_draw(cx, y, ICON_CLUSTER, 0, 0);
         icon_draw(cx, y, jarkins_dots_icon[mask], 0, 0);
     }
@@ -268,19 +301,25 @@ static int strip_y0(void) {
     return bottom ? 458 - SYM : 24;         /* the game draws rows 20..467 */
 }
 
-/* The width of a row of n inputs, panel and its side padding included. */
+/* The width of the newest n inputs, panel and its side padding included. */
 static int strip_width(int n) {
-    return n * ENTRY_W + (n - 1) * ENTRY_GAP + 2 * PANEL_PAD;
+    int w = (n - 1) * ENTRY_GAP + 2 * PANEL_PAD;
+    for (int i = hist_n - n; i < hist_n; i++)
+        w += entry_width(hist[i]);
+    return w;
 }
 
 /* The strip: the newest inputs in one row, left to right, as many as fit the
- * room the upper VRAM half has free. */
+ * room the upper VRAM half has free. When even the newest one does not fit,
+ * nothing is drawn. */
 static void build_strip(void) {
     int n = hist_n;
     const int room = jarkins_video_room(SYM + 8, strip_width(n));
     if (room > 0)
-        while (n > 1 && strip_width(n) > room)
+        while (n > 0 && strip_width(n) > room)
             n--;
+    if (n == 0)
+        return;
     const int used = strip_width(n) - 2 * PANEL_PAD;
     const int y0 = strip_y0();
     const int x0 = corner == CORNER_BOTTOM_CENTRE ? (SCREEN_W - used) / 2 :
@@ -291,7 +330,7 @@ static void build_strip(void) {
     int x = x0;
     for (int i = hist_n - n; i < hist_n; i++) {
         draw_entry(hist[i], x, y0);
-        x += ENTRY_W + ENTRY_GAP;
+        x += entry_width(hist[i]) + ENTRY_GAP;
     }
 }
 
@@ -350,6 +389,11 @@ static void input_vblank(void) {
      * vblank presents last frame's picture and clears it for this one's drawing. */
     jarkins_osd_frame(frame);
     const uint16_t now = sio_get_pad_buttons_slot(player - 1);
+    /* Keep the previous frame's word on every frame, on screen or not: a press
+     * or a new direction is a change from last frame's word, so a hold that
+     * began before Practice was live is not recorded. */
+    const uint16_t before = last_pad;
+    last_pad = now;
     /* Practice's panel freezes the frame it opens on, and the menus after it use
      * that frame as their background: a strip drawn there stays baked into them
      * until a new session draws the background again (the icons sat at the
@@ -383,10 +427,23 @@ static void input_vblank(void) {
         (psx_mod_read_half(SCREEN) != SCREEN_FIGHT ||
          psx_mod_read_word(MODE) != MODE_PRACTICE))
         hist_n = 0;
+    /* One entry per new input: a press of an attack button, or a change to
+     * another held direction. The entry is the direction and every button held
+     * on that frame. A release, a return to no direction, and a hold add
+     * nothing. */
+    if (live && (new_press(before, now) || new_direction(before, now))) {
+        if (hist_n == entries) {          /* the strip is full: oldest out */
+            memmove(hist, hist + 1, sizeof hist[0] * (size_t)(entries - 1));
+            hist_n--;
+        }
+        hist[hist_n++] = now;
+    }
     const int strip_now = live && !leaving && hist_n > 0;
-    /* Rebuilt every frame it belongs on screen. When it does not, nothing is
-     * drawn: the shared canvas starts empty every frame, so the strip is gone
-     * from the presented picture without anything having to erase it. */
+    /* Rebuilt every frame it belongs on screen, after this frame's input is
+     * recorded so a new input is on the strip at once. When it does not belong,
+     * nothing is drawn: the shared canvas starts empty every frame, so the
+     * strip is gone from the presented picture without anything having to erase
+     * it. */
     if (strip_now)
         build_strip();
     /* Where the strip comes and goes, with the words that decide it. A pad
@@ -402,34 +459,16 @@ static void input_vblank(void) {
                     (unsigned)psx_mod_read_word(PAUSED), leaving);
         }
     }
-    /* A pad change that presses an attack button is what the strip records,
-     * but every change is worth a line for anyone reading the log - against
+    /* Every pad change is worth a line for anyone reading the log - against
      * the pad itself, not against the history, which is empty off screen and
      * holds no moment without a button. */
-    static uint16_t last_pad = 0xFFFF;
-    if (now == last_pad)
+    if (now == before)
         return;
-    last_pad = now;
     if (logging())
         fprintf(stderr, "jarkins: input %04x (frame %u, screen %u phase %u mode %u paused %u)\n",
                 (unsigned)now, frame, (unsigned)psx_mod_read_half(SCREEN),
                 (unsigned)psx_mod_read_half(PHASE), (unsigned)psx_mod_read_word(MODE),
                 (unsigned)psx_mod_read_word(PAUSED));
-    if (!live)
-        return;
-    /* Only a frame that holds an attack button is an input. The frames
-     * between two presses hold either nothing or a direction on its own, and
-     * keeping them left a row of empty icons between the inputs of a quick
-     * string. */
-    if (!pressed_buttons(now))
-        return;
-    /* Every press counts, even when it is the same input as the last one:
-     * holding a button changes nothing and adds no entry, a new press does. */
-    if (hist_n == entries) {              /* the strip is full: oldest out */
-        memmove(hist, hist + 1, sizeof hist[0] * (size_t)(entries - 1));
-        hist_n--;
-    }
-    hist[hist_n++] = now;
 }
 
 PSX_MOD_CONSTRUCTOR(jarkins_register_input) {

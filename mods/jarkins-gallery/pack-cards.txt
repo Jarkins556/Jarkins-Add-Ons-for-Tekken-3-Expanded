@@ -61,19 +61,19 @@ kazuya-joker-p2|23|JOKER 2019|0x4000|-1|kazuya-joker-p2|1
 devil-p1-red|33|RED DEMON|0x8000|-1|devil-p1-red|1
 devil-blue-p2|33|BLUE DEMON|0x4000|-1|devil-blue-p2|1
 devil-bone-p3|33|BONE DEMON|0x0008|-1|devil-bone-p3|1
-devil-human-p3|33|HUMAN P3|0x0008|-1|devil-human-p3|1
+devil-human-p3|33|HUMAN|0x0008|-1|devil-human-p3|1
 # Angel (guest 11 = 34)
 angel-crimson-p1|34|RUBY & GOLD|0x8000|-1|angel-crimson-p1|1
 angel-sapphire-p2|34|SAPPHIRE & SILVER|0x4000|-1|angel-sapphire-p2|1
 angel-dark-p2|34|DARK ANGEL|0x4000|-1|angel-dark-p2|1
 angel-goo-p3|34|GOO ANGEL|0x0008|-1|angel-goo-p3|1
-angel-unknown-p3|34|UNKNOWN P3|0x0008|-1|angel-unknown-p3|1
-# Roger (guest 12 = 35): grey fur, so the card reads ROGER GREY
-roger-grey-p2|35|ROGER GREY|0x4000|-1|roger-grey-p2|1
+angel-unknown-p3|34|UNKNOWN|0x0008|-1|angel-unknown-p3|1
+# Roger (guest 12 = 35): grey fur and blue gloves, so the card reads GREY KANGAROO
+roger-grey-p2|35|GREY KANGAROO|0x4000|-1|roger-grey-p2|1
 # Alex (guest 13 = 36)
 alex-blue-raptor-p2|36|BLUE RAPTOR|0x4000|-1|alex-blue-raptor-p2|1
 # Tetsujin (guest 14 = 37)
-tetsujin-rainbow-p2|37|RAINBOW P2|0x4000|-1|tetsujin-rainbow-p2|1
+tetsujin-rainbow-p2|37|RAINBOW|0x4000|-1|tetsujin-rainbow-p2|1
 #
 # A guest has one model per costume, so two packs of the same costume cannot sit
 # in mods/ttt1 together: both still ship, and the card that is chosen installs

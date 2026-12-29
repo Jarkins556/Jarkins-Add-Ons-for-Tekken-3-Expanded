@@ -16,13 +16,13 @@
 # ordering table (1, below): it needs none of the game's texture space and no
 # other add-on's overlay.
 
-set(JARKINS_VERSION "0.4.0")
+set(JARKINS_VERSION "0.4.1")
 
 if(NOT DEFINED TEKKEN3_ADDON_API)
     message(FATAL_ERROR
         "Jarkins ${JARKINS_VERSION}: this Tekken 3 Expanded has no add-on hook.\n"
         "\n"
-        "  Jarkins needs Tekken 3 Expanded 1.6.5 or newer. Update the Expanded\n"
+        "  Jarkins needs Tekken 3 Expanded 1.7.0 or newer. Update the Expanded\n"
         "  (download the current release and set it up once), then run\n"
         "  Setup Jarkins.cmd in addons\\jarkins of that copy.")
 endif()
@@ -64,7 +64,7 @@ function(jarkins_need_api _file)
             "Jarkins ${JARKINS_VERSION} needs a newer Tekken 3 Expanded.\n"
             "This Expanded's ${_file} does not have: ${_list}\n"
             "Those are the skin, outfit and texture-pack API the add-on is built on.\n"
-            "Jarkins ${JARKINS_VERSION} needs Tekken 3 Expanded 1.6.5 or newer.\n"
+            "Jarkins ${JARKINS_VERSION} needs Tekken 3 Expanded 1.7.0 or newer.\n"
             "Without them it does not compile, and the Expanded drops it from the game\n"
             "with nothing in the game to say why.\n"
             "Update Tekken 3 Expanded, then build the add-on again:\n"
@@ -105,11 +105,39 @@ set(JARKINS_SOURCES
     src/jarkins_hudcolours.c
     src/jarkins_skins.c
 )
+# Selector costume names (jarkins.selector-names / selector-names): wraps
+# TMST's Skin Selector row list and row label so every EXTRA row (the stock
+# skins and the packs' cards) shows its costume name from the outfit catalog,
+# and every T3, TTT and LEGACY row its name from data/selector-names.txt
+# (staged to mods/jarkins-data with the add-on's other data files).
+# Built only with TMST's skin selector sources present, and not on macOS
+# (ld64 has no --wrap: the source's __real_ calls would not resolve).
+set(_jarkins_selector_names_ok OFF)
+if(NOT APPLE AND EXISTS "${CMAKE_SOURCE_DIR}/addons/tmst/src/skins/tmst_skins_rows.h" AND
+   EXISTS "${CMAKE_SOURCE_DIR}/addons/tmst/src/skins/tmst_skins.c")
+    list(FIND TEKKEN3_ADDONS_SKIP tmst _jarkins_tmst_skipped)
+    if(_jarkins_tmst_skipped EQUAL -1)
+        set(_jarkins_selector_names_ok ON)
+    endif()
+endif()
+if(_jarkins_selector_names_ok)
+    list(APPEND JARKINS_SOURCES src/jarkins_selector_names.c)
+endif()
 set(_sources "")
 foreach(_s IN LISTS JARKINS_SOURCES)
     list(APPEND _sources "${TEKKEN3_ADDON_DIR}/${_s}")
 endforeach()
 target_sources(psx-runtime PRIVATE ${_sources})
+if(_jarkins_selector_names_ok)
+    set_source_files_properties("${TEKKEN3_ADDON_DIR}/src/jarkins_selector_names.c" PROPERTIES
+        INCLUDE_DIRECTORIES "${CMAKE_SOURCE_DIR}/addons/tmst/src/skins;${CMAKE_SOURCE_DIR}/addons/tmst/src/core;${CMAKE_SOURCE_DIR}/src")
+    # The natives' keys come from the Expanded's own roster table when it is
+    # there (src/tekken3_t3_roster.h), so a key cannot drift from it; the
+    # define is added to _jarkins_defs below (a later COMPILE_DEFINITIONS on
+    # the sources would replace one set here).
+    tekken3_wrap_symbol(tmst_skin_rows WRAPPER src/jarkins_selector_names.c)
+    tekken3_wrap_symbol(tmst_skin_row_label WRAPPER src/jarkins_selector_names.c)
+endif()
 # The frame's ordering table is the runtime's "the GPU is about to draw this
 # frame": the add-on wraps it to put its own packet in.
 #
@@ -186,9 +214,11 @@ set(_jarkins_defs "JARKINS_VERSION=\"${JARKINS_VERSION}\"")
 if(JARKINS_CHAINS_TMST)
     list(APPEND _jarkins_defs JARKINS_CHAINS_TMST)
 endif()
+if(_jarkins_selector_names_ok AND EXISTS "${CMAKE_SOURCE_DIR}/src/tekken3_t3_roster.h")
+    list(APPEND _jarkins_defs JARKINS_T3_ROSTER)
+endif()
 set_source_files_properties(${_sources} PROPERTIES
     COMPILE_DEFINITIONS "${_jarkins_defs}")
-
 # 2. Packages: addons/jarkins/mods/<package id>/<version>/manifest.toml, put
 #    beside the game as mods/packages/<package id>/ (what the Mods page reads).
 tekken3_addon_stage(FROM "${TEKKEN3_ADDON_DIR}/mods/jarkins.lab" TO "mods/packages/jarkins.lab")
@@ -485,6 +515,12 @@ endif()
 
 
 
+# Selector Costume Names: its own package, on TMST's Skin Selector (a package
+# dependency keeps it inert without tmst.ui.skin-selector). Staged only when
+# its source is built, so the Mods page never offers a switch that does nothing.
+if(_jarkins_selector_names_ok)
+    tekken3_addon_stage(FROM "${TEKKEN3_ADDON_DIR}/mods/jarkins.selector-names" TO "mods/packages/jarkins.selector-names")
+endif()
 
 # ... and the files the mods read at run time. Staged under mods/ and not read
 # from addons/ because that is the only part of an add-on the Android APK takes.
@@ -509,4 +545,4 @@ message(STATUS "Jarkins ${JARKINS_VERSION} (add-on hook ${TEKKEN3_ADDON_API}): $
 # The files this add-on ships, hashed together. The Expanded rebuilds when the digest
 # of this file changes, so this line is what makes a new copy of the add-on build:
 # without it, a fixed source file would leave the old compiled code in place.
-# jarkins-release-fingerprint: 650cf2cc3ac6e3ce2f2a0aa2f7e96ac21aec237fca366e7c9e5a7e69cff1d5b2
+# jarkins-release-fingerprint: da1527701cad34a12418408b81b43ae76bd0ecdc6a52c433c8e69ce0e0fcfcc7
