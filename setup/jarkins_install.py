@@ -786,10 +786,19 @@ CORE_DIR = 'core-src'
 
 # A skin card replaced a player's guest costume files in mods/ttt1: the catalog reads them
 # again, the way a change of guest does (1.7.0 keeps select_guest() and bump() there).
-# Its only caller is the add-on's own jarkins_skins.c, which declares it itself, so the
-# catalog's definition is all it needs.
+# Its only caller is the add-on's own jarkins_skins.c, which declares it weak, so a
+# game source without the hook still links.
 COSTUME_SOURCE = 'src/tekken3_ttt1_catalog.c'
 COSTUME_MARK = 'tekken3_guest_costume_files_changed'
+# The hook the added function calls. Only the 1.7.0 game source this add-on ships
+# carries it (declared in src/tekken3_ttt1_assets.h, defined in
+# src/tekken3_ttt1_mod.c). Writing the catalog edit into a src/ without it is the
+# compile error of issue #7 (call to undeclared function
+# 'tekken3_ttt1_guest_files_changed'), so the edit is made only when the source
+# holds both the declaration and the definition - and a hook an older release wrote
+# into a catalog whose source has neither is taken back out.
+COSTUME_HOOK = 'tekken3_ttt1_guest_files_changed'
+COSTUME_DECL = ('src/tekken3_ttt1_assets.h', 'src/tekken3_ttt1_mod.c')
 COSTUME_EDITS = (
     (
         r"""    for(unsigned i=0;i<3;i++){all[i]->generation=generation+1;all[i]->moves_generation=moves+1;}
@@ -928,8 +937,15 @@ def ensure_runtime(root: Path) -> str:
 
 def ensure_guest_costumes(root: Path) -> str:
     """The catalog's costume-files hook, which the skin cards call when they replace a
-    guest's costume. Returns the line for the window and the log; the catalog is written
-    only when the edit applies to it once."""
+    guest's costume. Returns the line for the window and the log.
+
+    The hook calls tekken3_ttt1_guest_files_changed, which only the 1.7.0 game source
+    this add-on ships carries: the catalog is edited only when the source declares and
+    defines it. A catalog that already carries the hook is left alone when the source
+    has it; an older release's hook is taken back out when the source has not - without
+    it the add-on still links (jarkins_skins.c declares it weak). Any other source is
+    left as it is.
+    """
     path = root / COSTUME_SOURCE
     try:
         raw = path.read_bytes()
@@ -937,8 +953,33 @@ def ensure_guest_costumes(root: Path) -> str:
         return 'Guest costumes  the game\'s own catalog is not in this folder: skipped.'
     eol = '\r\n' if b'\r\n' in raw else '\n'
     text = raw.decode('utf-8', 'replace').replace('\r\n', '\n')
+    declared = True
+    for relative in COSTUME_DECL:
+        try:
+            source = (root / relative).read_text(encoding='utf-8', errors='replace')
+        except OSError:
+            source = ''
+        if COSTUME_HOOK not in source:
+            declared = False
+            break
     if COSTUME_MARK in text:
-        return 'Guest costumes  the catalog already reads them again: nothing to do.'
+        if declared:
+            return 'Guest costumes  the catalog already reads them again: nothing to do.'
+        try:
+            reverted = _edits(text, [(new, old) for old, new in COSTUME_EDITS],
+                              'the guest costumes')
+        except ValueError as error:
+            return ('Guest costumes  the catalog carries the ' + COSTUME_MARK + ' hook this '
+                    'game source cannot call, and it could not be taken out (' + str(error)
+                    + '): the catalog is left as it is. Use the add-on built for this Expanded.')
+        backup_game_file(root, COSTUME_SOURCE)
+        with open(path, 'w', encoding='utf-8', newline='') as f:
+            f.write(reverted.replace('\n', eol))
+        return ('Guest costumes  the catalog hook is taken back out: this game source has no '
+                + COSTUME_HOOK + ' hook for it to call, so the build compiles without it.')
+    if not declared:
+        return ('Guest costumes  this Expanded\'s game source has no ' + COSTUME_HOOK
+                + ' hook for the catalog to call: left as it is.')
     try:
         patched = _edits(text, COSTUME_EDITS, 'the guest costumes')
     except ValueError as error:
@@ -959,7 +1000,8 @@ def core_digest(files: dict[str, bytes]) -> str:
 
 
 def core_shape() -> dict[str, str]:
-    """The two generations this download knows: 'release' and 'base'."""
+    """The src/ generations this download knows: 'release', 'base' and, when named,
+    'stale'."""
     shape = {}
     try:
         text = (ADDON / CORE_DIR / 'shape.txt').read_text(encoding='utf-8', errors='replace')
@@ -979,14 +1021,16 @@ def ensure_core_sources(root: Path) -> str:
     src/tekken3_ttt1_model_files.c and src/tekken3_ttt1_mod.c, the gallery wiring
     in src/tekken3_ttt1_roster.c and src/tekken3_ttt1_catalog.c), so an Expanded
     whose src/ predates them compiles the pick away. <addon>/core-src carries this
-    release's src/ and shape.txt, the digests
-    of this release and of the base tree the hook files were taken forward from.
+    release's src/ and shape.txt, the digests of this release, the base tree the
+    hook files were taken forward from, and the stale half-patched tree a failed
+    0.4.0 install on stock 1.7.0 left (its guest card and guest costume edits,
+    issue #7).
 
-    The step writes only when the install's src is one of those two: the base (an
-    Expanded this add-on has not written its hooks into yet) is upgraded, this
-    release is left alone. A third shape - a newer Expanded, or one already
-    carrying someone else's changes - is left as it is, the way the runtime step
-    leaves a gallery header it was not taken from.
+    The step writes only when the install's src is one of those: the base (an
+    Expanded this add-on has not written its hooks into yet) and the stale 0.4.0
+    leftover are upgraded, this release is left alone. Any other shape - a newer
+    Expanded, or one already carrying someone else's changes - is left as it is,
+    the way the runtime step leaves a gallery header it was not taken from.
     """
     source_dir = ADDON / CORE_DIR
     target_dir = root / 'src'
@@ -1017,7 +1061,10 @@ def ensure_core_sources(root: Path) -> str:
     current = core_digest(installed)
     if current == shape['release']:
         return f'Core sources  all {len(shipped)} files already match this release: nothing to do.'
-    if current != shape['base']:
+    known = {shape['base']}
+    if shape.get('stale'):
+        known.add(shape['stale'])
+    if current not in known:
         return ('Core sources  this Expanded\'s src/ is not the one these sources were '
                 'taken from (a newer Expanded, or one with other changes): left as it is. '
                 'Run "Setup Tekken 3.cmd" to update Tekken 3 Expanded, or use the add-on '

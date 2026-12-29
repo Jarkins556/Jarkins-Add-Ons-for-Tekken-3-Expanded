@@ -1,4 +1,7 @@
-# The two src/ generations this release may write over (names and bytes,
-# hashed in sorted order; setup/jarkins_install.py recomputes both).
+# The src/ generations this release may write over (names and bytes,
+# hashed in sorted order; setup/jarkins_install.py recomputes them):
+# release; base; stale, the half-patched src/ a failed 0.4.0 install on
+# stock 1.7.0 left (its guest card and guest costume edits, issue #7).
 release=1bd95f61e33e91b14c802459d8bde534aad377ff0b8b1e894f4db5a6fa30078a
 base=1b33e66f879f52a3f02d706dabe7a703b7dcac500431578e96c4536a99c78995
+stale=06fdeeae33a2d06b8533c4d1bfc93bf0c08c6be4760474576f6deeea8c5be0e6

@@ -10,6 +10,7 @@
 *.txt  text eol=lf
 *.json text eol=lf
 *.cmake text eol=lf
+*.html text eol=lf
 
 # These two are CRLF in the release, and cmd.exe needs that. Written after the
 # *.txt rule on purpose: the last matching line wins.

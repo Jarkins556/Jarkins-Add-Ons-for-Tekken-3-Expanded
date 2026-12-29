@@ -135,7 +135,8 @@ fighter is drawn from.
    it is already on: the packs ship with `default_enabled = true`, and **Mods → Jarkins →
    Skin Mods** is where one is switched (and the entry written to `mods/state.toml`).
 3. Its card goes in `addons/jarkins/mods/jarkins-gallery/pack-cards.txt` with the same title and
-   `skin <slot>`; the art goes in `cards/`.
+   `skin <slot>`; the art goes in `cards/`. The preview sheet (`addons/jarkins/skin-previews.html`)
+   picks the pack up on the next build once its card picture is saved in `cards/`.
 4. Read the log: `jarkins skins: <pack>: card "..." on slot 5 (Julia)` at launch, then
    `jarkins skins: slot 5 <- <pack> (card "...")` when the card is chosen, and the renderer's own
    `Julia skin: N guarded costume tiles enabled`.

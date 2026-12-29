@@ -16,7 +16,7 @@
 # ordering table (1, below): it needs none of the game's texture space and no
 # other add-on's overlay.
 
-set(JARKINS_VERSION "0.4.1")
+set(JARKINS_VERSION "0.4.2")
 
 if(NOT DEFINED TEKKEN3_ADDON_API)
     message(FATAL_ERROR
@@ -515,6 +515,20 @@ endif()
 
 
 
+# 2c. Skin previews: addons/jarkins/skin-previews.html, one gallery card picture
+#     per skin pack with its costume name under it. tools/skin_previews.py reads
+#     the gallery's own card list and cards, so the sheet follows a new or changed
+#     pack on the next build, and a pack whose card picture is not saved yet stays
+#     out. The target runs at every build; the script rewrites the file only when
+#     its bytes change, so no stale preview can survive a build.
+if(EXISTS "${TEKKEN3_ADDON_DIR}/tools/skin_previews.py")
+    add_custom_target(jarkins-skin-previews
+        COMMAND "${Python3_EXECUTABLE}" "${TEKKEN3_ADDON_DIR}/tools/skin_previews.py"
+        COMMENT "Updating the Jarkins skin previews"
+        VERBATIM)
+    cmake_language(DEFER CALL add_dependencies tekken3_addons_stage jarkins-skin-previews)
+endif()
+
 # Selector Costume Names: its own package, on TMST's Skin Selector (a package
 # dependency keeps it inert without tmst.ui.skin-selector). Staged only when
 # its source is built, so the Mods page never offers a switch that does nothing.
@@ -545,4 +559,4 @@ message(STATUS "Jarkins ${JARKINS_VERSION} (add-on hook ${TEKKEN3_ADDON_API}): $
 # The files this add-on ships, hashed together. The Expanded rebuilds when the digest
 # of this file changes, so this line is what makes a new copy of the add-on build:
 # without it, a fixed source file would leave the old compiled code in place.
-# jarkins-release-fingerprint: da1527701cad34a12418408b81b43ae76bd0ecdc6a52c433c8e69ce0e0fcfcc7
+# jarkins-release-fingerprint: 9ca8c22b43c94955a4cdc173b1424931ba20e3b3c8dd342636c5328dacabdb56

@@ -53,9 +53,11 @@
 /* Defined below, beside the pack's own skin.txt reader. */
 static void trim(char *text);
 
-/* src/tekken3_ttt1_roster.c: a player's guest costume files changed under
- * mods/ttt1, so the model and its textures are read again. */
-void tekken3_guest_costume_files_changed(unsigned player);
+/* src/tekken3_ttt1_catalog.c: a player's guest costume files changed under
+ * mods/ttt1, so the model and its textures are read again. Weak: the setup
+ * writes that function only into a game source that declares its hook, so an
+ * Expanded left as it is still links. */
+extern void tekken3_guest_costume_files_changed(unsigned player) __attribute__((weak));
 
 /* The native id of each slot's fighter, in T3_SKIN_* order. */
 static const int skin_characters[T3_SKIN_COUNT] = {5, 7, 18, 11, 8, 10, 13, 9, 3, 4};
@@ -1111,7 +1113,8 @@ static void guest_card_note(int player, const GuestCard *g) {
     snprintf(s_card_pack[player], sizeof s_card_pack[player], "%s", g->pack);
     /* Its files changed under the guest: without this the model read for the
      * previous card of the costume stays. */
-    tekken3_guest_costume_files_changed((unsigned)player);
+    if (tekken3_guest_costume_files_changed)
+        tekken3_guest_costume_files_changed((unsigned)player);
 }
 
 
@@ -1257,7 +1260,8 @@ void jarkins_guest_tick(void) {
                 /* Its files changed under the guest: without this the fight keeps
                  * the costume it loaded for that slot, so two cards of one costume
                  * show the first one whatever was chosen. */
-                tekken3_guest_costume_files_changed((unsigned)player);
+                if (tekken3_guest_costume_files_changed)
+                    tekken3_guest_costume_files_changed((unsigned)player);
             }
             continue;
         }
@@ -1274,7 +1278,8 @@ void jarkins_guest_tick(void) {
             if (guest_restore_costume(s_guest_base, g) > 0) {
                 jarkins_log("jarkins skins: %s costume %d <- the launch files back (no card chosen)\n",
                         g->prefix, g->costume);
-                tekken3_guest_costume_files_changed((unsigned)player);
+                if (tekken3_guest_costume_files_changed)
+                    tekken3_guest_costume_files_changed((unsigned)player);
             }
         }
     }

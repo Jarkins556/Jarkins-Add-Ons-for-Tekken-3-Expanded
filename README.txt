@@ -1,4 +1,4 @@
-JARKINS for Tekken 3 Expanded - ALPHA 0.4.1
+JARKINS for Tekken 3 Expanded - ALPHA 0.4.2
 ==========================================
 
 An add-on for Tekken 3 Expanded. This alpha ships three finished mods and
@@ -173,35 +173,31 @@ WHAT IS IN IT (only what is finished)
   cannot be written stops that step, and the add-on is left out of that build:
   the setup log says why.
 
-WHAT CHANGED SINCE 0.4.0
+  Every pack's L1 gallery card and costume name is also on one page: open
+  skin-previews.html in the add-on folder in any web browser. It shows the
+  approved packs this download carries. Every build refreshes it from the
+  gallery cards in the folder, so it stays current when a skin is added.
+
+WHAT CHANGED SINCE 0.4.1
 ------------------------
-  - Tekken 3 Expanded 1.7.0 is now needed. The hooks in the game's own source
-    are the 1.7.0 files, and the setup window patches the 1.7.0 source. The
-    window runs with the Python that Expanded 1.7.0 carries. An older Expanded
-    is refused in one sentence.
-  - Selector Costume Names is new: costume names on every row of TMST's Skin
-    Selector panel (WHAT IS IN IT, above). It needs TMST's Skin Selector
-    package switched on.
-  - Input Display keeps every new input: a press of an attack button, or a
-    change to another held direction. A direction with no button shows as the
-    arrow alone. Releasing a button or a direction adds nothing. The strip's
-    width follows the inputs it shows.
-  - Input Display and Damage Readouts no longer hide each other on a busy
-    screen. Their shared overlay now fits its pictures into small free blocks
-    of texture memory and stacks short pieces inside one block.
-  - All 23 stock outfits were cut again with the corrected fold. Player 2's
-    pieces that the game shelves clear of the HUD rows now sit where the game
-    reads them. The twelve Yoshimitsu outfits also use a smaller, corrected
-    set of pieces.
-  - New guest art: GOO ANGEL and UNKNOWN have new painted textures and cards.
-    BONE DEMON has a new card, and the Devil P3 outfits (BONE DEMON and HUMAN)
-    have new models and textures.
-  - Four guest outfits have shorter names, on their cards, keys and manifests:
-    UNKNOWN P3 is now UNKNOWN, HUMAN P3 is HUMAN, ROGER GREY is GREY KANGAROO,
-    and RAINBOW P2 is RAINBOW.
-  - Setup keeps a copy of every game file it changes in workspace\game-backup.
-    If a build fails, the window puts them back; setup\jarkins_install.py
-    --restore does the same later (UPDATING / UNINSTALLING, below).
+  - Skin previews are in the download: skin-previews.html in the add-on folder
+    shows every pack's L1 gallery card with its costume name under it, grouped
+    by fighter (WHAT IS IN IT, above). It lists the approved packs of this
+    download only, and every build refreshes it.
+  - Setup now finishes a game copy that a failed 0.4.0 setup left half-patched.
+    On Tekken 3 Expanded 1.7.0, 0.4.0 wrote two of its guest hooks into the
+    game's own source but not the rest, so the build stopped with "call to
+    undeclared function 'tekken3_ttt1_guest_files_changed'". Setup now writes
+    this release's core-src\ over that leftover, so the build goes through;
+    you do not need to extract Tekken 3 Expanded again.
+  - Setup adds the guest costume hook to the catalog only when the game's
+    source declares and defines the function it calls. If an older release
+    already wrote that hook into a source without the function, setup takes it
+    back out. Any other game source is left as it is, and the add-on still
+    links.
+  - Everything from 0.4.1 is still here: Tekken 3 Expanded 1.7.0 support,
+    Selector Costume Names, the skin and guest art fixes, the new guest names
+    and the game-file backups (see the 0.4.1 release notes).
 
 NOT IN THIS ALPHA
 -----------------
@@ -297,6 +293,9 @@ WHAT IS IN THE FOLDER
                         Install & play builds the game with the add-on in.
   addon.cmake           read by the Expanded's build: links the C sources into
                         the game and stages the packages beside it.
+  skin-previews.html    every pack's L1 gallery card with its costume name on
+                        one page (this download's approved packs); open it in a
+                        web browser. The build refreshes it.
   cmake\                the gallery catalogue step addon.cmake runs.
   src\                  the C sources (overlay, input display, damage, HUD
                         colours, the fun toggles, skin packs, selector costume
@@ -311,7 +310,8 @@ WHAT IS IN THE FOLDER
                         the T3, TTT and LEGACY rows of TMST's Skin Selector).
   tools\                pack_patches.py and the packs' patches: the packs' files
                         are written back from your own disc before the build
-                        stages them.
+                        stages them. skin_previews.py builds skin-previews.html
+                        on every build.
   mods\                 the package manifests the launcher's Mods page lists
                         (jarkins.lab, jarkins.selector-names, one per skin pack
                         under jarkins.skin.mods and one per guest costume under
