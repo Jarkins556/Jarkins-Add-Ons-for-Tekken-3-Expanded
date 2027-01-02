@@ -123,8 +123,8 @@ not a smaller process: it runs the same procedure below.
 5. **Create the release**: tag `vx.y.z`, title `Jarkins alpha x.y.z`, prerelease ticked
    while in alpha/beta, notes listing what changed **since the previous tag** — not a
    restatement of the whole add-on. Notes kept for this release are in
-   `dist\tools\release-notes-unreleased.md`: fold them into the release notes and the
-   front page, then clear that file.
+   `dist\tools\release-notes-unreleased.md`: fold them into the release notes,
+   `README.txt` and the front page, then clear that file.
 6. **Update the front page** (`README.md`): replace the old **What changed in x.y.z**
    section with one for this release, right under the mod table; only the latest release keeps
    one. It lists what changed since the previous version in short, player-facing terms: new
